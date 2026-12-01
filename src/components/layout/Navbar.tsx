@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react';
+import { Menu, X, ArrowRight } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { SITE_CONFIG } from '@/data/site';
+import { BrandLogo } from '@/components/ui/BrandLogo';
+import { LinkButton } from '@/components/ui/Button';
+import { cn } from '@/lib/utils';
+
+export function Navbar() {
+  const [openPathKey, setOpenPathKey] = useState<string | null>(null);
+  const location = useLocation();
+  const currentPathKey = `${location.pathname}${location.hash}`;
+  const mobileMenuOpen = openPathKey === currentPathKey;
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenPathKey(null);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-[#1E293B]/80 bg-[#090B10]/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-6 lg:px-8">
+        <Link
+          to="/"
+          onClick={() => setOpenPathKey(null)}
+          className="rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-[#34D399]"
+        >
+          <BrandLogo />
+          <span className="sr-only">Home</span>
+        </Link>
+
+        <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+          {SITE_CONFIG.navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              className={({ isActive }) =>
+                cn(
+                  'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-[#10B981]/12 text-[#34D399]'
+                    : 'text-[#94A3B8] hover:bg-[#101827] hover:text-[#F8FAFC]',
+                )
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-3 lg:flex">
+          <LinkButton to="/quote" size="sm" variant="primary">
+            Request a Quote
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </LinkButton>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setOpenPathKey((prev) => (prev === currentPathKey ? null : currentPathKey))}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation-drawer"
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#1E293B] bg-[#101827] text-[#F8FAFC] transition-colors hover:border-[#10B981]/50 lg:hidden"
+        >
+          {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+        </button>
+      </div>
+
+      {mobileMenuOpen && (
+        <div
+          id="mobile-navigation-drawer"
+          className="border-t border-[#1E293B] bg-[#090B10] px-4 py-4 lg:hidden"
+        >
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+            {SITE_CONFIG.navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                onClick={() => setOpenPathKey(null)}
+                className={({ isActive }) =>
+                  cn(
+                    'flex min-h-[44px] items-center rounded-lg px-3.5 py-2.5 text-base font-medium transition-colors',
+                    isActive
+                      ? 'border border-[#10B981]/30 bg-[#10B981]/12 text-[#34D399]'
+                      : 'text-[#94A3B8] hover:bg-[#101827] hover:text-[#F8FAFC]',
+                  )
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+            <div className="mt-3 border-t border-[#1E293B] pt-3">
+              <LinkButton to="/quote" size="md" variant="primary" className="w-full" onClick={() => setOpenPathKey(null)}>
+                Request a Quote
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </LinkButton>
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}

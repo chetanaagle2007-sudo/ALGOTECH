@@ -1,0 +1,45 @@
+export interface NavItem {
+  label: string;
+  to: string;
+}
+
+export const SITE_CONFIG = {
+  brandName: 'ALGOTECH',
+  tagline: 'Turning Ideas Into Intelligent Software.',
+  positioning:
+    'ALGOTECH transforms business ideas and operational challenges into modern, reliable, scalable digital solutions.',
+  mission:
+    'To transform ideas into reliable digital products through thoughtful engineering and innovative technology.',
+  vision:
+    'To become a trusted technology partner for businesses building the future.',
+  siteUrl: (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, '') || 'https://algotech.example.com',
+  publicEmail: (import.meta.env.VITE_PUBLIC_CONTACT_EMAIL as string | undefined)?.trim() || '',
+  socialLinks: [
+    {
+      label: 'GitHub',
+      url: (import.meta.env.VITE_SOCIAL_GITHUB as string | undefined)?.trim() || '',
+    },
+    {
+      label: 'LinkedIn',
+      url: (import.meta.env.VITE_SOCIAL_LINKEDIN as string | undefined)?.trim() || '',
+    },
+    {
+      label: 'X / Twitter',
+      url: (import.meta.env.VITE_SOCIAL_X as string | undefined)?.trim() || '',
+    },
+  ].filter((item) => item.url.startsWith('https://') || item.url.startsWith('http://')),
+  brandNotice:
+    'ALGOTECH is the selected working brand name for this software engineering practice.',
+  navItems: [
+    { label: 'Home', to: '/' },
+    { label: 'About Us', to: '/about' },
+    { label: 'Services', to: '/services' },
+    { label: 'Projects', to: '/projects' },
+    { label: 'Our Technology', to: '/technology' },
+    { label: 'Contact', to: '/contact' },
+  ] satisfies NavItem[],
+  legalItems: [
+    { label: 'Privacy Policy', to: '/privacy-policy' },
+    { label: 'Terms & Conditions', to: '/terms' },
+  ] satisfies NavItem[],
+} as const;

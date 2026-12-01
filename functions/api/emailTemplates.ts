@@ -1,0 +1,241 @@
+export interface ContactEmailData {
+  fullName: string;
+  email: string;
+  companyName?: string;
+  subject: string;
+  message: string;
+  submittedAtIso: string;
+}
+
+export interface QuoteEmailData {
+  fullName: string;
+  email: string;
+  companyName?: string;
+  country: string;
+  serviceRequired: string;
+  projectTitle: string;
+  projectDescription: string;
+  currency: string;
+  estimatedBudget: string;
+  expectedTimeline: string;
+  additionalRequirements?: string;
+  submittedAtIso: string;
+}
+
+export interface RenderedEmail {
+  subject: string;
+  html: string;
+  text: string;
+}
+
+/**
+ * Escapes HTML special characters to neutralize XSS or markup injection in HTML emails.
+ */
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Ensures header values contain no CR/LF characters to prevent email-header injection.
+ */
+export function stripHeaderBreaks(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').trim();
+}
+
+function formatReadableTimestamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return `${date.toUTCString()} (${iso})`;
+}
+
+function renderRowsHtml(rows: Array<{ label: string; value: string }>): string {
+  return rows
+    .map(
+      ({ label, value }) => `
+        <tr>
+          <td style="padding:10px 14px;border-bottom:1px solid #1E293B;width:190px;vertical-align:top;font-size:13px;font-weight:600;color:#94A3B8;">
+            ${escapeHtml(label)}
+          </td>
+          <td style="padding:10px 14px;border-bottom:1px solid #1E293B;vertical-align:top;font-size:14px;color:#F8FAFC;word-break:break-word;">
+            ${escapeHtml(value)}
+          </td>
+        </tr>`,
+    )
+    .join('');
+}
+
+function renderEmailShell(params: {
+  badge: string;
+  heading: string;
+  intro: string;
+  rows: Array<{ label: string; value: string }>;
+  blocks: Array<{ title: string; body: string }>;
+  submittedAt: string;
+}): string {
+  const rowsHtml = renderRowsHtml(params.rows);
+  const blocksHtml = params.blocks
+    .map(
+      ({ title, body }) => `
+        <div style="margin-top:20px;border:1px solid #1E293B;border-radius:10px;background-color:#090B10;padding:16px;">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#34D399;margin-bottom:8px;">
+            ${escapeHtml(title)}
+          </div>
+          <div style="font-size:14px;line-height:1.65;color:#F8FAFC;white-space:pre-wrap;word-break:break-word;">${escapeHtml(body)}</div>
+        </div>`,
+    )
+    .join('');
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${escapeHtml(params.heading)}</title>
+  </head>
+  <body style="margin:0;padding:24px 12px;background-color:#090B10;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#F8FAFC;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:640px;margin:0 auto;border:1px solid #1E293B;border-radius:14px;overflow:hidden;background-color:#101827;">
+      <tr>
+        <td style="padding:24px 28px;background-color:#090B10;border-bottom:1px solid #1E293B;">
+          <div style="font-size:18px;font-weight:700;letter-spacing:0.08em;color:#F8FAFC;">
+            ALGO<span style="color:#34D399;">TECH</span>
+          </div>
+          <div style="margin-top:10px;display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid #10B981;background-color:#0B2922;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#34D399;">
+            ${escapeHtml(params.badge)}
+          </div>
+          <h1 style="margin:12px 0 6px;font-size:22px;line-height:1.25;color:#F8FAFC;">
+            ${escapeHtml(params.heading)}
+          </h1>
+          <p style="margin:0;font-size:14px;line-height:1.5;color:#94A3B8;">
+            ${escapeHtml(params.intro)}
+          </p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:24px 28px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #1E293B;border-radius:10px;border-collapse:collapse;background-color:#090B10;">
+            ${rowsHtml}
+          </table>
+          ${blocksHtml}
+          <p style="margin:22px 0 0;font-size:12px;color:#94A3B8;">
+            Submitted: ${escapeHtml(params.submittedAt)}
+          </p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:16px 28px;background-color:#090B10;border-top:1px solid #1E293B;font-size:12px;color:#94A3B8;">
+          ALGOTECH — Turning Ideas Into Intelligent Software. Sent via website enquiry pipeline.
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+export function buildContactEmail(data: ContactEmailData): RenderedEmail {
+  const safeSubject = stripHeaderBreaks(data.subject);
+  const formattedTime = formatReadableTimestamp(data.submittedAtIso);
+
+  const rows: Array<{ label: string; value: string }> = [
+    { label: 'Enquiry Type', value: 'Contact Us' },
+    { label: 'Full Name', value: data.fullName },
+    { label: 'Email Address', value: data.email },
+    { label: 'Company Name', value: data.companyName || 'Not provided' },
+    { label: 'Subject', value: safeSubject },
+  ];
+
+  const html = renderEmailShell({
+    badge: 'Contact Enquiry',
+    heading: 'New Contact Message Received',
+    intro: 'A visitor submitted an enquiry through the ALGOTECH Contact Us page.',
+    rows,
+    blocks: [{ title: 'Message', body: data.message }],
+    submittedAt: formattedTime,
+  });
+
+  const text = [
+    'ALGOTECH — NEW CONTACT ENQUIRY',
+    '==============================',
+    'Enquiry Type: Contact Us',
+    `Full Name: ${data.fullName}`,
+    `Email Address: ${data.email}`,
+    `Company Name: ${data.companyName || 'Not provided'}`,
+    `Subject: ${safeSubject}`,
+    `Submitted At: ${formattedTime}`,
+    '',
+    'Message:',
+    data.message,
+  ].join('\n');
+
+  return {
+    subject: `[ALGOTECH Contact] ${safeSubject}`.slice(0, 200),
+    html,
+    text,
+  };
+}
+
+export function buildQuoteEmail(data: QuoteEmailData): RenderedEmail {
+  const safeService = stripHeaderBreaks(data.serviceRequired);
+  const safeTitle = stripHeaderBreaks(data.projectTitle);
+  const formattedTime = formatReadableTimestamp(data.submittedAtIso);
+
+  const rows: Array<{ label: string; value: string }> = [
+    { label: 'Enquiry Type', value: 'Request a Quote' },
+    { label: 'Full Name', value: data.fullName },
+    { label: 'Business Email', value: data.email },
+    { label: 'Company Name', value: data.companyName || 'Not provided' },
+    { label: 'Country', value: data.country },
+    { label: 'Service Required', value: safeService },
+    { label: 'Project Title', value: safeTitle },
+    { label: 'Estimated Budget', value: `${data.currency} — ${data.estimatedBudget}` },
+    { label: 'Expected Timeline', value: data.expectedTimeline },
+  ];
+
+  const blocks: Array<{ title: string; body: string }> = [
+    { title: 'Project Description', body: data.projectDescription },
+  ];
+  if (data.additionalRequirements) {
+    blocks.push({ title: 'Additional Requirements', body: data.additionalRequirements });
+  }
+
+  const html = renderEmailShell({
+    badge: 'Project Quote Request',
+    heading: `New Quote Request: ${safeTitle}`,
+    intro: 'A prospective client submitted project specifications through the ALGOTECH Request a Quote form.',
+    rows,
+    blocks,
+    submittedAt: formattedTime,
+  });
+
+  const textLines = [
+    'ALGOTECH — NEW PROJECT QUOTE REQUEST',
+    '====================================',
+    'Enquiry Type: Request a Quote',
+    `Full Name: ${data.fullName}`,
+    `Business Email: ${data.email}`,
+    `Company Name: ${data.companyName || 'Not provided'}`,
+    `Country: ${data.country}`,
+    `Service Required: ${safeService}`,
+    `Project Title: ${safeTitle}`,
+    `Estimated Budget: ${data.currency} — ${data.estimatedBudget}`,
+    `Expected Timeline: ${data.expectedTimeline}`,
+    `Submitted At: ${formattedTime}`,
+    '',
+    'Project Description:',
+    data.projectDescription,
+  ];
+
+  if (data.additionalRequirements) {
+    textLines.push('', 'Additional Requirements:', data.additionalRequirements);
+  }
+
+  return {
+    subject: `[ALGOTECH Quote] ${safeService} — ${safeTitle}`.slice(0, 200),
+    html,
+    text: textLines.join('\n'),
+  };
+}

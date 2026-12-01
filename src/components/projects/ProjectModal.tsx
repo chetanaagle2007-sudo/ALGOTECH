@@ -1,0 +1,135 @@
+import { useEffect } from 'react';
+import { ArrowRight, CheckCircle2, ExternalLink, GitBranch, X } from 'lucide-react';
+import type { ProjectItem } from '@/data/projects';
+import { LinkButton } from '@/components/ui/Button';
+import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
+
+interface ProjectModalProps {
+  project: ProjectItem | null;
+  onClose: () => void;
+}
+
+/**
+ * Accessible dialog presenting detailed verified specifications for a selected portfolio project.
+ */
+export function ProjectModal({ project, onClose }: ProjectModalProps) {
+  useEffect(() => {
+    if (!project) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [project, onClose]);
+
+  if (!project) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#090B10]/80 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-modal-title"
+      onClick={onClose}
+    >
+      <div
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#1E293B] bg-[#101827] p-6 shadow-2xl sm:p-8"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-0.5 text-xs font-semibold text-[#34D399]">
+                {project.category}
+              </span>
+              <span className="rounded-full border border-[#1E293B] bg-[#090B10] px-3 py-0.5 text-xs text-[#94A3B8]">
+                {project.engagementType}
+              </span>
+            </div>
+            <h2 id="project-modal-title" className="mt-3 font-display text-2xl font-bold text-[#F8FAFC]">
+              {project.name}
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close project details"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#1E293B] bg-[#090B10] text-[#94A3B8] transition-colors hover:border-[#10B981]/50 hover:text-[#F8FAFC]"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="mt-5">
+          <ProjectPreviewGraphic project={project} />
+        </div>
+
+        <p className="mt-5 text-sm leading-relaxed text-[#94A3B8] sm:text-base">{project.description}</p>
+
+        <div className="mt-6">
+          <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-[#F8FAFC]">
+            Engineering &amp; Architecture Highlights
+          </h3>
+          <ul className="mt-3 space-y-2.5">
+            {project.architectureHighlights.map((highlight) => (
+              <li key={highlight} className="flex items-start gap-2.5 text-sm text-[#94A3B8]">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
+                <span>{highlight}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-6">
+          <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-[#F8FAFC]">
+            Technologies Used
+          </h3>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {project.technologies.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-lg border border-[#1E293B] bg-[#090B10] px-2.5 py-1 font-mono text-xs text-[#F8FAFC]"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#1E293B] pt-5">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#10B981]/40 bg-[#10B981]/10 px-4 py-2 text-sm font-medium text-[#34D399] transition-colors hover:bg-[#10B981]/20"
+            >
+              Live Demo
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          )}
+          {project.repoUrl && (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#1E293B] bg-[#090B10] px-4 py-2 text-sm font-medium text-[#F8FAFC] transition-colors hover:border-[#10B981]/50"
+            >
+              Source Repository
+              <GitBranch className="h-4 w-4" aria-hidden="true" />
+            </a>
+          )}
+          <LinkButton to="/quote" variant="primary" size="md" className="ml-auto">
+            Build Something Similar
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </LinkButton>
+        </div>
+      </div>
+    </div>
+  );
+}
