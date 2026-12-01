@@ -1,30 +1,30 @@
-# ALGOTECH — Software Development & Technology Solutions Website
+# ALGOTECH — Software Engineering Website & Two-Way Client Platform
 
-Production React + TypeScript + Vite + Tailwind CSS website for **ALGOTECH** (*"Turning Ideas Into Intelligent Software."*), with Cloudflare Pages Functions (`/api/submit`) for real server-side enquiry email delivery via **Resend**.
+Production React 19 + TypeScript + Vite 8 + Tailwind CSS v4 website and two-way client-service management platform for **ALGOTECH** (*"Turning Ideas Into Intelligent Software."*), powered by **Cloudflare Pages Functions**, **Supabase** (Auth, PostgreSQL, Row Level Security, Storage, Realtime), **Brevo** (Transactional Email API v3), and **Razorpay** (order/signature/webhook billing architecture).
 
 > **Brand Working Name Notice:** `ALGOTECH` is used as the selected working brand name. No claim is made that it is legally registered, trademark-cleared, or globally exclusive.
 
 ---
 
-## Tech Stack
+## Architecture Overview
 
-- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4
-- **Routing & UI:** React Router DOM, Lucide React, Framer Motion (reduced-motion aware)
-- **Backend Form Handler:** Cloudflare Pages Function (`functions/api/submit.ts`) + branded HTML/plain-text templates (`functions/api/emailTemplates.ts`)
-- **Email Provider:** Resend HTTPS API (`RESEND_API_KEY`) with optional webhook fallback (`CONTACT_WEBHOOK_URL`)
+- **Public Website (`/`, `/about`, `/services`, `/projects`, `/technology`, `/contact`, `/quote`, legal routes):** Preserved SEO, responsive emerald/obsidian UI, and public Contact/Quote delivery via `/api/submit`.
+- **Client Portal (`/client/*`):** Authenticated registration, email verification, password reset, workspace overview, profile management, two-way messaging with private attachments, versioned proposals + PDF download + acceptance/rejection/change requests, 15-stage project tracking with milestone-derived progress and deliverables, itemized invoices + downloadable PDFs + verified Razorpay checkout, notifications, and mutual NDA/trust workflow.
+- **Administrator Workspace (`/admin/*`):** Protected, server-verified admin workspace for enquiries queue, client directory, conversations, proposals creation/versioning, projects/milestones/deliverables management, invoice issuance, verified payments/webhook monitoring, configurable commercial/tax settings, TOTP MFA enrollment, and immutable audit logs.
 
 ---
 
-## Local Development & Verification
+## 1. Local Installation & Commands
 
 ```bash
 npm install
 npm run dev
 ```
 
-Run checks and production build:
+Verification commands (`package.json`):
 
 ```bash
+npm test
 npm run typecheck
 npm run lint
 npm run build
@@ -33,47 +33,96 @@ npm run preview
 
 ---
 
-## Real Email Delivery Setup (Resend + Cloudflare Pages)
+## 2. Environment Variables (Frontend vs. Server)
 
-Both the **Contact Us** (`/contact`) and **Request a Quote** (`/quote`) forms submit JSON over `POST` to `/api/submit` (unless overridden via `VITE_CONTACT_ENDPOINT` / `VITE_QUOTE_ENDPOINT`). Private credentials are read **exclusively on the server** inside `functions/api/submit.ts` and are never exposed to browser JavaScript.
+Never prefix server secrets with `VITE_`, never place secrets inside `.env.example` or `.env.local`, and never commit `.dev.vars`.
 
-### 1. Create a Resend Account
-1. Sign up at [resend.com](https://resend.com).
-2. Confirm your email address to activate the workspace.
+### Frontend Public Variables (`.env.example` -> `.env.local` / Cloudflare Build Env)
 
-### 2. Verify a Sending Domain
-1. In the Resend dashboard, open **Domains -> Add Domain** and enter your domain (or a subdomain such as `mail.yourdomain.com`).
-2. Add the DNS records provided by Resend (**SPF**, **DKIM**, and optional **DMARC**) at your DNS provider (e.g., Cloudflare DNS).
-3. Click **Verify DNS Records** and wait until the domain status shows **Verified**.
-   - *Note:* Without a verified custom domain, Resend's default `onboarding@resend.dev` sender only allows sending to the email address registered to your Resend account.
+| Variable | Required | Purpose |
+| :--- | :--- | :--- |
+| `VITE_SITE_URL` | Optional | Canonical URL override (`https://algotech-website.pages.dev` default) |
+| `VITE_SUPABASE_URL` | Yes for Portal/Admin UI | Supabase project HTTPS URL |
+| `VITE_SUPABASE_ANON_KEY` | Yes for Portal/Admin UI | Public Supabase `anon` key (protected by RLS) |
+| `VITE_CONTACT_ENDPOINT` / `VITE_QUOTE_ENDPOINT` | Optional | Override default `/api/submit` endpoint |
+| `VITE_PUBLIC_CONTACT_EMAIL` / `VITE_SOCIAL_*` | Optional | Public footer/contact display links |
 
-### 3. Generate a Resend API Key
-1. In the Resend dashboard, go to **API Keys -> Create API Key**.
-2. Choose **Sending access** scoped to your verified domain.
-3. Copy the generated key immediately and store it securely — do **not** commit it to Git or prefix it with `VITE_`.
+### Server-Side Variables (`.dev.vars.example` -> `.dev.vars` locally / Cloudflare Pages Server Secrets)
 
-### 4. Configure Cloudflare Pages Server Environment Variables
-In **Cloudflare Dashboard -> Workers & Pages -> `<your-project>` -> Settings -> Environment variables** (for **Production** and **Preview** as needed):
-
-| Variable | Required | Purpose | Example Format |
-| :--- | :--- | :--- | :--- |
-| `RESEND_API_KEY` | Yes (for email) | Resend secret API key (mark as Encrypted/Secret) | `<your-resend-api-key>` |
-| `CONTACT_RECIPIENT_EMAIL` | Yes (for email) | Destination inbox receiving Contact & Quote enquiries | `hello@yourdomain.com` |
-| `CONTACT_SENDER_EMAIL` | Recommended | Verified `From` address on your Resend domain | `ALGOTECH Website <noreply@yourdomain.com>` |
-| `CONTACT_WEBHOOK_URL` | Optional fallback | Used only if Resend variables are unset | `https://hooks.example.com/...` |
-| `CONTACT_WEBHOOK_SECRET` | Optional | Sent in `X-Webhook-Secret` header for webhook verification | `<random-secret-token>` |
-
-Trigger a fresh Cloudflare Pages deployment after adding or updating environment variables so the Pages Function picks them up.
+| Variable | Required For | Purpose |
+| :--- | :--- | :--- |
+| `BREVO_API_KEY` | P0 Email | Brevo v3 REST transactional API key (`xkeysib-...`) |
+| `CONTACT_SENDER_EMAIL` | P0 Email | Verified Brevo sender (plain email or `Display Name <email>`) |
+| `CONTACT_RECIPIENT_EMAIL` | P0 Email | Destination inbox for Contact & Quote form enquiries |
+| `CONTACT_WEBHOOK_URL` / `CONTACT_WEBHOOK_SECRET` | Optional fallback | Generic webhook delivery when Brevo is unset |
+| `SUPABASE_URL` | P1–P7 Backend | Supabase project URL |
+| `SUPABASE_ANON_KEY` | P1–P7 Backend | Supabase anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | P1–P7 Backend | Server-only privileged key (NEVER expose to browser) |
+| `PUBLIC_PORTAL_URL` | Notification links | Portal base URL (`https://algotech-website.pages.dev`) |
+| `RAZORPAY_KEY_ID` | P5 Checkout | Razorpay Key ID (sandbox/test or live when authorized) |
+| `RAZORPAY_KEY_SECRET` | P5 Checkout & Verify | Razorpay server secret for Orders + HMAC signature verification |
+| `RAZORPAY_WEBHOOK_SECRET` | P5 Webhooks | Razorpay webhook HMAC-SHA256 verification secret |
 
 ---
 
-## Testing Contact & Quote Submissions
+## 3. Brevo Email Setup (P0)
 
-### Automated Mocked Verification (No Real Emails Sent)
-- Unit and integration tests validate missing API keys, missing recipient email, invalid fields/emails, spam honeypot & timing checks, rate limiting, Resend API failure, network failure, duplicate-submission prevention, and mocked Resend success responses without contacting real inboxes.
+1. Sign up on Brevo Free plan and generate a v3 transactional API key (`xkeysib-...`) under **SMTP & API -> API Keys**.
+2. Verify your sender email under **Senders, Domains & Dedicated IPs -> Senders**.
+3. *Freemail Limitation Note:* Using a freemail address (such as Gmail) allows sandbox/starter transactional sending on Brevo, but Brevo warns that DMARC/SPF domain authentication is not controlled on third-party freemail domains. For branded deliverability at scale, add and verify a custom domain once purchased.
+4. Automated tests use mocked HTTP responses; confirm live delivery with one owner-authorized test submission against your configured `BREVO_API_KEY`.
 
-### Testing Against Live Configured Credentials (Owner Verification)
-1. **Unconfigured behavior check:** Before adding secrets, submitting either form returns `503` (`INTEGRATION_NOT_CONFIGURED`) and displays `"Delivery Endpoint Not Configured"` with a **Copy Formatted Enquiry** fallback—confirming zero fake successes.
-2. **Local Cloudflare Pages Function testing (optional):** Create a `.dev.vars` file locally (gitignored) with `RESEND_API_KEY`, `CONTACT_RECIPIENT_EMAIL`, and `CONTACT_SENDER_EMAIL`, build (`npm run build`), and run `npx wrangler pages dev dist`.
-3. **Contact form test (`/contact`):** Submit valid Name, Email, optional Company, Subject, and Message -> verify the page displays **"Submission Delivered"** and the branded `[ALGOTECH Contact]` HTML/text email arrives at `CONTACT_RECIPIENT_EMAIL` with `Reply-To` set to the visitor email.
-4. **Quote form test (`/quote`):** Submit valid Personal info, Country, Service, Project Title, Description, Currency + Budget, Timeline, and optional Additional Requirements -> verify the page displays **"Submission Delivered"** and the branded `[ALGOTECH Quote]` HTML/text email arrives with all structured fields.
+---
+
+## 4. Supabase Database, Migrations, RLS & Storage (P1)
+
+1. Create a **Free-plan** Supabase project in your Supabase organization (do not select paid compute add-ons).
+2. Execute the versioned SQL migrations in order using the Supabase SQL Editor or `supabase db push` (never run unreviewed against production):
+   1. `supabase/migrations/0001_initial_schema.sql` — Identity, enquiries, messaging, notifications, versioned proposals (`respond_to_proposal_version` RPC), 15-status projects, milestones/tasks/activity/documents/NDA, billing settings, invoices, payments, immutable `payment_events`, refunds, triggers.
+   2. `supabase/migrations/0002_rls_and_grants.sql` — Enables `FORCE ROW LEVEL SECURITY` across all business tables, `public.is_admin()`, strict least-privilege grants, and private Storage buckets (`message-attachments`, `project-documents`) + object policies.
+3. Configure Supabase Auth URL settings (**Authentication -> URL Configuration**):
+   - **Site URL:** `https://algotech-website.pages.dev`
+   - **Redirect URLs:** `https://algotech-website.pages.dev/**` (plus `http://localhost:5173/**` for local dev).
+4. **Supabase Auth Email Note:** Supabase Auth uses its built-in email service or custom SMTP settings configured in **Authentication -> SMTP Settings**. Do not assume a Brevo REST `xkeysib-...` API key works directly as an SMTP password unless using Brevo's dedicated SMTP relay credentials.
+
+---
+
+## 5. Owner-Only First-Administrator Provisioning
+
+Public administrator registration does not exist, and clients cannot modify `user_roles`.
+1. Register your owner account normally via `/client/register` (or Supabase Dashboard -> Users) and verify the email address.
+2. Open **Supabase SQL Editor** and run `supabase/bootstrap_first_admin.sql` after replacing `<OWNER_AUTH_USER_EMAIL>` with your registered owner email.
+3. Log in at `/admin/login`, open `/admin/settings`, and enroll TOTP MFA.
+
+---
+
+## 6. Messaging, Proposals, Projects & Trust (P2–P4, P6)
+
+- **Messaging (`/client/messages`, `/admin/messages`):** Participant-checked API endpoints (`/api/messages`, `/api/messages/attachments`, `/api/messages/:id/read`) backed by selective Supabase Realtime subscriptions and signed URLs on private `message-attachments`.
+- **Proposals (`/client/proposals`, `/admin/proposals`):** Versioned scope/milestones/items, pure-TypeScript `%PDF-1.4` download (`/api/proposals/:id/pdf`), atomic acceptance via `respond_to_proposal_version`, and trigger/server locks preventing edits to accepted proposals.
+- **Projects (`/client/projects`, `/admin/projects`):** Enforces valid state transitions across all 15 lifecycle statuses (`Enquiry Received` through `Delivered` / `On Hold` / `Cancelled`) in `shared/platform.ts`, genuine milestone/task progress calculations, immutable `project_activity`, private deliverables (`project-documents`), and client feedback.
+- **Trust & NDA (`/client/trust`):** Configurable cancellation, refund, IP ownership, confidentiality policies (`billing_settings`) and timestamped mutual NDA acknowledgement (`/api/client/nda`).
+
+---
+
+## 7. Invoices, Razorpay Sandbox & International Payments (P5)
+
+- Invoices support `INR`, `USD`, `EUR`, and `GBP` using integer minor units (`*_minor`), configurable optional tax fields (zero fabricated GST claims), and PDF invoice/receipt generation (`/api/invoices/:id/pdf`).
+- **Razorpay Workflow:**
+  1. Server creates order (`POST /api/payments/create-order`) using `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET`.
+  2. Client opens Razorpay Checkout (`https://checkout.razorpay.com/v1/checkout.js`).
+  3. Server verifies HMAC-SHA256 `razorpay_order_id|razorpay_payment_id` and fetches authoritative status (`POST /api/payments/verify`).
+  4. Webhook endpoint (`POST /api/webhooks/razorpay`) verifies raw request body against `RAZORPAY_WEBHOOK_SECRET`, deduplicates events in `payment_events`, blocks out-of-order status regressions, and reconciles `invoices.paid_minor`.
+- **When Razorpay credentials are missing:** Online checkout stays disabled (`503 PAYMENT_NOT_CONFIGURED`) while invoices and PDF downloads continue working cleanly.
+- **International Payment Eligibility:** Do not assume Stripe India availability without verified merchant onboarding; keep international card checkout disabled until an eligible international processor is approved and configured.
+
+---
+
+## 8. Free-Tier Limitations & Production Acceptance Checklist
+
+- **Free-Tier Limits:** Supabase Free pauses inactive projects after 7 days of zero activity and caps DB/storage bandwidth; Brevo Free enforces daily transactional send caps and warns on unauthenticated freemail senders; Cloudflare Pages Functions enforce request/CPU limits.
+- **Before Production Cutover:**
+  - [ ] Create Supabase Free project and execute `0001_initial_schema.sql` and `0002_rls_and_grants.sql`.
+  - [ ] Run `supabase/bootstrap_first_admin.sql` for owner admin account and enable MFA.
+  - [ ] Configure `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY` in Cloudflare build settings and server secrets (`BREVO_API_KEY`, `CONTACT_SENDER_EMAIL`, `CONTACT_RECIPIENT_EMAIL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, etc.) in Cloudflare Pages environment variables.
+  - [ ] Deploy, verify live `/api/submit` with one authorized Brevo email test, verify `/client/login` & `/admin/login`, and test Razorpay sandbox credentials before enabling any live payment keys.

@@ -12,7 +12,7 @@ export const SITE_CONFIG = {
     'To transform ideas into reliable digital products through thoughtful engineering and innovative technology.',
   vision:
     'To become a trusted technology partner for businesses building the future.',
-  siteUrl: (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, '') || 'https://algotech.example.com',
+  siteUrl: (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, '') || 'https://algotech-website.pages.dev',
   publicEmail: (import.meta.env.VITE_PUBLIC_CONTACT_EMAIL as string | undefined)?.trim() || '',
   socialLinks: [
     {

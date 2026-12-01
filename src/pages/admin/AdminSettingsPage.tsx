@@ -1,0 +1,302 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { ShieldCheck } from 'lucide-react';
+import { SeoHead } from '@/components/SeoHead';
+import { FormField } from '@/components/forms/FormField';
+import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formStyles';
+import { PortalShell } from '@/components/portal/PortalShell';
+import { Button } from '@/components/ui/Button';
+import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { apiFetch } from '@/lib/platformApi';
+import { getSupabaseClient } from '@/lib/supabaseClient';
+import { cn } from '@/lib/utils';
+
+export default function AdminSettingsPage() {
+  const [businessDisplayName, setBusinessDisplayName] = useState('ALGOTECH');
+  const [taxRegistrationLabel, setTaxRegistrationLabel] = useState('');
+  const [taxRegistrationId, setTaxRegistrationId] = useState('');
+  const [defaultTaxRateBps, setDefaultTaxRateBps] = useState('0');
+  const [cancellationPolicy, setCancellationPolicy] = useState('');
+  const [refundPolicy, setRefundPolicy] = useState('');
+  const [ipOwnershipTerms, setIpOwnershipTerms] = useState('');
+  const [integrations, setIntegrations] = useState<Record<string, boolean>>({});
+  const [auditLogs, setAuditLogs] = useState<Array<{ id: string; action: string; target_type: string; created_at: string }>>([]);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [mfaQr, setMfaQr] = useState<string | null>(null);
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState('');
+
+  const load = useCallback(async () => {
+    const [setRes, logRes] = await Promise.all([
+      apiFetch<{
+        settings: {
+          business_display_name?: string;
+          tax_registration_label?: string;
+          tax_registration_id?: string;
+          default_tax_rate_bps?: number;
+          cancellation_policy?: string;
+          refund_policy?: string;
+          ip_ownership_terms?: string;
+        } | null;
+        integrations: Record<string, boolean>;
+      }>('/api/admin/settings'),
+      apiFetch<{ logs: Array<{ id: string; action: string; target_type: string; created_at: string }> }>(
+        '/api/admin/audit-logs?limit=25',
+      ),
+    ]);
+
+    if (setRes.ok && setRes.data) {
+      setIntegrations(setRes.data.integrations);
+      const s = setRes.data.settings;
+      if (s) {
+        setBusinessDisplayName(s.business_display_name || 'ALGOTECH');
+        setTaxRegistrationLabel(s.tax_registration_label || '');
+        setTaxRegistrationId(s.tax_registration_id || '');
+        setDefaultTaxRateBps(String(s.default_tax_rate_bps ?? 0));
+        setCancellationPolicy(s.cancellation_policy || '');
+        setRefundPolicy(s.refund_policy || '');
+        setIpOwnershipTerms(s.ip_ownership_terms || '');
+      }
+    }
+    if (logRes.ok && logRes.data) {
+      setAuditLogs(logRes.data.logs);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      apiFetch<{
+        settings: {
+          business_display_name?: string;
+          tax_registration_label?: string;
+          tax_registration_id?: string;
+          default_tax_rate_bps?: number;
+          cancellation_policy?: string;
+          refund_policy?: string;
+          ip_ownership_terms?: string;
+        } | null;
+        integrations: Record<string, boolean>;
+      }>('/api/admin/settings'),
+      apiFetch<{ logs: Array<{ id: string; action: string; target_type: string; created_at: string }> }>(
+        '/api/admin/audit-logs?limit=25',
+      ),
+    ]).then(([setRes, logRes]) => {
+      if (!active) return;
+      if (setRes.ok && setRes.data) {
+        setIntegrations(setRes.data.integrations);
+        const s = setRes.data.settings;
+        if (s) {
+          setBusinessDisplayName(s.business_display_name || 'ALGOTECH');
+          setTaxRegistrationLabel(s.tax_registration_label || '');
+          setTaxRegistrationId(s.tax_registration_id || '');
+          setDefaultTaxRateBps(String(s.default_tax_rate_bps ?? 0));
+          setCancellationPolicy(s.cancellation_policy || '');
+          setRefundPolicy(s.refund_policy || '');
+          setIpOwnershipTerms(s.ip_ownership_terms || '');
+        }
+      }
+      if (logRes.ok && logRes.data) {
+        setAuditLogs(logRes.data.logs);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSave = async (e: FormEvent) => {
+    e.preventDefault();
+    setNotice(null);
+    const res = await apiFetch('/api/admin/settings', {
+      method: 'PATCH',
+      body: {
+        businessDisplayName,
+        taxRegistrationLabel,
+        taxRegistrationId,
+        defaultTaxRateBps: Number(defaultTaxRateBps),
+        cancellationPolicy,
+        refundPolicy,
+        ipOwnershipTerms,
+      },
+    });
+    setNotice(res.ok ? 'Settings saved and audited.' : res.message || 'Unable to save settings.');
+    if (res.ok) await load();
+  };
+
+  const handleEnrollMfa = async () => {
+    const client = getSupabaseClient();
+    if (!client) return;
+    const { data, error } = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'ALGOTECH Admin TOTP' });
+    if (error || !data) {
+      setNotice(error?.message || 'Unable to initialize MFA.');
+      return;
+    }
+    setMfaFactorId(data.id);
+    setMfaQr(data.totp.qr_code);
+  };
+
+  const handleVerifyMfa = async (e: FormEvent) => {
+    e.preventDefault();
+    const client = getSupabaseClient();
+    if (!client || !mfaFactorId) return;
+    const challenge = await client.auth.mfa.challenge({ factorId: mfaFactorId });
+    if (challenge.error || !challenge.data) {
+      setNotice(challenge.error?.message || 'MFA challenge failed.');
+      return;
+    }
+    const verify = await client.auth.mfa.verify({
+      factorId: mfaFactorId,
+      challengeId: challenge.data.id,
+      code: mfaCode.trim(),
+    });
+    if (verify.error) {
+      setNotice(verify.error.message);
+      return;
+    }
+    setMfaQr(null);
+    setMfaCode('');
+    setNotice('Administrator TOTP MFA verified and active.');
+  };
+
+  return (
+    <>
+      <SeoHead title="Admin Settings & Audit" description="Platform settings and audit trail." path="/admin/settings" noIndex />
+      <PortalShell mode="admin" title="Settings, Security & Audit Logs" subtitle="Configurable invoice/tax terms, administrator MFA, and immutable audit history">
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-4">
+          {Object.entries(integrations).map(([key, enabled]) => (
+            <SurfaceCard key={key} className="p-4">
+              <p className="font-mono text-[11px] uppercase text-[#94A3B8]">{key}</p>
+              <p className={cn('mt-1 font-mono text-sm font-bold', enabled ? 'text-[#34D399]' : 'text-amber-300')}>
+                {enabled ? 'Configured' : 'Not Configured'}
+              </p>
+            </SurfaceCard>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <SurfaceCard className="lg:col-span-6">
+            <h2 className="font-display text-base font-semibold text-[#F8FAFC]">Configurable Billing &amp; Commercial Policies</h2>
+            <form onSubmit={handleSave} className="mt-4 space-y-3">
+              <FormField id="set-biz" label="Issuer Display Name">
+                <input
+                  id="set-biz"
+                  type="text"
+                  value={businessDisplayName}
+                  onChange={(e) => setBusinessDisplayName(e.target.value)}
+                  className={cn(inputBaseClasses, getInputBorderClass(false))}
+                />
+              </FormField>
+              <div className="grid grid-cols-3 gap-2.5">
+                <FormField id="set-taxlabel" label="Optional Tax Label">
+                  <input
+                    id="set-taxlabel"
+                    type="text"
+                    placeholder="Optional"
+                    value={taxRegistrationLabel}
+                    onChange={(e) => setTaxRegistrationLabel(e.target.value)}
+                    className={cn(inputBaseClasses, getInputBorderClass(false))}
+                  />
+                </FormField>
+                <FormField id="set-taxid" label="Optional Tax ID">
+                  <input
+                    id="set-taxid"
+                    type="text"
+                    placeholder="Blank if none"
+                    value={taxRegistrationId}
+                    onChange={(e) => setTaxRegistrationId(e.target.value)}
+                    className={cn(inputBaseClasses, getInputBorderClass(false))}
+                  />
+                </FormField>
+                <FormField id="set-taxbps" label="Default Tax (bps)">
+                  <input
+                    id="set-taxbps"
+                    type="number"
+                    min="0"
+                    max="5000"
+                    value={defaultTaxRateBps}
+                    onChange={(e) => setDefaultTaxRateBps(e.target.value)}
+                    className={cn(inputBaseClasses, getInputBorderClass(false))}
+                  />
+                </FormField>
+              </div>
+              <FormField id="set-cancel" label="Cancellation Policy">
+                <textarea
+                  id="set-cancel"
+                  rows={2}
+                  value={cancellationPolicy}
+                  onChange={(e) => setCancellationPolicy(e.target.value)}
+                  className={cn(inputBaseClasses, getInputBorderClass(false))}
+                />
+              </FormField>
+              <FormField id="set-refund" label="Refund Policy">
+                <textarea
+                  id="set-refund"
+                  rows={2}
+                  value={refundPolicy}
+                  onChange={(e) => setRefundPolicy(e.target.value)}
+                  className={cn(inputBaseClasses, getInputBorderClass(false))}
+                />
+              </FormField>
+              <FormField id="set-ip" label="IP Ownership Terms">
+                <textarea
+                  id="set-ip"
+                  rows={2}
+                  value={ipOwnershipTerms}
+                  onChange={(e) => setIpOwnershipTerms(e.target.value)}
+                  className={cn(inputBaseClasses, getInputBorderClass(false))}
+                />
+              </FormField>
+              {notice && <p className="text-xs text-[#34D399]">{notice}</p>}
+              <Button type="submit" size="md" variant="primary">Save Settings</Button>
+            </form>
+          </SurfaceCard>
+
+          <div className="space-y-6 lg:col-span-6">
+            <SurfaceCard>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-[#34D399]">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  <h2 className="font-display text-base font-semibold text-[#F8FAFC]">Administrator MFA (TOTP)</h2>
+                </div>
+                <Button size="sm" variant="secondary" onClick={() => void handleEnrollMfa()}>
+                  Enroll TOTP MFA
+                </Button>
+              </div>
+              {mfaQr && (
+                <form onSubmit={handleVerifyMfa} className="mt-4 space-y-3">
+                  <img src={mfaQr} alt="Scan authenticator QR code" className="h-36 w-36 rounded-lg bg-white p-2" />
+                  <input
+                    type="text"
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value)}
+                    placeholder="Enter 6-digit authenticator code"
+                    className={cn(inputBaseClasses, getInputBorderClass(false))}
+                  />
+                  <Button type="submit" size="sm" variant="primary">Verify MFA Factor</Button>
+                </form>
+              )}
+            </SurfaceCard>
+
+            <SurfaceCard>
+              <h2 className="border-b border-[#1E293B] pb-3 font-display text-base font-semibold text-[#F8FAFC]">
+                Immutable Audit Trail
+              </h2>
+              {auditLogs.length === 0 ? (
+                <p className="py-6 text-center text-xs text-[#94A3B8]">No audit entries recorded yet.</p>
+              ) : (
+                <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto text-xs">
+                  {auditLogs.map((log) => (
+                    <li key={log.id} className="flex items-center justify-between gap-2 rounded-lg border border-[#1E293B] bg-[#090B10] px-3 py-2">
+                      <span className="font-mono text-[#F8FAFC]">{log.action} ({log.target_type})</span>
+                      <span className="text-[#94A3B8]">{new Date(log.created_at).toLocaleString()}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SurfaceCard>
+          </div>
+        </div>
+      </PortalShell>
+    </>
+  );
+}

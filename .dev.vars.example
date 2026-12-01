@@ -1,0 +1,23 @@
+# ALGOTECH Server-Side Environment Variables Example (Cloudflare Pages Functions)
+# Copy placeholders to `.dev.vars` for local testing ONLY (gitignored, never commit `.dev.vars`).
+# Configure production values in Cloudflare Dashboard -> Pages -> Settings -> Environment Variables.
+
+# 1. Brevo Transactional Email (P0)
+BREVO_API_KEY=
+CONTACT_SENDER_EMAIL=
+CONTACT_RECIPIENT_EMAIL=
+
+# 2. Optional Generic Webhook Fallback (when Brevo variables are unset)
+CONTACT_WEBHOOK_URL=
+CONTACT_WEBHOOK_SECRET=
+
+# 3. Supabase Server Configuration (P1–P7)
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+PUBLIC_PORTAL_URL=https://algotech-website.pages.dev
+
+# 4. Razorpay Server Configuration (P5 — keep blank while checkout is disabled)
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=

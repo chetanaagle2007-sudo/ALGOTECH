@@ -30,7 +30,7 @@ export default function ServicesPage() {
               <a
                 key={service.id}
                 href={`#${service.slug}`}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#1E293B] bg-[#101827] px-3.5 py-2 text-xs font-medium text-[#94A3B8] transition-colors hover:border-[#10B981]/50 hover:text-[#34D399]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#1E293B] bg-[#101827] px-3.5 py-2 text-xs font-medium text-[#94A3B8] transition-colors hover:border-[#10B981]/50 hover:text-[#34D399]"
               >
                 <ServiceIcon name={service.iconName} className="h-3.5 w-3.5 text-[#10B981]" />
                 <span>{service.name}</span>

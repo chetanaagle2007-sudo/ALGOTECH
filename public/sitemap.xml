@@ -1,47 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://algotech.example.com/</loc>
+    <loc>https://algotech-website.pages.dev/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://algotech.example.com/about</loc>
+    <loc>https://algotech-website.pages.dev/about</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://algotech.example.com/services</loc>
+    <loc>https://algotech-website.pages.dev/services</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://algotech.example.com/projects</loc>
+    <loc>https://algotech-website.pages.dev/projects</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://algotech.example.com/technology</loc>
+    <loc>https://algotech-website.pages.dev/technology</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://algotech.example.com/contact</loc>
+    <loc>https://algotech-website.pages.dev/contact</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://algotech.example.com/quote</loc>
+    <loc>https://algotech-website.pages.dev/quote</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://algotech.example.com/privacy-policy</loc>
+    <loc>https://algotech-website.pages.dev/privacy-policy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://algotech.example.com/terms</loc>
+    <loc>https://algotech-website.pages.dev/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>

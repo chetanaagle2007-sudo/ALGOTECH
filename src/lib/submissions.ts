@@ -75,7 +75,7 @@ async function postSubmission(
         ok: false,
         unconfigured: true,
         message:
-          'No live submission endpoint is active in this environment. Configure VITE_CONTACT_ENDPOINT / VITE_QUOTE_ENDPOINT or deploy with Cloudflare Pages server credentials (RESEND_API_KEY + CONTACT_RECIPIENT_EMAIL or CONTACT_WEBHOOK_URL).',
+          'No live submission endpoint is active in this environment. Configure VITE_CONTACT_ENDPOINT / VITE_QUOTE_ENDPOINT or deploy with Cloudflare Pages server credentials (BREVO_API_KEY, CONTACT_SENDER_EMAIL, and CONTACT_RECIPIENT_EMAIL, or CONTACT_WEBHOOK_URL).',
       };
     }
 

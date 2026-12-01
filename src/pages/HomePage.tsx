@@ -126,6 +126,9 @@ export default function HomePage() {
                 <LinkButton to="/services" size="lg" variant="secondary" className="w-full sm:w-auto">
                   Explore Our Services
                 </LinkButton>
+                <LinkButton to="/client/login" size="lg" variant="outline" className="w-full sm:w-auto">
+                  Client Portal
+                </LinkButton>
               </div>
 
               <div className="mt-10 grid grid-cols-1 gap-3 border-t border-[#1E293B] pt-6 text-xs text-[#94A3B8] sm:grid-cols-3">
@@ -387,6 +390,44 @@ export default function HomePage() {
                 </LinkButton>
               </div>
             </SurfaceCard>
+          </div>
+        </div>
+      </section>
+
+      {/* Client Engagement Workspace */}
+      <section className="border-b border-[#1E293B]/70 bg-[#101827]/35">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <SectionHeading
+                eyebrow="Client Platform"
+                title="One transparent workspace from proposal to final delivery."
+                description="Collaborate directly with our engineering team through your dedicated client portal—built for clarity, versioned approvals, and full accountability."
+              />
+              <div className="mt-6 flex flex-wrap gap-3">
+                <LinkButton to="/client/register" variant="primary" size="md">
+                  Open Client Portal
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </LinkButton>
+                <LinkButton to="/quote" variant="secondary" size="md">
+                  Submit Project Enquiry
+                </LinkButton>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+              {[
+                { title: 'Versioned Proposals & PDF', desc: 'Review itemized scope, milestones, and accept or request changes against exact proposal versions.' },
+                { title: 'Two-Way Messaging', desc: 'Communicate directly in project threads with private document attachments and notifications.' },
+                { title: 'Milestone Tracking', desc: 'Monitor real milestone completion, deliverables, tasks, feedback, and activity history.' },
+                { title: 'Invoices & Receipts', desc: 'Access itemized billing statements, downloadable PDFs, and verified payment records.' },
+              ].map((card) => (
+                <SurfaceCard key={card.title} className="p-5">
+                  <h3 className="font-display text-base font-semibold text-[#F8FAFC]">{card.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#94A3B8]">{card.desc}</p>
+                </SurfaceCard>
+              ))}
+            </div>
           </div>
         </div>
       </section>

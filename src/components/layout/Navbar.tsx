@@ -1,16 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import { Menu, X, ArrowRight, UserCheck } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { SITE_CONFIG } from '@/data/site';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { LinkButton } from '@/components/ui/Button';
+import { useAuth } from '@/contexts/AuthContext';
+import { SITE_CONFIG } from '@/data/site';
 import { cn } from '@/lib/utils';
 
 export function Navbar() {
   const [openPathKey, setOpenPathKey] = useState<string | null>(null);
   const location = useLocation();
+  const { user, role } = useAuth();
   const currentPathKey = `${location.pathname}${location.hash}`;
   const mobileMenuOpen = openPathKey === currentPathKey;
+
+  const portalTarget = user ? (role === 'admin' ? '/admin/dashboard' : '/client/dashboard') : '/client/login';
+  const portalLabel = user ? (role === 'admin' ? 'Admin' : 'Portal') : 'Client Login';
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -31,7 +36,7 @@ export function Navbar() {
         <Link
           to="/"
           onClick={() => setOpenPathKey(null)}
-          className="rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-[#34D399]"
+          className="inline-flex min-h-[44px] items-center rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-[#34D399]"
         >
           <BrandLogo />
           <span className="sr-only">Home</span>
@@ -45,7 +50,7 @@ export function Navbar() {
               end={item.to === '/'}
               className={({ isActive }) =>
                 cn(
-                  'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  'inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   isActive
                     ? 'bg-[#10B981]/12 text-[#34D399]'
                     : 'text-[#94A3B8] hover:bg-[#101827] hover:text-[#F8FAFC]',
@@ -57,7 +62,11 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <LinkButton to={portalTarget} size="sm" variant="secondary">
+            <UserCheck className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
+            {portalLabel}
+          </LinkButton>
           <LinkButton to="/quote" size="sm" variant="primary">
             Request a Quote
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -100,7 +109,11 @@ export function Navbar() {
                 {item.label}
               </NavLink>
             ))}
-            <div className="mt-3 border-t border-[#1E293B] pt-3">
+            <div className="mt-3 space-y-2 border-t border-[#1E293B] pt-3">
+              <LinkButton to={portalTarget} size="md" variant="secondary" className="w-full" onClick={() => setOpenPathKey(null)}>
+                <UserCheck className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
+                {portalLabel}
+              </LinkButton>
               <LinkButton to="/quote" size="md" variant="primary" className="w-full" onClick={() => setOpenPathKey(null)}>
                 Request a Quote
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

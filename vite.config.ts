@@ -4,9 +4,99 @@ import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
-import { onRequest, type Env } from './functions/api/submit.ts';
+import type { PlatformEnv } from './functions/_lib/supabase.ts';
+import { onRequest as adminAuditLogsHandler } from './functions/api/admin/audit-logs.ts';
+import { onRequest as adminClientsHandler } from './functions/api/admin/clients.ts';
+import { onRequest as adminEnquiriesHandler } from './functions/api/admin/enquiries.ts';
+import { onRequest as adminInvoicesHandler } from './functions/api/admin/invoices/index.ts';
+import { onRequest as adminOverviewHandler } from './functions/api/admin/overview.ts';
+import { onRequest as adminPaymentsHandler } from './functions/api/admin/payments.ts';
+import { onRequest as adminProjectDetailHandler } from './functions/api/admin/projects/[id].ts';
+import { onRequest as adminProjectsHandler } from './functions/api/admin/projects/index.ts';
+import { onRequest as adminProposalDetailHandler } from './functions/api/admin/proposals/[id].ts';
+import { onRequest as adminProposalsHandler } from './functions/api/admin/proposals/index.ts';
+import { onRequest as adminSettingsHandler } from './functions/api/admin/settings.ts';
+import { onRequest as clientEnquiriesHandler } from './functions/api/client/enquiries.ts';
+import { onRequest as clientNdaHandler } from './functions/api/client/nda.ts';
+import { onRequest as clientProfileHandler } from './functions/api/client/profile.ts';
+import { onRequest as enquiriesHandler } from './functions/api/enquiries.ts';
+import { onRequest as invoiceDetailHandler } from './functions/api/invoices/[id]/index.ts';
+import { onRequest as invoicePdfHandler } from './functions/api/invoices/[id]/pdf.ts';
+import { onRequest as invoicesHandler } from './functions/api/invoices/index.ts';
+import { onRequest as messageReadHandler } from './functions/api/messages/[id]/read.ts';
+import { onRequest as messageAttachmentsHandler } from './functions/api/messages/attachments.ts';
+import { onRequest as messagesHandler } from './functions/api/messages/index.ts';
+import { onRequest as notificationReadHandler } from './functions/api/notifications/[id]/read.ts';
+import { onRequest as notificationsHandler } from './functions/api/notifications/index.ts';
+import { onRequest as paymentDetailHandler } from './functions/api/payments/[id].ts';
+import { onRequest as paymentCreateOrderHandler } from './functions/api/payments/create-order.ts';
+import { onRequest as paymentVerifyHandler } from './functions/api/payments/verify.ts';
+import { onRequest as projectDocumentsHandler } from './functions/api/projects/[id]/documents.ts';
+import { onRequest as projectFeedbackHandler } from './functions/api/projects/[id]/feedback.ts';
+import { onRequest as projectDetailHandler } from './functions/api/projects/[id]/index.ts';
+import { onRequest as projectMilestonesHandler } from './functions/api/projects/[id]/milestones.ts';
+import { onRequest as projectsHandler } from './functions/api/projects/index.ts';
+import { onRequest as proposalAcceptHandler } from './functions/api/proposals/[id]/accept.ts';
+import { onRequest as proposalDetailHandler } from './functions/api/proposals/[id]/index.ts';
+import { onRequest as proposalPdfHandler } from './functions/api/proposals/[id]/pdf.ts';
+import { onRequest as proposalRejectHandler } from './functions/api/proposals/[id]/reject.ts';
+import { onRequest as proposalChangesHandler } from './functions/api/proposals/[id]/request-changes.ts';
+import { onRequest as proposalsHandler } from './functions/api/proposals/index.ts';
+import { onRequest as submitHandler } from './functions/api/submit.ts';
+import { onRequest as razorpayWebhookHandler } from './functions/api/webhooks/razorpay.ts';
 
-function readDevVars(rootDir: string): Env {
+type ApiFn = (ctx: {
+  request: Request;
+  env: PlatformEnv;
+  params?: { id?: string };
+}) => Promise<Response>;
+
+const EXACT_ROUTES: Record<string, ApiFn> = {
+  '/api/submit': submitHandler,
+  '/api/enquiries': enquiriesHandler,
+  '/api/client/profile': clientProfileHandler,
+  '/api/client/enquiries': clientEnquiriesHandler,
+  '/api/client/nda': clientNdaHandler,
+  '/api/messages': messagesHandler,
+  '/api/messages/attachments': messageAttachmentsHandler,
+  '/api/notifications': notificationsHandler,
+  '/api/proposals': proposalsHandler,
+  '/api/projects': projectsHandler,
+  '/api/invoices': invoicesHandler,
+  '/api/payments/create-order': paymentCreateOrderHandler,
+  '/api/payments/verify': paymentVerifyHandler,
+  '/api/webhooks/razorpay': razorpayWebhookHandler,
+  '/api/admin/overview': adminOverviewHandler,
+  '/api/admin/clients': adminClientsHandler,
+  '/api/admin/enquiries': adminEnquiriesHandler,
+  '/api/admin/proposals': adminProposalsHandler,
+  '/api/admin/projects': adminProjectsHandler,
+  '/api/admin/invoices': adminInvoicesHandler,
+  '/api/admin/payments': adminPaymentsHandler,
+  '/api/admin/audit-logs': adminAuditLogsHandler,
+  '/api/admin/settings': adminSettingsHandler,
+};
+
+const PARAM_ROUTES: Array<{ pattern: RegExp; handler: ApiFn }> = [
+  { pattern: /^\/api\/messages\/([^/]+)\/read$/, handler: messageReadHandler },
+  { pattern: /^\/api\/notifications\/([^/]+)\/read$/, handler: notificationReadHandler },
+  { pattern: /^\/api\/proposals\/([^/]+)\/pdf$/, handler: proposalPdfHandler },
+  { pattern: /^\/api\/proposals\/([^/]+)\/accept$/, handler: proposalAcceptHandler },
+  { pattern: /^\/api\/proposals\/([^/]+)\/reject$/, handler: proposalRejectHandler },
+  { pattern: /^\/api\/proposals\/([^/]+)\/request-changes$/, handler: proposalChangesHandler },
+  { pattern: /^\/api\/proposals\/([^/]+)$/, handler: proposalDetailHandler },
+  { pattern: /^\/api\/projects\/([^/]+)\/milestones$/, handler: projectMilestonesHandler },
+  { pattern: /^\/api\/projects\/([^/]+)\/documents$/, handler: projectDocumentsHandler },
+  { pattern: /^\/api\/projects\/([^/]+)\/feedback$/, handler: projectFeedbackHandler },
+  { pattern: /^\/api\/projects\/([^/]+)$/, handler: projectDetailHandler },
+  { pattern: /^\/api\/invoices\/([^/]+)\/pdf$/, handler: invoicePdfHandler },
+  { pattern: /^\/api\/invoices\/([^/]+)$/, handler: invoiceDetailHandler },
+  { pattern: /^\/api\/payments\/([^/]+)$/, handler: paymentDetailHandler },
+  { pattern: /^\/api\/admin\/proposals\/([^/]+)$/, handler: adminProposalDetailHandler },
+  { pattern: /^\/api\/admin\/projects\/([^/]+)$/, handler: adminProjectDetailHandler },
+];
+
+function readDevVars(rootDir: string): PlatformEnv {
   const devVarsPath = path.join(rootDir, '.dev.vars');
   if (!fs.existsSync(devVarsPath)) {
     return {};
@@ -32,20 +122,41 @@ function readDevVars(rootDir: string): Env {
     env[key] = value;
   }
 
-  return env as Env;
+  return env as PlatformEnv;
 }
 
-function attachLocalSubmitMiddleware(
-  middlewares: { use: (path: string, handler: (req: IncomingMessage, res: ServerResponse) => void) => void },
+function resolveApiHandler(pathname: string): { handler: ApiFn; params?: { id: string } } | null {
+  const exact = EXACT_ROUTES[pathname];
+  if (exact) return { handler: exact };
+
+  for (const route of PARAM_ROUTES) {
+    const match = pathname.match(route.pattern);
+    if (match) {
+      return { handler: route.handler, params: { id: decodeURIComponent(match[1]) } };
+    }
+  }
+  return null;
+}
+
+function attachLocalApiMiddleware(
+  middlewares: { use: (path: string, handler: (req: IncomingMessage, res: ServerResponse, next: () => void) => void) => void },
   rootDir: string,
 ) {
-  middlewares.use('/api/submit', (req, res) => {
+  middlewares.use('/api', (req, res, next) => {
+    const rawUrl = req.url || '/';
+    const parsedUrl = new URL(`http://localhost/api${rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`}`);
+    const match = resolveApiHandler(parsedUrl.pathname);
+    if (!match) {
+      next();
+      return;
+    }
+
     const chunks: Buffer[] = [];
     let totalBytes = 0;
 
     req.on('data', (chunk: Buffer) => {
       totalBytes += chunk.length;
-      if (totalBytes <= 40960) {
+      if (totalBytes <= 131072) {
         chunks.push(chunk);
       }
     });
@@ -67,21 +178,25 @@ function attachLocalSubmitMiddleware(
           }
 
           const bodyBuffer = Buffer.concat(chunks);
-          const webRequest = new Request(`http://localhost/api/submit`, {
+          const webRequest = new Request(parsedUrl.toString(), {
             method,
             headers,
             body: method === 'GET' || method === 'HEAD' ? undefined : bodyBuffer,
           });
 
           const env = readDevVars(rootDir);
-          const webResponse = await onRequest({ request: webRequest, env });
+          const webResponse = await match.handler({
+            request: webRequest,
+            env,
+            params: match.params,
+          });
 
           res.statusCode = webResponse.status;
           webResponse.headers.forEach((value, key) => {
             res.setHeader(key, value);
           });
-          const text = await webResponse.text();
-          res.end(text);
+          const payloadBytes = Buffer.from(await webResponse.arrayBuffer());
+          res.end(payloadBytes);
         } catch {
           res.statusCode = 500;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -92,21 +207,21 @@ function attachLocalSubmitMiddleware(
   });
 }
 
-function localPagesSubmitPlugin(): Plugin {
+function localPagesFunctionsPlugin(): Plugin {
   const rootDir = import.meta.dirname;
   return {
-    name: 'local-pages-submit-api',
+    name: 'local-pages-functions-api',
     configureServer(server) {
-      attachLocalSubmitMiddleware(server.middlewares, rootDir);
+      attachLocalApiMiddleware(server.middlewares, rootDir);
     },
     configurePreviewServer(server) {
-      attachLocalSubmitMiddleware(server.middlewares, rootDir);
+      attachLocalApiMiddleware(server.middlewares, rootDir);
     },
   };
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), localPagesSubmitPlugin()],
+  plugins: [react(), tailwindcss(), localPagesFunctionsPlugin()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
@@ -126,6 +241,9 @@ export default defineConfig({
           }
           if (id.includes('node_modules/lucide-react')) {
             return 'vendor-icons';
+          }
+          if (id.includes('node_modules/@supabase/')) {
+            return 'vendor-supabase';
           }
         },
       },

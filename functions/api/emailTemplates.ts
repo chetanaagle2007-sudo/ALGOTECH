@@ -239,3 +239,69 @@ export function buildQuoteEmail(data: QuoteEmailData): RenderedEmail {
     text: textLines.join('\n'),
   };
 }
+
+export interface NotificationEmailData {
+  subject: string;
+  badge: string;
+  heading: string;
+  intro: string;
+  rows: Array<{ label: string; value: string }>;
+  bodyTitle?: string;
+  bodyText?: string;
+  actionUrl?: string;
+  actionLabel?: string;
+  timestampIso: string;
+}
+
+/**
+ * Builds branded HTML and plain-text transactional emails for portal and billing notifications.
+ */
+export function buildTransactionalNotificationEmail(data: NotificationEmailData): RenderedEmail {
+  const safeSubject = stripHeaderBreaks(data.subject);
+  const formattedTime = formatReadableTimestamp(data.timestampIso);
+  const blocks: Array<{ title: string; body: string }> = [];
+
+  if (data.bodyText) {
+    blocks.push({
+      title: data.bodyTitle || 'Details',
+      body: data.bodyText,
+    });
+  }
+  if (data.actionUrl) {
+    blocks.push({
+      title: data.actionLabel || 'Portal Link',
+      body: data.actionUrl,
+    });
+  }
+
+  const html = renderEmailShell({
+    badge: data.badge,
+    heading: data.heading,
+    intro: data.intro,
+    rows: data.rows,
+    blocks,
+    submittedAt: formattedTime,
+  });
+
+  const textLines = [
+    `ALGOTECH — ${stripHeaderBreaks(data.heading).toUpperCase()}`,
+    '==========================================',
+    data.intro,
+    '',
+    ...data.rows.map((r) => `${r.label}: ${r.value}`),
+    `Timestamp: ${formattedTime}`,
+  ];
+
+  if (data.bodyText) {
+    textLines.push('', `${data.bodyTitle || 'Details'}:`, data.bodyText);
+  }
+  if (data.actionUrl) {
+    textLines.push('', `${data.actionLabel || 'Open in Portal'}: ${data.actionUrl}`);
+  }
+
+  return {
+    subject: safeSubject.slice(0, 200),
+    html,
+    text: textLines.join('\n'),
+  };
+}

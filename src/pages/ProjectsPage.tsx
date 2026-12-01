@@ -55,7 +55,7 @@ export default function ProjectsPage() {
                   aria-selected={isSelected}
                   onClick={() => setActiveCategory(category)}
                   className={cn(
-                    'min-h-[42px] cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition-colors',
+                    'min-h-[44px] cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition-colors',
                     isSelected
                       ? 'border-[#34D399]/50 bg-[#10B981]/15 text-[#34D399]'
                       : 'border-[#1E293B] bg-[#101827] text-[#94A3B8] hover:border-[#334155] hover:text-[#F8FAFC]',

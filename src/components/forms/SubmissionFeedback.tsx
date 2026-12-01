@@ -71,7 +71,7 @@ export function SubmissionFeedback({ result, formattedSummary }: SubmissionFeedb
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#334155] bg-[#090B10] px-3 py-1.5 text-xs font-medium text-[#F8FAFC] transition-colors hover:border-[#34D399]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#334155] bg-[#090B10] px-3 py-1.5 text-xs font-medium text-[#F8FAFC] transition-colors hover:border-[#34D399]"
             >
               {copied ? (
                 <>
@@ -89,7 +89,7 @@ export function SubmissionFeedback({ result, formattedSummary }: SubmissionFeedb
             {SITE_CONFIG.publicEmail && (
               <a
                 href={`mailto:${SITE_CONFIG.publicEmail}?body=${encodeURIComponent(formattedSummary)}`}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#10B981]/40 bg-[#10B981]/15 px-3 py-1.5 text-xs font-medium text-[#34D399] transition-colors hover:bg-[#10B981]/25"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#10B981]/40 bg-[#10B981]/15 px-3 py-1.5 text-xs font-medium text-[#34D399] transition-colors hover:bg-[#10B981]/25"
               >
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 Open Email Client

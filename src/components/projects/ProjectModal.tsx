@@ -59,7 +59,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#1E293B] bg-[#090B10] text-[#94A3B8] transition-colors hover:border-[#10B981]/50 hover:text-[#F8FAFC]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#1E293B] bg-[#090B10] text-[#94A3B8] transition-colors hover:border-[#10B981]/50 hover:text-[#F8FAFC]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

@@ -1,4 +1,15 @@
+import {
+  createBrevoEmailProvider,
+  isSafeEmailAddress,
+  parseSenderConfig,
+  sanitizeProviderMessage,
+  sanitizeSingleLine,
+  stripWrappingQuotes,
+  type EmailProvider,
+} from './emailService.ts';
 import { buildContactEmail, buildQuoteEmail, stripHeaderBreaks, type RenderedEmail } from './emailTemplates.ts';
+
+export { parseSenderConfig, sanitizeProviderMessage };
 
 /**
  * Cloudflare Pages Function for secure Contact & Quote form delivery.
@@ -7,7 +18,7 @@ import { buildContactEmail, buildQuoteEmail, stripHeaderBreaks, type RenderedEma
  */
 
 export interface Env {
-  RESEND_API_KEY?: string;
+  BREVO_API_KEY?: string;
   CONTACT_RECIPIENT_EMAIL?: string;
   CONTACT_SENDER_EMAIL?: string;
   CONTACT_WEBHOOK_URL?: string;
@@ -33,28 +44,6 @@ interface SubmissionBody {
   elapsedMs?: unknown;
 }
 
-export type ResendErrorClassification =
-  | 'auth_error'
-  | 'invalid_sender'
-  | 'invalid_recipient'
-  | 'rate_limit'
-  | 'validation_error'
-  | 'provider_error'
-  | 'timeout'
-  | 'network_error';
-
-interface ClassifiedResendFailure {
-  classification: ResendErrorClassification;
-  httpStatus: number;
-  code: string;
-  userMessage: string;
-  providerErrorType: string;
-  providerMessage?: string;
-  providerContentType?: string;
-  providerBodyLength?: number;
-}
-
-const EMAIL_PATTERN = /^[^\s@,;<>()[\]\\]+@[^\s@,;<>()[\]\\]+\.[^\s@,;<>()[\]\\]{2,}$/;
 const ALLOWED_CURRENCIES = new Set(['INR', 'USD', 'EUR', 'GBP']);
 const ALLOWED_SERVICES = new Set([
   'Website Development',
@@ -80,25 +69,13 @@ function generateCorrelationId(): string {
   return `req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function stripWrappingQuotes(value: string | undefined): string {
-  if (!value) return '';
-  const trimmed = value.trim();
-  if (
-    trimmed.length >= 2 &&
-    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-      (trimmed.startsWith("'") && trimmed.endsWith("'")))
-  ) {
-    return trimmed.slice(1, -1).trim();
-  }
-  return trimmed;
-}
-
 function logDiagnostic(
   level: 'info' | 'error',
   details: {
     correlationId: string;
     event: string;
     formType?: string;
+    provider?: string;
     classification?: string;
     providerStatus?: number;
     providerErrorType?: string;
@@ -145,20 +122,6 @@ export function resetRateLimiterForTesting(): void {
   rateBuckets.clear();
 }
 
-function sanitizeSingleLine(value: unknown, maxLen: number): string {
-  if (typeof value !== 'string') return '';
-  let cleaned = '';
-  for (const ch of value) {
-    const code = ch.charCodeAt(0);
-    if (code >= 32 && code !== 127) {
-      cleaned += ch;
-    } else if (code === 9 || code === 10 || code === 13) {
-      cleaned += ' ';
-    }
-  }
-  return cleaned.replace(/\s+/g, ' ').trim().slice(0, maxLen);
-}
-
 function sanitizeMultiLine(value: unknown, maxLen: number): string {
   if (typeof value !== 'string') return '';
   let cleaned = '';
@@ -169,218 +132,6 @@ function sanitizeMultiLine(value: unknown, maxLen: number): string {
     }
   }
   return cleaned.trim().slice(0, maxLen);
-}
-
-function isSafeEmailAddress(value: string): boolean {
-  if (!value || value.length > 180) return false;
-  if (/[\r\n]/.test(value)) return false;
-  return EMAIL_PATTERN.test(value);
-}
-
-export type SenderValidationReason =
-  | 'ok'
-  | 'markdown_link'
-  | 'mailto_prefix'
-  | 'missing_angle_brackets'
-  | 'invalid_format';
-
-export interface ParsedSenderConfig {
-  valid: boolean;
-  normalized: string;
-  reason: SenderValidationReason;
-}
-
-export function parseSenderConfig(
-  rawSender: string | undefined,
-  defaultSender = 'ALGOTECH Website <onboarding@resend.dev>',
-): ParsedSenderConfig {
-  if ((typeof rawSender === 'string' && /[\r\n]/.test(rawSender)) || /[\r\n]/.test(defaultSender)) {
-    return { valid: false, normalized: '', reason: 'invalid_format' };
-  }
-
-  const unquoted = stripWrappingQuotes(rawSender);
-  const candidate = (unquoted || defaultSender).replace(/\s+/g, ' ').trim();
-
-  if (!candidate || candidate.length > 200) {
-    return { valid: false, normalized: '', reason: 'invalid_format' };
-  }
-
-  if (/\[[^\]]+\]\([^)]+\)/.test(candidate)) {
-    return { valid: false, normalized: '', reason: 'markdown_link' };
-  }
-
-  if (/mailto:/i.test(candidate)) {
-    return { valid: false, normalized: '', reason: 'mailto_prefix' };
-  }
-
-  const angleIndex = candidate.indexOf('<');
-  const closeIndex = candidate.indexOf('>');
-  if (angleIndex !== -1 || closeIndex !== -1) {
-    const strictAngleMatch = candidate.match(/^([^<>]*?)<([^<>]+)>$/);
-    if (!strictAngleMatch) {
-      return { valid: false, normalized: '', reason: 'invalid_format' };
-    }
-    const displayName = stripWrappingQuotes(strictAngleMatch[1]).replace(/["<>]/g, '').trim();
-    const addr = strictAngleMatch[2].trim();
-    if (!isSafeEmailAddress(addr)) {
-      return { valid: false, normalized: '', reason: 'invalid_format' };
-    }
-    const normalized = displayName ? `${displayName} <${addr}>` : addr;
-    return { valid: true, normalized, reason: 'ok' };
-  }
-
-  if (/\s/.test(candidate) && candidate.includes('@')) {
-    return { valid: false, normalized: '', reason: 'missing_angle_brackets' };
-  }
-
-  if (!isSafeEmailAddress(candidate)) {
-    return { valid: false, normalized: '', reason: 'invalid_format' };
-  }
-
-  return { valid: true, normalized: candidate, reason: 'ok' };
-}
-
-export function sanitizeProviderMessage(raw: string): string {
-  if (!raw) return '';
-  const withoutTags = raw.replace(/<[^>]*>/g, ' ');
-  const singleLine = sanitizeSingleLine(withoutTags, 400);
-  return singleLine
-    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
-    .replace(/\bre_[A-Za-z0-9_]{6,}\b/g, '[REDACTED_KEY]')
-    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[REDACTED_EMAIL]')
-    .slice(0, 160)
-    .trim();
-}
-
-function extractSafeProviderError(
-  rawErrorText: string,
-  contentType = '',
-): { name: string; rawMessage: string; safeMessage: string; safeContentType: string; bodyLength: number } {
-  const bodyLength = rawErrorText.length;
-  const safeContentType = sanitizeSingleLine(contentType.split(';')[0] || (bodyLength === 0 ? 'empty' : 'unknown'), 60);
-
-  let parsedName = '';
-  let rawMessage = '';
-
-  if (rawErrorText.trim()) {
-    try {
-      const parsed = JSON.parse(rawErrorText) as {
-        name?: unknown;
-        message?: unknown;
-        error?: unknown;
-      };
-      if (typeof parsed.name === 'string') parsedName = sanitizeSingleLine(parsed.name, 80);
-
-      if (typeof parsed.message === 'string') {
-        rawMessage = parsed.message;
-      } else if (Array.isArray(parsed.message)) {
-        rawMessage = parsed.message.filter((item): item is string => typeof item === 'string').join('; ');
-      } else if (typeof parsed.error === 'string') {
-        rawMessage = parsed.error;
-      } else if (parsed.error && typeof parsed.error === 'object' && !Array.isArray(parsed.error)) {
-        const nested = parsed.error as { name?: unknown; message?: unknown };
-        if (!parsedName && typeof nested.name === 'string') {
-          parsedName = sanitizeSingleLine(nested.name, 80);
-        }
-        if (typeof nested.message === 'string') {
-          rawMessage = nested.message;
-        }
-      }
-    } catch {
-      rawMessage = rawErrorText.slice(0, 300);
-    }
-  }
-
-  return {
-    name: parsedName,
-    rawMessage,
-    safeMessage: sanitizeProviderMessage(rawMessage),
-    safeContentType,
-    bodyLength,
-  };
-}
-
-function classifyResendResponse(
-  status: number,
-  rawErrorText: string,
-  contentType = '',
-): ClassifiedResendFailure {
-  const extracted = extractSafeProviderError(rawErrorText, contentType);
-  const combined = `${extracted.name} ${extracted.rawMessage}`.toLowerCase();
-
-  if (status === 401 || status === 403) {
-    return {
-      classification: 'auth_error',
-      httpStatus: 502,
-      code: 'DELIVERY_AUTH_FAILED',
-      userMessage: 'Email delivery could not be authorized by the provider. Please try again later.',
-      providerErrorType: extracted.name || `http_${status}`,
-      providerMessage: extracted.safeMessage || undefined,
-      providerContentType: extracted.safeContentType,
-      providerBodyLength: extracted.bodyLength,
-    };
-  }
-
-  if (status === 429) {
-    return {
-      classification: 'rate_limit',
-      httpStatus: 429,
-      code: 'PROVIDER_RATE_LIMITED',
-      userMessage: 'Email service is temporarily busy. Please wait a minute and try again.',
-      providerErrorType: extracted.name || 'rate_limit_exceeded',
-      providerMessage: extracted.safeMessage || undefined,
-      providerContentType: extracted.safeContentType,
-      providerBodyLength: extracted.bodyLength,
-    };
-  }
-
-  if (status === 400 || status === 422) {
-    if (/\b(from|sender|domain)\b/.test(combined)) {
-      return {
-        classification: 'invalid_sender',
-        httpStatus: 502,
-        code: 'DELIVERY_SENDER_REJECTED',
-        userMessage: 'Email delivery configuration could not be accepted by the mail provider.',
-        providerErrorType: extracted.name || `http_${status}_sender`,
-        providerMessage: extracted.safeMessage || undefined,
-        providerContentType: extracted.safeContentType,
-        providerBodyLength: extracted.bodyLength,
-      };
-    }
-    if (/\b(to|recipient|recipients)\b/.test(combined)) {
-      return {
-        classification: 'invalid_recipient',
-        httpStatus: 502,
-        code: 'DELIVERY_RECIPIENT_REJECTED',
-        userMessage: 'Email delivery destination was rejected by the mail provider.',
-        providerErrorType: extracted.name || `http_${status}_recipient`,
-        providerMessage: extracted.safeMessage || undefined,
-        providerContentType: extracted.safeContentType,
-        providerBodyLength: extracted.bodyLength,
-      };
-    }
-    return {
-      classification: 'validation_error',
-      httpStatus: 502,
-      code: 'DELIVERY_REJECTED',
-      userMessage: 'Unable to deliver your enquiry due to a mail validation issue. Please try again.',
-      providerErrorType: extracted.name || `http_${status}_validation`,
-      providerMessage: extracted.safeMessage || undefined,
-      providerContentType: extracted.safeContentType,
-      providerBodyLength: extracted.bodyLength,
-    };
-  }
-
-  return {
-    classification: 'provider_error',
-    httpStatus: 502,
-    code: 'DELIVERY_FAILED',
-    userMessage: 'Unable to deliver your enquiry right now. Please try again later.',
-    providerErrorType: extracted.name || `http_${status}`,
-    providerMessage: extracted.safeMessage || undefined,
-    providerContentType: extracted.safeContentType,
-    providerBodyLength: extracted.bodyLength,
-  };
 }
 
 function jsonResponse(
@@ -404,7 +155,11 @@ function jsonResponse(
   });
 }
 
-export async function onRequest(context: { request: Request; env: Env }): Promise<Response> {
+export async function onRequest(context: {
+  request: Request;
+  env: Env;
+  emailProvider?: EmailProvider;
+}): Promise<Response> {
   if (context.request.method !== 'POST') {
     const correlationId = generateCorrelationId();
     return jsonResponse(
@@ -417,7 +172,11 @@ export async function onRequest(context: { request: Request; env: Env }): Promis
   return onRequestPost(context);
 }
 
-export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
+export async function onRequestPost(context: {
+  request: Request;
+  env: Env;
+  emailProvider?: EmailProvider;
+}): Promise<Response> {
   const { request, env } = context;
   const correlationId = generateCorrelationId();
 
@@ -638,12 +397,15 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     });
   }
 
-  // Option A: Deliver via Resend API
-  const resendApiKey = stripWrappingQuotes(env.RESEND_API_KEY);
+  // Option A: Deliver via configured email provider (Brevo)
+  const brevoApiKey = stripWrappingQuotes(env.BREVO_API_KEY);
   const recipientEmail = stripWrappingQuotes(env.CONTACT_RECIPIENT_EMAIL);
-  const parsedSender = parseSenderConfig(env.CONTACT_SENDER_EMAIL);
+  const hasSenderInput =
+    Boolean(stripWrappingQuotes(env.CONTACT_SENDER_EMAIL)) ||
+    (typeof env.CONTACT_SENDER_EMAIL === 'string' && /[\r\n]/.test(env.CONTACT_SENDER_EMAIL));
 
-  if (resendApiKey && recipientEmail) {
+  if (brevoApiKey && recipientEmail && hasSenderInput) {
+    const parsedSender = parseSenderConfig(env.CONTACT_SENDER_EMAIL);
     if (!isSafeEmailAddress(recipientEmail) || !parsedSender.valid) {
       const recipientInvalid = !isSafeEmailAddress(recipientEmail);
       logDiagnostic('error', {
@@ -664,136 +426,71 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       );
     }
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10_000);
+    const provider = context.emailProvider ?? createBrevoEmailProvider({ apiKey: brevoApiKey });
+    const deliveryResult = await provider.sendEmail({
+      sender: {
+        email: parsedSender.email,
+        ...(parsedSender.name ? { name: parsedSender.name } : {}),
+      },
+      recipient: {
+        email: stripHeaderBreaks(recipientEmail),
+      },
+      replyTo: {
+        email: stripHeaderBreaks(email),
+        name: stripHeaderBreaks(fullName),
+      },
+      subject: stripHeaderBreaks(renderedEmail.subject),
+      html: renderedEmail.html,
+      text: renderedEmail.text,
+      correlationId,
+      formType,
+    });
 
-    try {
-      const resendRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          // Required by Resend edge WAF when invoked via direct fetch() inside Cloudflare Workers
-          'User-Agent': 'ALGOTECH-Pages-Submit/1.0 (+https://algotech-website.pages.dev)',
-        },
-        body: JSON.stringify({
-          from: stripHeaderBreaks(parsedSender.normalized),
-          to: [stripHeaderBreaks(recipientEmail)],
-          reply_to: stripHeaderBreaks(email),
-          subject: stripHeaderBreaks(renderedEmail.subject),
-          html: renderedEmail.html,
-          text: renderedEmail.text,
-        }),
-        signal: controller.signal,
-      });
-
-      const resendBodyText = await resendRes.text();
-      const resendContentType = resendRes.headers.get('content-type') || '';
-
-      if (!resendRes.ok) {
-        const failure = classifyResendResponse(resendRes.status, resendBodyText, resendContentType);
-        logDiagnostic('error', {
-          correlationId,
-          event: 'resend_delivery_failed',
-          formType,
-          classification: failure.classification,
-          providerStatus: resendRes.status,
-          providerErrorType: failure.providerErrorType,
-          providerMessage: failure.providerMessage,
-          providerContentType: failure.providerContentType,
-          providerBodyLength: failure.providerBodyLength,
-        });
-        return jsonResponse(
-          {
-            ok: false,
-            code: failure.code,
-            message: failure.userMessage,
-          },
-          failure.httpStatus,
-          correlationId,
-          failure.httpStatus === 429 ? { 'Retry-After': '60' } : {},
-        );
-      }
-
-      let hasValidEmailId = true;
-      if (resendBodyText) {
-        try {
-          const parsedSuccess = JSON.parse(resendBodyText) as { id?: unknown; error?: unknown };
-          if (parsedSuccess.error) {
-            hasValidEmailId = false;
-          } else if ('id' in parsedSuccess && typeof parsedSuccess.id !== 'string') {
-            hasValidEmailId = false;
-          }
-        } catch {
-          hasValidEmailId = false;
-        }
-      }
-
-      if (!hasValidEmailId) {
-        logDiagnostic('error', {
-          correlationId,
-          event: 'resend_unexpected_payload',
-          formType,
-          classification: 'provider_error',
-          providerStatus: resendRes.status,
-        });
-        return jsonResponse(
-          {
-            ok: false,
-            code: 'DELIVERY_FAILED',
-            message: 'Email provider returned an unexpected confirmation payload.',
-          },
-          502,
-          correlationId,
-        );
-      }
-
-      logDiagnostic('info', {
-        correlationId,
-        event: 'resend_delivery_succeeded',
-        formType,
-        providerStatus: resendRes.status,
-      });
-
-      return jsonResponse(
-        {
-          ok: true,
-          message:
-            formType === 'quote'
-              ? 'Your project quote request has been delivered to the ALGOTECH team.'
-              : 'Your message has been delivered to the ALGOTECH team.',
-        },
-        200,
-        correlationId,
-      );
-    } catch (err) {
-      const isTimeout =
-        (err instanceof Error && err.name === 'AbortError') ||
-        (typeof DOMException !== 'undefined' && err instanceof DOMException && err.name === 'AbortError');
-      const classification: ResendErrorClassification = isTimeout ? 'timeout' : 'network_error';
-
+    if ('code' in deliveryResult) {
       logDiagnostic('error', {
         correlationId,
-        event: 'resend_fetch_exception',
+        event: deliveryResult.event,
         formType,
-        classification,
+        provider: deliveryResult.provider,
+        classification: deliveryResult.classification,
+        providerStatus: deliveryResult.providerStatus,
+        providerErrorType: deliveryResult.providerErrorType,
+        providerMessage: deliveryResult.providerMessage,
+        providerContentType: deliveryResult.providerContentType,
+        providerBodyLength: deliveryResult.providerBodyLength,
       });
 
       return jsonResponse(
         {
           ok: false,
-          code: isTimeout ? 'DELIVERY_TIMEOUT' : 'DELIVERY_FAILED',
-          message: isTimeout
-            ? 'Email delivery service timed out. Please try again.'
-            : 'Unable to reach the email delivery service right now. Please try again.',
+          code: deliveryResult.code,
+          message: deliveryResult.userMessage,
         },
-        isTimeout ? 504 : 502,
+        deliveryResult.httpStatus,
         correlationId,
+        deliveryResult.httpStatus === 429 ? { 'Retry-After': '60' } : {},
       );
-    } finally {
-      clearTimeout(timeoutId);
     }
+
+    logDiagnostic('info', {
+      correlationId,
+      event: 'email_delivery_succeeded',
+      formType,
+      provider: deliveryResult.provider,
+      providerStatus: deliveryResult.providerStatus,
+    });
+
+    return jsonResponse(
+      {
+        ok: true,
+        message:
+          formType === 'quote'
+            ? 'Your project quote request has been delivered to the ALGOTECH team.'
+            : 'Your message has been delivered to the ALGOTECH team.',
+      },
+      200,
+      correlationId,
+    );
   }
 
   // Option B: Deliver via configured webhook (Tally / Make / n8n / Custom backend)
@@ -859,7 +556,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       ok: false,
       code: 'INTEGRATION_NOT_CONFIGURED',
       message:
-        'Form delivery credentials are not configured on this deployment yet. Set RESEND_API_KEY and CONTACT_RECIPIENT_EMAIL (or CONTACT_WEBHOOK_URL) in Cloudflare Pages environment variables.',
+        'Form delivery credentials are not configured on this deployment yet. Set BREVO_API_KEY, CONTACT_SENDER_EMAIL, and CONTACT_RECIPIENT_EMAIL (or CONTACT_WEBHOOK_URL) in Cloudflare Pages environment variables.',
     },
     503,
     correlationId,

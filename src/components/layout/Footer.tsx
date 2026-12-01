@@ -97,16 +97,16 @@ export function Footer() {
               <div className="flex flex-wrap gap-3 pt-1">
                 <Link
                   to="/contact"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#101827] px-3 py-2 text-xs font-medium text-[#F8FAFC] transition-colors hover:border-[#10B981]/50 hover:text-[#34D399]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#101827] px-3.5 py-2 text-xs font-medium text-[#F8FAFC] transition-colors hover:border-[#10B981]/50 hover:text-[#34D399]"
                 >
                   <MessageSquare className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
                   Contact Us
                 </Link>
                 <Link
-                  to="/quote"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#10B981]/35 bg-[#10B981]/10 px-3 py-2 text-xs font-medium text-[#34D399] transition-colors hover:bg-[#10B981]/20"
+                  to="/client/login"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#10B981]/35 bg-[#10B981]/10 px-3.5 py-2 text-xs font-medium text-[#34D399] transition-colors hover:bg-[#10B981]/20"
                 >
-                  Start a Project
+                  Client Portal
                 </Link>
               </div>
 
