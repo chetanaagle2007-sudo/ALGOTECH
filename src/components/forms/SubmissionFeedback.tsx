@@ -61,6 +61,11 @@ export function SubmissionFeedback({ result, formattedSummary }: SubmissionFeedb
                 : 'Submission Not Delivered'}
           </p>
           <p className="mt-1 leading-relaxed text-[#F8FAFC]/90">{result.message}</p>
+          {result.correlationId && (
+            <p className="mt-1.5 font-mono text-xs text-[#94A3B8]">
+              Reference ID: {result.correlationId}
+            </p>
+          )}
 
           <div className="mt-3 flex flex-wrap gap-2.5">
             <button

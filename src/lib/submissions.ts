@@ -5,6 +5,7 @@ export interface SubmissionResult {
   ok: boolean;
   unconfigured?: boolean;
   duplicateBlocked?: boolean;
+  correlationId?: string;
   message: string;
 }
 
@@ -82,6 +83,7 @@ async function postSubmission(
       ok?: boolean;
       success?: boolean;
       code?: string;
+      correlationId?: string;
       message?: string;
     };
 
@@ -89,6 +91,7 @@ async function postSubmission(
       recentSubmissions.set(fingerprint, Date.now());
       return {
         ok: true,
+        correlationId: data.correlationId,
         message: data.message || 'Your enquiry has been delivered successfully.',
       };
     }
@@ -97,6 +100,7 @@ async function postSubmission(
       return {
         ok: false,
         unconfigured: true,
+        correlationId: data.correlationId,
         message:
           data.message ||
           'Form delivery is not configured yet on this server. Configure server email or webhook environment variables.',
@@ -105,6 +109,7 @@ async function postSubmission(
 
     return {
       ok: false,
+      correlationId: data.correlationId,
       message: data.message || 'Unable to deliver your submission right now. Please try again.',
     };
   } catch (err) {

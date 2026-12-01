@@ -33,6 +33,24 @@ interface SubmissionBody {
   elapsedMs?: unknown;
 }
 
+export type ResendErrorClassification =
+  | 'auth_error'
+  | 'invalid_sender'
+  | 'invalid_recipient'
+  | 'rate_limit'
+  | 'validation_error'
+  | 'provider_error'
+  | 'timeout'
+  | 'network_error';
+
+interface ClassifiedResendFailure {
+  classification: ResendErrorClassification;
+  httpStatus: number;
+  code: string;
+  userMessage: string;
+  providerErrorType: string;
+}
+
 const EMAIL_PATTERN = /^[^\s@,;<>()[\]\\]+@[^\s@,;<>()[\]\\]+\.[^\s@,;<>()[\]\\]{2,}$/;
 const ALLOWED_CURRENCIES = new Set(['INR', 'USD', 'EUR', 'GBP']);
 const ALLOWED_SERVICES = new Set([
@@ -52,9 +70,50 @@ const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQUESTS = 5;
 const rateBuckets = new Map<string, number[]>();
 
+function generateCorrelationId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `req-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function stripWrappingQuotes(value: string | undefined): string {
+  if (!value) return '';
+  const trimmed = value.trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+function logDiagnostic(
+  level: 'info' | 'error',
+  details: {
+    correlationId: string;
+    event: string;
+    formType?: string;
+    classification?: string;
+    providerStatus?: number;
+    providerErrorType?: string;
+  },
+): void {
+  const line = JSON.stringify({
+    ts: new Date().toISOString(),
+    ...details,
+  });
+  if (level === 'error') {
+    console.error(line);
+  } else {
+    console.info(line);
+  }
+}
+
 function isRateLimited(ip: string, nowMs: number): boolean {
   if (rateBuckets.size > 1000) {
-    // Bound memory usage inside long-lived worker isolates
     for (const [key, timestamps] of rateBuckets.entries()) {
       const fresh = timestamps.filter((ts) => nowMs - ts < RATE_WINDOW_MS);
       if (fresh.length === 0) {
@@ -122,27 +181,107 @@ function isSafeSenderHeader(value: string): boolean {
   return isSafeEmailAddress(value.trim());
 }
 
+function classifyResendResponse(
+  status: number,
+  rawErrorText: string,
+): ClassifiedResendFailure {
+  let parsedName = '';
+  let parsedMsg = '';
+  try {
+    const parsed = JSON.parse(rawErrorText) as { name?: unknown; message?: unknown };
+    if (typeof parsed.name === 'string') parsedName = parsed.name;
+    if (typeof parsed.message === 'string') parsedMsg = parsed.message;
+  } catch {
+    parsedMsg = rawErrorText.slice(0, 160);
+  }
+
+  const combined = `${parsedName} ${parsedMsg}`.toLowerCase();
+
+  if (status === 401 || status === 403) {
+    return {
+      classification: 'auth_error',
+      httpStatus: 502,
+      code: 'DELIVERY_AUTH_FAILED',
+      userMessage: 'Email delivery could not be authorized by the provider. Please try again later.',
+      providerErrorType: parsedName || `http_${status}`,
+    };
+  }
+
+  if (status === 429) {
+    return {
+      classification: 'rate_limit',
+      httpStatus: 429,
+      code: 'PROVIDER_RATE_LIMITED',
+      userMessage: 'Email service is temporarily busy. Please wait a minute and try again.',
+      providerErrorType: parsedName || 'rate_limit_exceeded',
+    };
+  }
+
+  if (status === 400 || status === 422) {
+    if (combined.includes('from') || combined.includes('sender') || combined.includes('domain')) {
+      return {
+        classification: 'invalid_sender',
+        httpStatus: 502,
+        code: 'DELIVERY_SENDER_REJECTED',
+        userMessage: 'Email delivery configuration could not be accepted by the mail provider.',
+        providerErrorType: parsedName || `http_${status}_sender`,
+      };
+    }
+    if (combined.includes('to') || combined.includes('recipient')) {
+      return {
+        classification: 'invalid_recipient',
+        httpStatus: 502,
+        code: 'DELIVERY_RECIPIENT_REJECTED',
+        userMessage: 'Email delivery destination was rejected by the mail provider.',
+        providerErrorType: parsedName || `http_${status}_recipient`,
+      };
+    }
+    return {
+      classification: 'validation_error',
+      httpStatus: 502,
+      code: 'DELIVERY_REJECTED',
+      userMessage: 'Unable to deliver your enquiry due to a mail validation issue. Please try again.',
+      providerErrorType: parsedName || `http_${status}_validation`,
+    };
+  }
+
+  return {
+    classification: 'provider_error',
+    httpStatus: 502,
+    code: 'DELIVERY_FAILED',
+    userMessage: 'Unable to deliver your enquiry right now. Please try again later.',
+    providerErrorType: parsedName || `http_${status}`,
+  };
+}
+
 function jsonResponse(
   payload: Record<string, unknown>,
   status = 200,
+  correlationId?: string,
   extraHeaders: Record<string, string> = {},
 ): Response {
-  return new Response(JSON.stringify(payload), {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    ...extraHeaders,
+  };
+  if (correlationId) {
+    headers['X-Correlation-ID'] = correlationId;
+  }
+  return new Response(JSON.stringify(correlationId ? { ...payload, correlationId } : payload), {
     status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Content-Type-Options': 'nosniff',
-      ...extraHeaders,
-    },
+    headers,
   });
 }
 
 export async function onRequest(context: { request: Request; env: Env }): Promise<Response> {
   if (context.request.method !== 'POST') {
+    const correlationId = generateCorrelationId();
     return jsonResponse(
       { ok: false, code: 'METHOD_NOT_ALLOWED', message: 'Only POST requests are accepted.' },
       405,
+      correlationId,
       { Allow: 'POST' },
     );
   }
@@ -151,11 +290,13 @@ export async function onRequest(context: { request: Request; env: Env }): Promis
 
 export async function onRequestPost(context: { request: Request; env: Env }): Promise<Response> {
   const { request, env } = context;
+  const correlationId = generateCorrelationId();
 
   if (request.method && request.method !== 'POST') {
     return jsonResponse(
       { ok: false, code: 'METHOD_NOT_ALLOWED', message: 'Only POST requests are accepted.' },
       405,
+      correlationId,
       { Allow: 'POST' },
     );
   }
@@ -165,6 +306,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     return jsonResponse(
       { ok: false, code: 'UNSUPPORTED_MEDIA_TYPE', message: 'Content-Type must be application/json.' },
       415,
+      correlationId,
     );
   }
 
@@ -173,6 +315,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     return jsonResponse(
       { ok: false, code: 'PAYLOAD_TOO_LARGE', message: 'Request payload exceeds size limit.' },
       413,
+      correlationId,
     );
   }
 
@@ -181,6 +324,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     'unknown';
   if (clientIp !== 'unknown' && isRateLimited(clientIp, Date.now())) {
+    logDiagnostic('error', { correlationId, event: 'rate_limited', classification: 'client_rate_limit' });
     return jsonResponse(
       {
         ok: false,
@@ -188,6 +332,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         message: 'Too many requests received. Please wait a minute and try again.',
       },
       429,
+      correlationId,
       { 'Retry-After': '60' },
     );
   }
@@ -196,13 +341,18 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   try {
     rawText = await request.text();
   } catch {
-    return jsonResponse({ ok: false, code: 'INVALID_BODY', message: 'Unable to read request body.' }, 400);
+    return jsonResponse(
+      { ok: false, code: 'INVALID_BODY', message: 'Unable to read request body.' },
+      400,
+      correlationId,
+    );
   }
 
   if (new TextEncoder().encode(rawText).length > MAX_BODY_BYTES) {
     return jsonResponse(
       { ok: false, code: 'PAYLOAD_TOO_LARGE', message: 'Request payload exceeds size limit.' },
       413,
+      correlationId,
     );
   }
 
@@ -210,27 +360,49 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   try {
     body = JSON.parse(rawText) as SubmissionBody;
   } catch {
-    return jsonResponse({ ok: false, code: 'INVALID_JSON', message: 'Invalid JSON request body.' }, 400);
+    return jsonResponse(
+      { ok: false, code: 'INVALID_JSON', message: 'Invalid JSON request body.' },
+      400,
+      correlationId,
+    );
   }
 
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return jsonResponse({ ok: false, code: 'INVALID_JSON', message: 'Request body must be a JSON object.' }, 400);
+    return jsonResponse(
+      { ok: false, code: 'INVALID_JSON', message: 'Request body must be a JSON object.' },
+      400,
+      correlationId,
+    );
   }
 
   // Honeypot spam protection
   const honeypot = sanitizeSingleLine(body.websiteHp, 200);
   if (honeypot.length > 0) {
-    return jsonResponse({ ok: false, code: 'SPAM_DETECTED', message: 'Submission rejected by spam protection.' }, 400);
+    logDiagnostic('info', { correlationId, event: 'spam_honeypot_blocked' });
+    return jsonResponse(
+      { ok: false, code: 'SPAM_DETECTED', message: 'Submission rejected by spam protection.' },
+      400,
+      correlationId,
+    );
   }
 
   // Minimum interaction time check (< 1200ms suggests automated script)
   if (typeof body.elapsedMs === 'number' && body.elapsedMs < 1200) {
-    return jsonResponse({ ok: false, code: 'TOO_FAST', message: 'Please take a moment before submitting.' }, 429);
+    logDiagnostic('info', { correlationId, event: 'spam_too_fast_blocked' });
+    return jsonResponse(
+      { ok: false, code: 'TOO_FAST', message: 'Please take a moment before submitting.' },
+      429,
+      correlationId,
+    );
   }
 
   const formType = sanitizeSingleLine(body.formType, 20);
   if (formType !== 'contact' && formType !== 'quote') {
-    return jsonResponse({ ok: false, code: 'INVALID_TYPE', message: 'Unsupported submission type.' }, 400);
+    return jsonResponse(
+      { ok: false, code: 'INVALID_TYPE', message: 'Unsupported submission type.' },
+      400,
+      correlationId,
+    );
   }
 
   const fullName = sanitizeSingleLine(body.fullName, 120);
@@ -238,10 +410,18 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   const companyName = sanitizeSingleLine(body.companyName, 140);
 
   if (fullName.length < 2) {
-    return jsonResponse({ ok: false, code: 'VALIDATION_ERROR', message: 'Full name is required (at least 2 characters).' }, 400);
+    return jsonResponse(
+      { ok: false, code: 'VALIDATION_ERROR', message: 'Full name is required (at least 2 characters).' },
+      400,
+      correlationId,
+    );
   }
   if (!isSafeEmailAddress(email)) {
-    return jsonResponse({ ok: false, code: 'VALIDATION_ERROR', message: 'A valid email address is required.' }, 400);
+    return jsonResponse(
+      { ok: false, code: 'VALIDATION_ERROR', message: 'A valid email address is required.' },
+      400,
+      correlationId,
+    );
   }
 
   const submittedAtIso = new Date().toISOString();
@@ -260,6 +440,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           message: 'Subject (min 3 chars) and a detailed message (min 15 chars) are required.',
         },
         400,
+        correlationId,
       );
     }
 
@@ -294,6 +475,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       return jsonResponse(
         { ok: false, code: 'VALIDATION_ERROR', message: 'Please complete all required project fields accurately.' },
         400,
+        correlationId,
       );
     }
 
@@ -328,12 +510,19 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   }
 
   // Option A: Deliver via Resend API
-  const resendApiKey = env.RESEND_API_KEY?.trim();
-  const recipientEmail = env.CONTACT_RECIPIENT_EMAIL?.trim();
-  const senderEmail = env.CONTACT_SENDER_EMAIL?.trim() || 'ALGOTECH Website <onboarding@resend.dev>';
+  const resendApiKey = stripWrappingQuotes(env.RESEND_API_KEY);
+  const recipientEmail = stripWrappingQuotes(env.CONTACT_RECIPIENT_EMAIL);
+  const senderEmail =
+    stripWrappingQuotes(env.CONTACT_SENDER_EMAIL) || 'ALGOTECH Website <onboarding@resend.dev>';
 
   if (resendApiKey && recipientEmail) {
     if (!isSafeEmailAddress(recipientEmail) || !isSafeSenderHeader(senderEmail)) {
+      logDiagnostic('error', {
+        correlationId,
+        event: 'server_config_invalid',
+        formType,
+        classification: !isSafeEmailAddress(recipientEmail) ? 'invalid_recipient' : 'invalid_sender',
+      });
       return jsonResponse(
         {
           ok: false,
@@ -341,6 +530,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           message: 'Server email delivery configuration is invalid.',
         },
         500,
+        correlationId,
       );
     }
 
@@ -353,6 +543,8 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         headers: {
           Authorization: `Bearer ${resendApiKey}`,
           'Content-Type': 'application/json',
+          // Required by Resend edge WAF when invoked via direct fetch() inside Cloudflare Workers
+          'User-Agent': 'ALGOTECH-Pages-Submit/1.0 (+https://algotech-website.pages.dev)',
         },
         body: JSON.stringify({
           from: stripHeaderBreaks(senderEmail),
@@ -365,16 +557,69 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         signal: controller.signal,
       });
 
+      const resendBodyText = await resendRes.text();
+
       if (!resendRes.ok) {
+        const failure = classifyResendResponse(resendRes.status, resendBodyText);
+        logDiagnostic('error', {
+          correlationId,
+          event: 'resend_delivery_failed',
+          formType,
+          classification: failure.classification,
+          providerStatus: resendRes.status,
+          providerErrorType: failure.providerErrorType,
+        });
+        return jsonResponse(
+          {
+            ok: false,
+            code: failure.code,
+            message: failure.userMessage,
+          },
+          failure.httpStatus,
+          correlationId,
+          failure.httpStatus === 429 ? { 'Retry-After': '60' } : {},
+        );
+      }
+
+      let hasValidEmailId = true;
+      if (resendBodyText) {
+        try {
+          const parsedSuccess = JSON.parse(resendBodyText) as { id?: unknown; error?: unknown };
+          if (parsedSuccess.error) {
+            hasValidEmailId = false;
+          } else if ('id' in parsedSuccess && typeof parsedSuccess.id !== 'string') {
+            hasValidEmailId = false;
+          }
+        } catch {
+          // Non-JSON 2xx is unexpected; treat cautiously only if error
+        }
+      }
+
+      if (!hasValidEmailId) {
+        logDiagnostic('error', {
+          correlationId,
+          event: 'resend_unexpected_payload',
+          formType,
+          classification: 'provider_error',
+          providerStatus: resendRes.status,
+        });
         return jsonResponse(
           {
             ok: false,
             code: 'DELIVERY_FAILED',
-            message: 'Unable to deliver your enquiry right now. Please try again later.',
+            message: 'Email provider returned an unexpected confirmation payload.',
           },
           502,
+          correlationId,
         );
       }
+
+      logDiagnostic('info', {
+        correlationId,
+        event: 'resend_delivery_succeeded',
+        formType,
+        providerStatus: resendRes.status,
+      });
 
       return jsonResponse(
         {
@@ -385,15 +630,31 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
               : 'Your message has been delivered to the ALGOTECH team.',
         },
         200,
+        correlationId,
       );
-    } catch {
+    } catch (err) {
+      const isTimeout =
+        (err instanceof Error && err.name === 'AbortError') ||
+        (typeof DOMException !== 'undefined' && err instanceof DOMException && err.name === 'AbortError');
+      const classification: ResendErrorClassification = isTimeout ? 'timeout' : 'network_error';
+
+      logDiagnostic('error', {
+        correlationId,
+        event: 'resend_fetch_exception',
+        formType,
+        classification,
+      });
+
       return jsonResponse(
         {
           ok: false,
-          code: 'DELIVERY_FAILED',
-          message: 'Unable to reach the email delivery service right now. Please try again.',
+          code: isTimeout ? 'DELIVERY_TIMEOUT' : 'DELIVERY_FAILED',
+          message: isTimeout
+            ? 'Email delivery service timed out. Please try again.'
+            : 'Unable to reach the email delivery service right now. Please try again.',
         },
-        502,
+        isTimeout ? 504 : 502,
+        correlationId,
       );
     } finally {
       clearTimeout(timeoutId);
@@ -401,15 +662,18 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   }
 
   // Option B: Deliver via configured webhook (Tally / Make / n8n / Custom backend)
-  const webhookUrl = env.CONTACT_WEBHOOK_URL?.trim();
+  const webhookUrl = stripWrappingQuotes(env.CONTACT_WEBHOOK_URL);
   if (webhookUrl) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10_000);
 
     try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'User-Agent': 'ALGOTECH-Pages-Submit/1.0 (+https://algotech-website.pages.dev)',
+      };
       if (env.CONTACT_WEBHOOK_SECRET) {
-        headers['X-Webhook-Secret'] = env.CONTACT_WEBHOOK_SECRET;
+        headers['X-Webhook-Secret'] = stripWrappingQuotes(env.CONTACT_WEBHOOK_SECRET);
       }
 
       const webhookRes = await fetch(webhookUrl, {
@@ -417,28 +681,43 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         headers,
         body: JSON.stringify({
           ...normalizedPayload,
+          correlationId,
           submittedAt: submittedAtIso,
         }),
         signal: controller.signal,
       });
 
       if (!webhookRes.ok) {
+        logDiagnostic('error', {
+          correlationId,
+          event: 'webhook_delivery_failed',
+          formType,
+          providerStatus: webhookRes.status,
+        });
         return jsonResponse(
           { ok: false, code: 'DELIVERY_FAILED', message: 'Configured webhook did not accept the submission.' },
           502,
+          correlationId,
         );
       }
 
-      return jsonResponse({ ok: true, message: 'Enquiry delivered successfully.' }, 200);
+      return jsonResponse({ ok: true, message: 'Enquiry delivered successfully.' }, 200, correlationId);
     } catch {
       return jsonResponse(
         { ok: false, code: 'DELIVERY_FAILED', message: 'Unable to reach the configured webhook endpoint.' },
         502,
+        correlationId,
       );
     } finally {
       clearTimeout(timeoutId);
     }
   }
+
+  logDiagnostic('error', {
+    correlationId,
+    event: 'integration_not_configured',
+    formType,
+  });
 
   return jsonResponse(
     {
@@ -448,5 +727,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         'Form delivery credentials are not configured on this deployment yet. Set RESEND_API_KEY and CONTACT_RECIPIENT_EMAIL (or CONTACT_WEBHOOK_URL) in Cloudflare Pages environment variables.',
     },
     503,
+    correlationId,
   );
 }
