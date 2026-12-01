@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   onRequest,
   onRequestPost,
+  parseSenderConfig,
   resetRateLimiterForTesting,
   type Env,
 } from '../functions/api/submit.ts';
@@ -168,24 +169,65 @@ describe('ALGOTECH Production Email Integration & Diagnostics Suite (21 Cases)',
     assert.equal(data.code, 'INTEGRATION_NOT_CONFIGURED');
   });
 
-  it('5. rejects invalid sender configuration and strips wrapping quotes safely', async () => {
-    const badSenderRes = await onRequestPost({
+  it('5. rejects invalid sender configuration formats, logs reason safely, and normalizes valid sender headers', async () => {
+    const logged: string[] = [];
+    console.error = (msg?: unknown) => logged.push(String(msg));
+
+    assert.deepEqual(parseSenderConfig('[onboarding@resend.dev](mailto:onboarding@resend.dev)'), {
+      valid: false,
+      normalized: '',
+      reason: 'markdown_link',
+    });
+    assert.deepEqual(parseSenderConfig('mailto:onboarding@resend.dev'), {
+      valid: false,
+      normalized: '',
+      reason: 'mailto_prefix',
+    });
+    assert.deepEqual(parseSenderConfig('ALGOTECH onboarding@resend.dev'), {
+      valid: false,
+      normalized: '',
+      reason: 'missing_angle_brackets',
+    });
+    assert.deepEqual(parseSenderConfig('ALGOTECH <onboarding@resend.dev> trailing'), {
+      valid: false,
+      normalized: '',
+      reason: 'invalid_format',
+    });
+    assert.deepEqual(parseSenderConfig('< onboarding@resend.dev >'), {
+      valid: true,
+      normalized: 'onboarding@resend.dev',
+      reason: 'ok',
+    });
+    assert.deepEqual(parseSenderConfig('"ALGOTECH < onboarding@resend.dev >"'), {
+      valid: true,
+      normalized: 'ALGOTECH <onboarding@resend.dev>',
+      reason: 'ok',
+    });
+
+    const markdownSenderRes = await onRequestPost({
       request: makeJsonRequest(validContactBody()),
       env: {
         RESEND_API_KEY: 're_test_mock_secret_key_not_real',
         CONTACT_RECIPIENT_EMAIL: 'inbox@example.com',
-        CONTACT_SENDER_EMAIL: 'invalid-sender-without-domain',
+        CONTACT_SENDER_EMAIL: '[onboarding@resend.dev](mailto:onboarding@resend.dev)',
       },
     });
-    const badSenderData = (await badSenderRes.json()) as { ok: boolean; code: string };
-    assert.equal(badSenderRes.status, 500);
-    assert.equal(badSenderData.ok, false);
-    assert.equal(badSenderData.code, 'SERVER_CONFIG_ERROR');
+    const markdownSenderData = (await markdownSenderRes.json()) as { ok: boolean; code: string };
+    assert.equal(markdownSenderRes.status, 500);
+    assert.equal(markdownSenderData.ok, false);
+    assert.equal(markdownSenderData.code, 'SERVER_CONFIG_ERROR');
+    assert.ok(
+      logged.some(
+        (line) =>
+          line.includes('"classification":"invalid_sender"') &&
+          line.includes('"providerErrorType":"markdown_link"'),
+      ),
+    );
 
-    let capturedFrom = '';
+    const capturedFroms: string[] = [];
     globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
       const body = JSON.parse(String(init?.body || '{}')) as { from: string };
-      capturedFrom = body.from;
+      capturedFroms.push(body.from);
       return new Response(JSON.stringify({ id: 'mock_unquoted_1' }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -197,11 +239,21 @@ describe('ALGOTECH Production Email Integration & Diagnostics Suite (21 Cases)',
       env: {
         RESEND_API_KEY: '"re_test_mock_secret_key_not_real"',
         CONTACT_RECIPIENT_EMAIL: '"inbox@example.com"',
-        CONTACT_SENDER_EMAIL: '"ALGOTECH <onboarding@resend.dev>"',
+        CONTACT_SENDER_EMAIL: '"ALGOTECH < onboarding@resend.dev >"',
       },
     });
     assert.equal(quotedEnvRes.status, 200);
-    assert.equal(capturedFrom, 'ALGOTECH <onboarding@resend.dev>');
+
+    const plainSenderRes = await onRequestPost({
+      request: makeJsonRequest(validContactBody({ subject: 'Plain sender check' })),
+      env: {
+        RESEND_API_KEY: 're_test_mock_secret_key_not_real',
+        CONTACT_RECIPIENT_EMAIL: 'inbox@example.com',
+        CONTACT_SENDER_EMAIL: 'onboarding@resend.dev',
+      },
+    });
+    assert.equal(plainSenderRes.status, 200);
+    assert.deepEqual(capturedFroms, ['ALGOTECH <onboarding@resend.dev>', 'onboarding@resend.dev']);
   });
 
   it('6. classifies Resend HTTP 400/422 sender/recipient/validation errors cleanly', async () => {
@@ -553,5 +605,46 @@ describe('ALGOTECH Production Email Integration & Diagnostics Suite (21 Cases)',
     assert.equal(combinedLogs.includes('inbox@example.com'), false);
     assert.equal(combinedLogs.includes('visitor-private@example.com'), false);
     assert.equal(combinedLogs.includes('Confidential message body'), false);
+  });
+
+  it('22. rejects CR and LF characters in sender config before normalization without logging secrets', async () => {
+    const allLogs: string[] = [];
+    console.info = (msg?: unknown) => allLogs.push(String(msg));
+    console.error = (msg?: unknown) => allLogs.push(String(msg));
+
+    const crlfSamples = [
+      'ALGOTECH <onboarding@resend.dev>\r\nBcc: attacker@evil.com',
+      'ALGOTECH <onboarding@resend.dev>\nReply-To: attacker@evil.com',
+      'onboarding@resend.dev\r',
+      '\nonboarding@resend.dev',
+    ];
+
+    for (const sample of crlfSamples) {
+      assert.deepEqual(parseSenderConfig(sample), {
+        valid: false,
+        normalized: '',
+        reason: 'invalid_format',
+      });
+    }
+
+    const res = await onRequestPost({
+      request: makeJsonRequest(validContactBody()),
+      env: {
+        RESEND_API_KEY: 're_test_mock_secret_key_not_real',
+        CONTACT_RECIPIENT_EMAIL: 'inbox@example.com',
+        CONTACT_SENDER_EMAIL: 'ALGOTECH <onboarding@resend.dev>\r\nBcc: secret-leak@evil.com',
+      },
+    });
+    const data = (await res.json()) as { ok: boolean; code: string };
+    const combinedLogs = allLogs.join('\n');
+
+    assert.equal(res.status, 500);
+    assert.equal(data.ok, false);
+    assert.equal(data.code, 'SERVER_CONFIG_ERROR');
+    assert.ok(combinedLogs.includes('"classification":"invalid_sender"'));
+    assert.ok(combinedLogs.includes('"providerErrorType":"invalid_format"'));
+    assert.equal(combinedLogs.includes('secret-leak@evil.com'), false);
+    assert.equal(combinedLogs.includes('onboarding@resend.dev'), false);
+    assert.equal(combinedLogs.includes('re_test_mock_secret_key_not_real'), false);
   });
 });

@@ -171,14 +171,67 @@ function isSafeEmailAddress(value: string): boolean {
   return EMAIL_PATTERN.test(value);
 }
 
-function isSafeSenderHeader(value: string): boolean {
-  if (!value || value.length > 200) return false;
-  if (/[\r\n]/.test(value)) return false;
-  const bracketMatch = value.match(/<([^<>]+)>/);
-  if (bracketMatch) {
-    return isSafeEmailAddress(bracketMatch[1].trim());
+export type SenderValidationReason =
+  | 'ok'
+  | 'markdown_link'
+  | 'mailto_prefix'
+  | 'missing_angle_brackets'
+  | 'invalid_format';
+
+export interface ParsedSenderConfig {
+  valid: boolean;
+  normalized: string;
+  reason: SenderValidationReason;
+}
+
+export function parseSenderConfig(
+  rawSender: string | undefined,
+  defaultSender = 'ALGOTECH Website <onboarding@resend.dev>',
+): ParsedSenderConfig {
+  if ((typeof rawSender === 'string' && /[\r\n]/.test(rawSender)) || /[\r\n]/.test(defaultSender)) {
+    return { valid: false, normalized: '', reason: 'invalid_format' };
   }
-  return isSafeEmailAddress(value.trim());
+
+  const unquoted = stripWrappingQuotes(rawSender);
+  const candidate = (unquoted || defaultSender).replace(/\s+/g, ' ').trim();
+
+  if (!candidate || candidate.length > 200) {
+    return { valid: false, normalized: '', reason: 'invalid_format' };
+  }
+
+  if (/\[[^\]]+\]\([^)]+\)/.test(candidate)) {
+    return { valid: false, normalized: '', reason: 'markdown_link' };
+  }
+
+  if (/mailto:/i.test(candidate)) {
+    return { valid: false, normalized: '', reason: 'mailto_prefix' };
+  }
+
+  const angleIndex = candidate.indexOf('<');
+  const closeIndex = candidate.indexOf('>');
+  if (angleIndex !== -1 || closeIndex !== -1) {
+    const strictAngleMatch = candidate.match(/^([^<>]*?)<([^<>]+)>$/);
+    if (!strictAngleMatch) {
+      return { valid: false, normalized: '', reason: 'invalid_format' };
+    }
+    const displayName = stripWrappingQuotes(strictAngleMatch[1]).replace(/["<>]/g, '').trim();
+    const addr = strictAngleMatch[2].trim();
+    if (!isSafeEmailAddress(addr)) {
+      return { valid: false, normalized: '', reason: 'invalid_format' };
+    }
+    const normalized = displayName ? `${displayName} <${addr}>` : addr;
+    return { valid: true, normalized, reason: 'ok' };
+  }
+
+  if (/\s/.test(candidate) && candidate.includes('@')) {
+    return { valid: false, normalized: '', reason: 'missing_angle_brackets' };
+  }
+
+  if (!isSafeEmailAddress(candidate)) {
+    return { valid: false, normalized: '', reason: 'invalid_format' };
+  }
+
+  return { valid: true, normalized: candidate, reason: 'ok' };
 }
 
 function classifyResendResponse(
@@ -512,16 +565,17 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
   // Option A: Deliver via Resend API
   const resendApiKey = stripWrappingQuotes(env.RESEND_API_KEY);
   const recipientEmail = stripWrappingQuotes(env.CONTACT_RECIPIENT_EMAIL);
-  const senderEmail =
-    stripWrappingQuotes(env.CONTACT_SENDER_EMAIL) || 'ALGOTECH Website <onboarding@resend.dev>';
+  const parsedSender = parseSenderConfig(env.CONTACT_SENDER_EMAIL);
 
   if (resendApiKey && recipientEmail) {
-    if (!isSafeEmailAddress(recipientEmail) || !isSafeSenderHeader(senderEmail)) {
+    if (!isSafeEmailAddress(recipientEmail) || !parsedSender.valid) {
+      const recipientInvalid = !isSafeEmailAddress(recipientEmail);
       logDiagnostic('error', {
         correlationId,
         event: 'server_config_invalid',
         formType,
-        classification: !isSafeEmailAddress(recipientEmail) ? 'invalid_recipient' : 'invalid_sender',
+        classification: recipientInvalid ? 'invalid_recipient' : 'invalid_sender',
+        providerErrorType: recipientInvalid ? 'invalid_recipient_email' : parsedSender.reason,
       });
       return jsonResponse(
         {
@@ -547,7 +601,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           'User-Agent': 'ALGOTECH-Pages-Submit/1.0 (+https://algotech-website.pages.dev)',
         },
         body: JSON.stringify({
-          from: stripHeaderBreaks(senderEmail),
+          from: stripHeaderBreaks(parsedSender.normalized),
           to: [stripHeaderBreaks(recipientEmail)],
           reply_to: stripHeaderBreaks(email),
           subject: stripHeaderBreaks(renderedEmail.subject),
