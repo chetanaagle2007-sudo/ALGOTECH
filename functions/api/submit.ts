@@ -49,6 +49,9 @@ interface ClassifiedResendFailure {
   code: string;
   userMessage: string;
   providerErrorType: string;
+  providerMessage?: string;
+  providerContentType?: string;
+  providerBodyLength?: number;
 }
 
 const EMAIL_PATTERN = /^[^\s@,;<>()[\]\\]+@[^\s@,;<>()[\]\\]+\.[^\s@,;<>()[\]\\]{2,}$/;
@@ -99,6 +102,9 @@ function logDiagnostic(
     classification?: string;
     providerStatus?: number;
     providerErrorType?: string;
+    providerMessage?: string;
+    providerContentType?: string;
+    providerBodyLength?: number;
   },
 ): void {
   const line = JSON.stringify({
@@ -234,21 +240,73 @@ export function parseSenderConfig(
   return { valid: true, normalized: candidate, reason: 'ok' };
 }
 
+export function sanitizeProviderMessage(raw: string): string {
+  if (!raw) return '';
+  const withoutTags = raw.replace(/<[^>]*>/g, ' ');
+  const singleLine = sanitizeSingleLine(withoutTags, 400);
+  return singleLine
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]')
+    .replace(/\bre_[A-Za-z0-9_]{6,}\b/g, '[REDACTED_KEY]')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[REDACTED_EMAIL]')
+    .slice(0, 160)
+    .trim();
+}
+
+function extractSafeProviderError(
+  rawErrorText: string,
+  contentType = '',
+): { name: string; rawMessage: string; safeMessage: string; safeContentType: string; bodyLength: number } {
+  const bodyLength = rawErrorText.length;
+  const safeContentType = sanitizeSingleLine(contentType.split(';')[0] || (bodyLength === 0 ? 'empty' : 'unknown'), 60);
+
+  let parsedName = '';
+  let rawMessage = '';
+
+  if (rawErrorText.trim()) {
+    try {
+      const parsed = JSON.parse(rawErrorText) as {
+        name?: unknown;
+        message?: unknown;
+        error?: unknown;
+      };
+      if (typeof parsed.name === 'string') parsedName = sanitizeSingleLine(parsed.name, 80);
+
+      if (typeof parsed.message === 'string') {
+        rawMessage = parsed.message;
+      } else if (Array.isArray(parsed.message)) {
+        rawMessage = parsed.message.filter((item): item is string => typeof item === 'string').join('; ');
+      } else if (typeof parsed.error === 'string') {
+        rawMessage = parsed.error;
+      } else if (parsed.error && typeof parsed.error === 'object' && !Array.isArray(parsed.error)) {
+        const nested = parsed.error as { name?: unknown; message?: unknown };
+        if (!parsedName && typeof nested.name === 'string') {
+          parsedName = sanitizeSingleLine(nested.name, 80);
+        }
+        if (typeof nested.message === 'string') {
+          rawMessage = nested.message;
+        }
+      }
+    } catch {
+      rawMessage = rawErrorText.slice(0, 300);
+    }
+  }
+
+  return {
+    name: parsedName,
+    rawMessage,
+    safeMessage: sanitizeProviderMessage(rawMessage),
+    safeContentType,
+    bodyLength,
+  };
+}
+
 function classifyResendResponse(
   status: number,
   rawErrorText: string,
+  contentType = '',
 ): ClassifiedResendFailure {
-  let parsedName = '';
-  let parsedMsg = '';
-  try {
-    const parsed = JSON.parse(rawErrorText) as { name?: unknown; message?: unknown };
-    if (typeof parsed.name === 'string') parsedName = parsed.name;
-    if (typeof parsed.message === 'string') parsedMsg = parsed.message;
-  } catch {
-    parsedMsg = rawErrorText.slice(0, 160);
-  }
-
-  const combined = `${parsedName} ${parsedMsg}`.toLowerCase();
+  const extracted = extractSafeProviderError(rawErrorText, contentType);
+  const combined = `${extracted.name} ${extracted.rawMessage}`.toLowerCase();
 
   if (status === 401 || status === 403) {
     return {
@@ -256,7 +314,10 @@ function classifyResendResponse(
       httpStatus: 502,
       code: 'DELIVERY_AUTH_FAILED',
       userMessage: 'Email delivery could not be authorized by the provider. Please try again later.',
-      providerErrorType: parsedName || `http_${status}`,
+      providerErrorType: extracted.name || `http_${status}`,
+      providerMessage: extracted.safeMessage || undefined,
+      providerContentType: extracted.safeContentType,
+      providerBodyLength: extracted.bodyLength,
     };
   }
 
@@ -266,27 +327,36 @@ function classifyResendResponse(
       httpStatus: 429,
       code: 'PROVIDER_RATE_LIMITED',
       userMessage: 'Email service is temporarily busy. Please wait a minute and try again.',
-      providerErrorType: parsedName || 'rate_limit_exceeded',
+      providerErrorType: extracted.name || 'rate_limit_exceeded',
+      providerMessage: extracted.safeMessage || undefined,
+      providerContentType: extracted.safeContentType,
+      providerBodyLength: extracted.bodyLength,
     };
   }
 
   if (status === 400 || status === 422) {
-    if (combined.includes('from') || combined.includes('sender') || combined.includes('domain')) {
+    if (/\b(from|sender|domain)\b/.test(combined)) {
       return {
         classification: 'invalid_sender',
         httpStatus: 502,
         code: 'DELIVERY_SENDER_REJECTED',
         userMessage: 'Email delivery configuration could not be accepted by the mail provider.',
-        providerErrorType: parsedName || `http_${status}_sender`,
+        providerErrorType: extracted.name || `http_${status}_sender`,
+        providerMessage: extracted.safeMessage || undefined,
+        providerContentType: extracted.safeContentType,
+        providerBodyLength: extracted.bodyLength,
       };
     }
-    if (combined.includes('to') || combined.includes('recipient')) {
+    if (/\b(to|recipient|recipients)\b/.test(combined)) {
       return {
         classification: 'invalid_recipient',
         httpStatus: 502,
         code: 'DELIVERY_RECIPIENT_REJECTED',
         userMessage: 'Email delivery destination was rejected by the mail provider.',
-        providerErrorType: parsedName || `http_${status}_recipient`,
+        providerErrorType: extracted.name || `http_${status}_recipient`,
+        providerMessage: extracted.safeMessage || undefined,
+        providerContentType: extracted.safeContentType,
+        providerBodyLength: extracted.bodyLength,
       };
     }
     return {
@@ -294,7 +364,10 @@ function classifyResendResponse(
       httpStatus: 502,
       code: 'DELIVERY_REJECTED',
       userMessage: 'Unable to deliver your enquiry due to a mail validation issue. Please try again.',
-      providerErrorType: parsedName || `http_${status}_validation`,
+      providerErrorType: extracted.name || `http_${status}_validation`,
+      providerMessage: extracted.safeMessage || undefined,
+      providerContentType: extracted.safeContentType,
+      providerBodyLength: extracted.bodyLength,
     };
   }
 
@@ -303,7 +376,10 @@ function classifyResendResponse(
     httpStatus: 502,
     code: 'DELIVERY_FAILED',
     userMessage: 'Unable to deliver your enquiry right now. Please try again later.',
-    providerErrorType: parsedName || `http_${status}`,
+    providerErrorType: extracted.name || `http_${status}`,
+    providerMessage: extracted.safeMessage || undefined,
+    providerContentType: extracted.safeContentType,
+    providerBodyLength: extracted.bodyLength,
   };
 }
 
@@ -597,6 +673,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         headers: {
           Authorization: `Bearer ${resendApiKey}`,
           'Content-Type': 'application/json',
+          Accept: 'application/json',
           // Required by Resend edge WAF when invoked via direct fetch() inside Cloudflare Workers
           'User-Agent': 'ALGOTECH-Pages-Submit/1.0 (+https://algotech-website.pages.dev)',
         },
@@ -612,9 +689,10 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       });
 
       const resendBodyText = await resendRes.text();
+      const resendContentType = resendRes.headers.get('content-type') || '';
 
       if (!resendRes.ok) {
-        const failure = classifyResendResponse(resendRes.status, resendBodyText);
+        const failure = classifyResendResponse(resendRes.status, resendBodyText, resendContentType);
         logDiagnostic('error', {
           correlationId,
           event: 'resend_delivery_failed',
@@ -622,6 +700,9 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           classification: failure.classification,
           providerStatus: resendRes.status,
           providerErrorType: failure.providerErrorType,
+          providerMessage: failure.providerMessage,
+          providerContentType: failure.providerContentType,
+          providerBodyLength: failure.providerBodyLength,
         });
         return jsonResponse(
           {
@@ -645,7 +726,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
             hasValidEmailId = false;
           }
         } catch {
-          // Non-JSON 2xx is unexpected; treat cautiously only if error
+          hasValidEmailId = false;
         }
       }
 

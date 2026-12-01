@@ -5,6 +5,7 @@ import {
   onRequest,
   onRequestPost,
   parseSenderConfig,
+  sanitizeProviderMessage,
   resetRateLimiterForTesting,
   type Env,
 } from '../functions/api/submit.ts';
@@ -72,7 +73,7 @@ const configuredEnv: Env = {
   CONTACT_SENDER_EMAIL: 'ALGOTECH Website <noreply@example.com>',
 };
 
-describe('ALGOTECH Production Email Integration & Diagnostics Suite (21 Cases)', () => {
+describe('ALGOTECH Production Email Integration & Diagnostics Suite (26 Cases)', () => {
   beforeEach(() => {
     resetRateLimiterForTesting();
     resetDuplicateGuardForTesting();
@@ -646,5 +647,129 @@ describe('ALGOTECH Production Email Integration & Diagnostics Suite (21 Cases)',
     assert.equal(combinedLogs.includes('secret-leak@evil.com'), false);
     assert.equal(combinedLogs.includes('onboarding@resend.dev'), false);
     assert.equal(combinedLogs.includes('re_test_mock_secret_key_not_real'), false);
+  });
+
+  it('23. rejects oversized payloads (413) and missing required Contact/Quote fields (400)', async () => {
+    const oversizedHeaderRes = await onRequestPost({
+      request: makeJsonRequest(validContactBody(), { 'Content-Length': '40000' }),
+      env: configuredEnv,
+    });
+    assert.equal(oversizedHeaderRes.status, 413);
+    assert.equal(((await oversizedHeaderRes.json()) as { code: string }).code, 'PAYLOAD_TOO_LARGE');
+
+    const oversizedBodyRes = await onRequestPost({
+      request: makeJsonRequest(validContactBody({ message: 'x'.repeat(35000) })),
+      env: configuredEnv,
+    });
+    assert.equal(oversizedBodyRes.status, 413);
+    assert.equal(((await oversizedBodyRes.json()) as { code: string }).code, 'PAYLOAD_TOO_LARGE');
+
+    const missingContactRes = await onRequestPost({
+      request: makeJsonRequest(validContactBody({ subject: '', message: '' })),
+      env: configuredEnv,
+    });
+    assert.equal(missingContactRes.status, 400);
+    assert.equal(((await missingContactRes.json()) as { code: string }).code, 'VALIDATION_ERROR');
+
+    const missingQuoteRes = await onRequestPost({
+      request: makeJsonRequest(validQuoteBody({ projectTitle: '', estimatedBudget: '' })),
+      env: configuredEnv,
+    });
+    assert.equal(missingQuoteRes.status, 400);
+    assert.equal(((await missingQuoteRes.json()) as { code: string }).code, 'VALIDATION_ERROR');
+  });
+
+  it('24. handles empty or non-string optional fields cleanly without crashing', async () => {
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ id: 'mock_optional_1' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })) as typeof fetch;
+
+    const contactRes = await onRequestPost({
+      request: makeJsonRequest(validContactBody({ companyName: 12345 })),
+      env: configuredEnv,
+    });
+    assert.equal(contactRes.status, 200);
+
+    const quoteRes = await onRequestPost({
+      request: makeJsonRequest(validQuoteBody({ companyName: '', additionalRequirements: null })),
+      env: configuredEnv,
+    });
+    assert.equal(quoteRes.status, 200);
+  });
+
+  it('25. extracts and redacts provider 400 diagnostics for nested JSON, HTML, and empty responses', async () => {
+    const rawSample = 'Failed for inbox@example.com with Bearer re_secret123456789 token';
+    const sanitized = sanitizeProviderMessage(rawSample);
+    assert.equal(sanitized.includes('inbox@example.com'), false);
+    assert.equal(sanitized.includes('re_secret123456789'), false);
+    assert.ok(sanitized.includes('[REDACTED_EMAIL]'));
+    assert.ok(sanitized.includes('Bearer [REDACTED]'));
+
+    const logged: string[] = [];
+    console.error = (msg?: unknown) => logged.push(String(msg));
+
+    // Nested error JSON
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify({ error: { name: 'schema_error', message: 'Invalid field reply_to for user@example.com' } }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } },
+      )) as typeof fetch;
+
+    const nestedRes = await onRequestPost({
+      request: makeJsonRequest(validContactBody()),
+      env: configuredEnv,
+    });
+    const nestedJson = (await nestedRes.json()) as { ok: boolean; code: string; message: string };
+    assert.equal(nestedRes.status, 502);
+    assert.equal(nestedJson.code, 'DELIVERY_REJECTED');
+    assert.ok(!nestedJson.message.includes('reply_to'));
+
+    // HTML 400 response
+    globalThis.fetch = (async () =>
+      new Response('<html><head><title>400 Bad Request</title></head><body>Header error</body></html>', {
+        status: 400,
+        headers: { 'Content-Type': 'text/html' },
+      })) as typeof fetch;
+
+    const htmlRes = await onRequestPost({
+      request: makeJsonRequest(validContactBody({ subject: 'HTML 400 check' })),
+      env: configuredEnv,
+    });
+    assert.equal(htmlRes.status, 502);
+
+    // Empty 400 response (null body with no Content-Type)
+    globalThis.fetch = (async () => new Response(null, { status: 400 })) as typeof fetch;
+    const emptyRes = await onRequestPost({
+      request: makeJsonRequest(validContactBody({ subject: 'Empty 400 check' })),
+      env: configuredEnv,
+    });
+    assert.equal(emptyRes.status, 502);
+
+    const joinedLogs = logged.join('\n');
+    assert.ok(joinedLogs.includes('"providerErrorType":"schema_error"'));
+    assert.ok(joinedLogs.includes('[REDACTED_EMAIL]'));
+    assert.equal(joinedLogs.includes('user@example.com'), false);
+    assert.ok(joinedLogs.includes('"providerContentType":"text/html"'));
+    assert.ok(joinedLogs.includes('"providerContentType":"empty"'));
+    assert.ok(joinedLogs.includes('"providerBodyLength":0'));
+  });
+
+  it('26. rejects malformed non-JSON 2xx provider response instead of reporting false success', async () => {
+    globalThis.fetch = (async () =>
+      new Response('<html>Unexpected Proxy Page</html>', {
+        status: 200,
+        headers: { 'Content-Type': 'text/html' },
+      })) as typeof fetch;
+
+    const res = await onRequestPost({
+      request: makeJsonRequest(validContactBody()),
+      env: configuredEnv,
+    });
+    const data = (await res.json()) as { ok: boolean; code: string };
+    assert.equal(res.status, 502);
+    assert.equal(data.ok, false);
+    assert.equal(data.code, 'DELIVERY_FAILED');
   });
 });
