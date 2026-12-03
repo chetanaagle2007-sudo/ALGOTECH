@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
-import { AuthGuard } from '@/components/portal/AuthGuard';
+import { AuthGuard, WorkspaceLanding } from '@/components/portal/AuthGuard';
 import { AuthProvider } from '@/contexts/AuthContext';
 
 const HomePage = lazy(() => import('@/pages/HomePage'));
@@ -85,6 +85,7 @@ export default function App() {
               <Route path="/admin/login" element={<AdminLoginPage />} />
 
               {/* Protected Client Portal Routes */}
+              <Route path="/workspace" element={<AuthGuard><WorkspaceLanding /></AuthGuard>} />
               <Route path="/client/dashboard" element={<AuthGuard><ClientDashboardPage /></AuthGuard>} />
               <Route path="/client/profile" element={<AuthGuard><ClientProfilePage /></AuthGuard>} />
               <Route path="/client/messages" element={<AuthGuard><ClientMessagesPage /></AuthGuard>} />

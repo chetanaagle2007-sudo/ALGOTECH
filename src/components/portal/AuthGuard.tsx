@@ -92,3 +92,14 @@ export function AuthGuard({
 
   return <>{children}</>;
 }
+
+export function WorkspaceLanding() {
+  const { role } = useAuth();
+
+  return (
+    <Navigate
+      to={role === 'admin' ? '/admin/dashboard' : '/client/dashboard'}
+      replace
+    />
+  );
+}

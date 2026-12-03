@@ -82,7 +82,16 @@ export function ClientLoginPage() {
       setError(res.error);
       return;
     }
-    navigate(from, { replace: true });
+    const requestedPath = (location.state as { from?: unknown } | null)?.from;
+
+    const destination =
+      typeof requestedPath === 'string' &&
+      requestedPath === from &&
+      /^\/client\/(?:dashboard|profile|messages|proposals|projects|invoices|notifications|trust)(?:[?#].*)?$/.test(requestedPath)
+        ? requestedPath
+        : '/workspace';
+
+    navigate(destination, { replace: true });
   };
 
   return (

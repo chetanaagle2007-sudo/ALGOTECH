@@ -46,7 +46,7 @@ export function PortalShell({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerButton = useRef<HTMLButtonElement>(null);
-  const { profile, user, unreadNotifications, signOut } = useAuth();
+  const { profile, user, role, unreadNotifications, signOut } = useAuth();
   const navigate = useNavigate();
 
   const clientNav: PortalNavItem[] = [
@@ -160,6 +160,17 @@ export function PortalShell({
           >
             <History className="h-4 w-4" aria-hidden="true" />
             Switch to Client View
+          </Link>
+        ) : null}
+
+        {mode === 'client' && role === 'admin' ? (
+          <Link
+            to="/admin/dashboard"
+            onClick={() => setSidebarOpen(false)}
+            className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#34D399] transition-colors hover:bg-[#101827]"
+          >
+            <History className="h-4 w-4" aria-hidden="true" />
+            Switch to Admin View
           </Link>
         ) : null}
 
