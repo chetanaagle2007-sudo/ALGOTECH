@@ -145,6 +145,12 @@ export function Footer() {
             &copy; {currentYear} {SITE_CONFIG.brandName}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-6">
+            <Link
+              to="/admin/login"
+              className="inline-flex min-h-[44px] items-center text-[#94A3B8] transition-colors hover:text-[#34D399] focus-visible:outline-2 focus-visible:outline-[#34D399]"
+            >
+              Admin Login
+            </Link>
             {SITE_CONFIG.legalItems.map((item) => (
               <Link
                 key={item.to}

@@ -69,6 +69,14 @@ export function Navbar() {
             <UserCheck className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
             {portalLabel}
           </LinkButton>
+          {!user && (
+            <Link
+              to="/admin/login"
+              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-lg px-2 text-xs font-medium text-[#94A3B8] transition-colors hover:bg-[#101827] hover:text-[#34D399] focus-visible:outline-2 focus-visible:outline-[#34D399]"
+            >
+              Admin Login
+            </Link>
+          )}
           <LinkButton to="/quote" size="sm" variant="primary">
             Request a Quote
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -117,6 +125,15 @@ export function Navbar() {
                 <UserCheck className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
                 {portalLabel}
               </LinkButton>
+              {!user && (
+                <Link
+                  to="/admin/login"
+                  onClick={() => setOpenPathKey(null)}
+                  className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#263449] px-4 text-sm font-medium text-[#94A3B8] hover:border-[#10B981] hover:text-[#34D399] focus-visible:outline-2 focus-visible:outline-[#34D399]"
+                >
+                  Admin Login
+                </Link>
+              )}
               <LinkButton to="/quote" size="md" variant="primary" className="w-full" onClick={() => setOpenPathKey(null)}>
                 Request a Quote
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

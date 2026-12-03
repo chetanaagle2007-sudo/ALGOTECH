@@ -149,6 +149,16 @@ export function ClientLoginPage() {
             Create client account
           </Link>
         </div>
+
+        <div className="mt-3 border-t border-[#1E293B] pt-3 text-center">
+          <Link
+            to="/admin/login"
+            className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-[#94A3B8] hover:text-[#34D399] focus-visible:outline-2 focus-visible:outline-[#34D399]"
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            Administrator Sign In
+          </Link>
+        </div>
       </AuthCardShell>
     </>
   );
@@ -489,6 +499,15 @@ export function AdminLoginPage() {
             {submitting ? 'Verifying role...' : 'Sign In to Admin'}
           </Button>
         </form>
+
+        <div className="mt-5 border-t border-[#1E293B] pt-4 text-center">
+          <Link
+            to="/client/login"
+            className="inline-flex min-h-[44px] items-center text-xs font-medium text-[#94A3B8] hover:text-[#34D399] focus-visible:outline-2 focus-visible:outline-[#34D399]"
+          >
+            Client Sign In
+          </Link>
+        </div>
       </AuthCardShell>
     </>
   );
