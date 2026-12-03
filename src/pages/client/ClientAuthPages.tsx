@@ -7,7 +7,7 @@ import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formSt
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { cn } from '@/lib/utils';
 
 function AuthCardShell({
@@ -23,30 +23,27 @@ function AuthCardShell({
 }) {
   const { configured } = useAuth();
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#090B10] px-4 py-12">
-      <div className="bg-radial-glow pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="relative z-10 w-full max-w-md">
-        <div className="mb-8 flex flex-col items-center text-center">
+    <main className="grid min-h-dvh place-items-center bg-obsidian px-5 py-10 sm:px-8">
+      <div className="grid w-full max-w-5xl gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:items-center md:gap-14">
+        <div className="min-w-0">
           <Link to="/" className="rounded-xl p-1">
             <BrandLogo />
           </Link>
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/35 bg-[#10B981]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#34D399]">
+          <span className="mt-7 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-bright">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             {badge}
           </span>
-          <h1 className="mt-4 font-display text-2xl font-bold text-[#F8FAFC] sm:text-3xl">{title}</h1>
-          <p className="mt-2 text-sm text-[#94A3B8]">{subtitle}</p>
+          <h1 className="mt-4 max-w-[16ch] text-balance font-display text-3xl leading-tight font-semibold text-ink sm:text-5xl">{title}</h1>
+          <p className="mt-4 max-w-sm text-base leading-relaxed text-slate-muted">{subtitle}</p>
         </div>
 
-        <SurfaceCard className="p-6 sm:p-8">
+        <div className="min-w-0">
+        <SurfaceCard className="p-5 sm:p-8">
           {!configured && (
             <div className="mb-5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs leading-relaxed text-amber-200">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-                <span>
-                  Supabase client environment variables (<code className="text-[#34D399]">VITE_SUPABASE_URL</code> and{' '}
-                  <code className="text-[#34D399]">VITE_SUPABASE_ANON_KEY</code>) are not configured in this build yet.
-                </span>
+                <span>Sign-in is unavailable in this environment. Contact ALGOTECH if you need help accessing your workspace.</span>
               </div>
             </div>
           )}
@@ -58,8 +55,9 @@ function AuthCardShell({
             &larr; Return to ALGOTECH website
           </Link>
         </div>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
 

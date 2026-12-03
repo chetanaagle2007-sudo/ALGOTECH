@@ -6,16 +6,13 @@ interface SurfaceCardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
-/**
- * Reusable Deep Navy elevated surface container with subtle border illumination.
- */
 export function SurfaceCard({ interactive = false, className, children, ...props }: SurfaceCardProps) {
   return (
     <div
       className={cn(
-        'relative rounded-2xl border border-[#1E293B] bg-gradient-to-b from-[#111A2B]/90 to-[#0C121E]/95 p-6 shadow-[inset_0_1px_0_rgba(248,250,252,0.04)]',
+        'relative min-w-0 rounded-xl border border-[#29384c] bg-navy p-4 sm:p-6',
         interactive &&
-          'transition-all duration-200 hover:-translate-y-0.5 hover:border-[#10B981]/45 hover:shadow-[0_16px_40px_-14px_rgba(16,185,129,0.2)]',
+          'transition-colors duration-200 hover:border-emerald/65 hover:bg-[#142033]',
         className,
       )}
       {...props}

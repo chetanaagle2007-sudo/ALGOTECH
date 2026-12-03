@@ -7,8 +7,6 @@ import {
   parseJsonBody,
 } from '../../../_lib/http.ts';
 import {
-  createNotificationRecord,
-  listAdminRecipientEmails,
   requireAuth,
   type PlatformEnv,
   type PlatformTestContext,
@@ -45,7 +43,7 @@ export async function onRequest(
   if (!project) {
     return errorResponse(404, 'PROJECT_NOT_FOUND', 'Project not found.', correlationId);
   }
-  if (project.client_id !== auth.actor.userId && auth.actor.role !== 'admin') {
+  if (project.client_id !== auth.actor.userId || auth.actor.role !== 'client') {
     return errorResponse(403, 'FORBIDDEN', 'Unauthorized project feedback submission.', correlationId);
   }
 
@@ -59,42 +57,12 @@ export async function onRequest(
     return errorResponse(400, 'VALIDATION_ERROR', 'Feedback comment must be at least 3 characters.', correlationId);
   }
 
-  const { data: feedback, error } = await auth.adminClient
-    .from('project_feedback')
-    .insert({
-      project_id: projectId,
-      client_id: project.client_id,
-      comment,
-    })
-    .select('*')
-    .single();
-
-  if (error || !feedback) {
-    return errorResponse(500, 'FEEDBACK_SAVE_FAILED', 'Unable to save project feedback.', correlationId);
-  }
-
-  await auth.adminClient.from('project_activity').insert({
-    project_id: projectId,
-    actor_id: auth.actor.userId,
-    actor_role: auth.actor.role,
-    activity_type: 'client_feedback',
-    summary: `Client feedback posted: "${comment.slice(0, 120)}${comment.length > 120 ? '...' : ''}"`,
+  const { data: feedback, error } = await auth.adminClient.rpc('submit_project_feedback', {
+    p_project_id: projectId, p_actor_id: auth.actor.userId, p_comment: comment,
   });
-
-  const admins = await listAdminRecipientEmails(auth.adminClient);
-  await Promise.all(
-    admins.map((admin) =>
-      createNotificationRecord(auth.adminClient, {
-        userId: admin.userId,
-        type: 'project_feedback',
-        title: `Client feedback on ${project.title}`,
-        body: comment.slice(0, 140),
-        linkPath: '/admin/projects',
-        entityType: 'project',
-        entityId: projectId,
-      }),
-    ),
-  );
+  if (error?.code === 'P0429') return errorResponse(429, 'FEEDBACK_LIMIT', 'Please wait before posting more feedback.', correlationId);
+  if (error) return errorResponse(500, 'FEEDBACK_SAVE_FAILED', 'Unable to save project feedback.', correlationId);
+  if (!feedback) return errorResponse(403, 'FORBIDDEN', 'Unauthorized project feedback submission.', correlationId);
 
   return jsonResponse({ ok: true, feedback }, 201, correlationId);
 }

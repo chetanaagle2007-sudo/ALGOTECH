@@ -1,52 +1,17 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import type { Session, User } from '@supabase/supabase-js';
+import type { Session } from '@supabase/supabase-js';
 import { SITE_CONFIG } from '@/data/site';
 import { apiFetch } from '@/lib/platformApi';
 import { getSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabaseClient';
 
-export type PortalRole = 'client' | 'admin';
-
-export interface UserProfile {
-  id: string;
-  email: string;
-  full_name: string;
-  company_name: string;
-  phone: string;
-  country: string;
-  timezone: string;
-}
-
-interface AuthContextValue {
-  configured: boolean;
-  loading: boolean;
-  user: User | null;
-  session: Session | null;
-  profile: UserProfile | null;
-  role: PortalRole | null;
-  unreadNotifications: number;
-  refreshProfile: () => Promise<void>;
-  refreshNotificationsCount: () => Promise<void>;
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  signUp: (params: {
-    email: string;
-    password: string;
-    fullName: string;
-    companyName?: string;
-  }) => Promise<{ error: string | null; needsEmailConfirmation: boolean }>;
-  signOut: () => Promise<void>;
-  requestPasswordReset: (email: string) => Promise<{ error: string | null }>;
-  updatePassword: (newPassword: string) => Promise<{ error: string | null }>;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
+import { AuthContext, type AuthContextValue, type PortalRole, type UserProfile } from './useAuth';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const configured = isSupabaseBrowserConfigured();
@@ -55,20 +20,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [role, setRole] = useState<PortalRole | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const sessionRef = useRef<Session | null>(null);
 
   const refreshProfile = useCallback(async () => {
-    if (!configured) return;
+    const active = sessionRef.current;
+    if (!configured || !active) return;
     const res = await apiFetch<{ profile: UserProfile; role: PortalRole }>('/api/client/profile');
-    if (res.ok && res.data) {
+    if (sessionRef.current?.user.id !== active.user.id || sessionRef.current.access_token !== active.access_token) return;
+    if (res.ok && res.data?.profile.id === active.user.id) {
       setProfile(res.data.profile);
       setRole(res.data.role);
+    } else if (res.status === 401 || res.status === 403) {
+      setProfile(null);
+      setRole(null);
     }
   }, [configured]);
 
   const refreshNotificationsCount = useCallback(async () => {
-    if (!configured) return;
+    const active = sessionRef.current;
+    if (!configured || !active) return;
     const res = await apiFetch<{ unreadCount: number }>('/api/notifications?limit=1');
-    if (res.ok && res.data) {
+    if (sessionRef.current?.user.id === active.user.id && sessionRef.current.access_token === active.access_token && res.ok && res.data) {
       setUnreadNotifications(res.data.unreadCount);
     }
   }, [configured]);
@@ -79,31 +51,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    let mounted = true;
-
-    void client.auth.getSession().then(async ({ data }) => {
-      if (!mounted) return;
-      setSession(data.session ?? null);
-      if (data.session) {
-        await Promise.all([refreshProfile(), refreshNotificationsCount()]);
-      }
-      if (mounted) setLoading(false);
-    });
-
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
+      clearTimeout(timer);
+      const changedAccount = sessionRef.current?.user.id !== nextSession?.user.id;
+      sessionRef.current = nextSession;
       setSession(nextSession);
-      if (nextSession) {
-        void refreshProfile();
-        void refreshNotificationsCount();
-      } else {
+      if (changedAccount || !nextSession) {
         setProfile(null);
         setRole(null);
         setUnreadNotifications(0);
       }
+      if (!nextSession) {
+        setLoading(false);
+        return;
+      }
+      if (changedAccount) setLoading(true);
+      // Supabase invokes auth listeners under a lock. Fetch after the callback returns.
+      timer = setTimeout(() => {
+        void Promise.all([refreshProfile(), refreshNotificationsCount()]).finally(() => {
+          if (sessionRef.current === nextSession) setLoading(false);
+        });
+      }, 0);
     });
 
     return () => {
-      mounted = false;
+      clearTimeout(timer);
+      sessionRef.current = null;
       listener.subscription.unsubscribe();
     };
   }, [refreshNotificationsCount, refreshProfile]);
@@ -155,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (client) {
       await client.auth.signOut();
     }
+    sessionRef.current = null;
     setSession(null);
     setProfile(null);
     setRole(null);
@@ -220,10 +195,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>');
-  return ctx;
 }

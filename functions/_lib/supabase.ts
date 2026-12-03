@@ -4,6 +4,10 @@ import type { NotificationEnv } from '../api/emailNotifications.ts';
 import { errorResponse } from './http.ts';
 
 export interface PlatformEnv extends NotificationEnv {
+  PAYMENT_EMAIL_DISPATCH_ENABLED?: string;
+  ENQUIRY_RATE_LIMIT_SECRET?: string;
+  ENQUIRY_EMAIL_DISPATCH_ENABLED?: string;
+  CLIENT_INVITATIONS_ENABLED?: string;
   CONTACT_WEBHOOK_URL?: string;
   CONTACT_WEBHOOK_SECRET?: string;
   SUPABASE_URL?: string;
@@ -58,7 +62,8 @@ export function extractBearerToken(request: Request): string | null {
   const authHeader = request.headers.get('authorization') || '';
   if (!authHeader.toLowerCase().startsWith('bearer ')) return null;
   const token = authHeader.slice(7).trim();
-  return token.length >= 16 ? token : null;
+  return token.length >= 16 && token.length <= 8192 && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)
+    ? token : null;
 }
 
 /**
@@ -97,7 +102,7 @@ export async function requireAuth(
     }
 
     const { data: userData, error: userErr } = await adminClient.auth.getUser(token);
-    if (userErr || !userData.user) {
+    if (userErr || !userData.user || userData.user.is_anonymous || !userData.user.email_confirmed_at) {
       return {
         ok: false,
         response: errorResponse(401, 'UNAUTHORIZED', 'Invalid or expired session.', correlationId),
@@ -117,6 +122,12 @@ export async function requireAuth(
         response: errorResponse(500, 'AUTH_LOOKUP_FAILED', 'Unable to verify account permissions.', correlationId),
       };
     }
+    if (roleRow?.role !== 'admin' && roleRow?.role !== 'client') {
+      return {
+        ok: false,
+        response: errorResponse(403, 'ACCOUNT_ROLE_REQUIRED', 'Account access is unavailable until a portal role is assigned.', correlationId),
+      };
+    }
 
     const { data: profileRow } = await adminClient
       .from('profiles')
@@ -127,7 +138,7 @@ export async function requireAuth(
     actor = {
       userId,
       email: userData.user.email || '',
-      role: roleRow?.role === 'admin' ? 'admin' : 'client',
+      role: roleRow.role,
       fullName: profileRow?.full_name || userData.user.email || 'Client',
     };
   }

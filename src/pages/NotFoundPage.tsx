@@ -1,7 +1,6 @@
 import { ArrowLeft, Compass } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
 import { LinkButton } from '@/components/ui/Button';
-import { SurfaceCard } from '@/components/ui/SurfaceCard';
 
 export default function NotFoundPage() {
   return (
@@ -13,22 +12,22 @@ export default function NotFoundPage() {
         noIndex
       />
 
-      <section className="flex min-h-[68vh] items-center bg-[#090B10]">
-        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-          <SurfaceCard className="p-8 text-center sm:p-12">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#10B981]/35 bg-[#10B981]/10 text-[#34D399]">
+      <section className="flex min-h-[65vh] items-center border-b border-[#29384c] bg-obsidian">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-5 py-16 sm:px-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div>
+            <div className="flex h-14 w-14 items-center justify-center border-b border-emerald text-emerald-bright">
               <Compass className="h-7 w-7" aria-hidden="true" />
             </div>
-            <p className="mt-6 font-mono text-sm font-semibold tracking-widest text-[#34D399]">
+            <p className="mt-6 font-mono text-sm font-semibold tracking-widest text-emerald-bright md:sr-only">
               ERROR 404
             </p>
-            <h1 className="mt-2 font-display text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
+            <h1 className="mt-2 font-display text-4xl font-semibold text-ink sm:text-6xl">
               Page not found
             </h1>
-            <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-[#94A3B8] sm:text-base">
-              The route you navigated to does not exist or may have been moved. Use the links below to explore ALGOTECH.
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-muted">
+              This page may have moved. Use the links below to find what you need.
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <LinkButton to="/" variant="primary" size="md">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Back to Home
@@ -40,7 +39,10 @@ export default function NotFoundPage() {
                 Contact Us
               </LinkButton>
             </div>
-          </SurfaceCard>
+          </div>
+          <div className="hidden border-y border-[#29384c] bg-navy p-8 font-display text-[clamp(5rem,13vw,12rem)] leading-none text-emerald-bright md:block" aria-hidden="true">
+            404
+          </div>
         </div>
       </section>
     </>

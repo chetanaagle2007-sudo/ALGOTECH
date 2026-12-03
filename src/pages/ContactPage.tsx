@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Clock, Loader2, Lock, Mail, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SeoHead } from '@/components/SeoHead';
+import { PublicIntro } from '@/components/layout/PublicIntro';
 import { FormField } from '@/components/forms/FormField';
 import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formStyles';
 import { SubmissionFeedback } from '@/components/forms/SubmissionFeedback';
 import { Button, LinkButton } from '@/components/ui/Button';
-import { SectionHeading } from '@/components/ui/SectionHeading';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { SITE_CONFIG } from '@/data/site';
 import { submitContactEnquiry, type SubmissionResult } from '@/lib/submissions';
@@ -89,16 +89,10 @@ export default function ContactPage() {
         path="/contact"
       />
 
-      <section className="border-b border-[#1E293B]/70 bg-[#090B10]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <SectionHeading
-            as="h1"
-            eyebrow="Contact Us"
-            title="Start a direct conversation with our engineering team."
-            description="Have a question about capabilities, timelines, or a potential collaboration? Send us a message and we will respond directly."
-          />
-        </div>
-      </section>
+      <PublicIntro eyebrow="Contact"
+        title="Start a conversation."
+        description="Ask about a capability, timeline or potential collaboration. If you already know your scope, send a project brief."
+        next={{ to: "/quote", label: "Send a project brief" }} />
 
       <section className="bg-[#090B10]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">

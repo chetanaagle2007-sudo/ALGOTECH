@@ -1,3 +1,5 @@
+begin;
+
 -- ALGOTECH Client-Service Platform — Row Level Security, Grants & Private Storage Policies
 -- Enforces strict multi-tenant client isolation and server-verified administrator access.
 
@@ -117,7 +119,8 @@ grant select, insert on public.conversations to authenticated;
 grant select, insert, update on public.messages to authenticated;
 grant select, insert on public.message_attachments to authenticated;
 grant select, update on public.notifications to authenticated;
-grant select on public.billing_settings, public.invoices, public.invoice_items, public.payments, public.refunds to authenticated;
+grant select on public.invoices, public.invoice_items, public.payments, public.refunds to authenticated;
+revoke select on public.billing_settings from anon, authenticated;
 
 -- Prevent clients from escalating roles or tampering with financial/audit records directly
 revoke insert, update, delete on public.user_roles from authenticated, anon;
@@ -130,32 +133,40 @@ revoke execute on function public.respond_to_proposal_version(uuid, uuid, intege
 -- ---------------------------------------------------------------------------
 
 -- Profiles
+drop policy if exists profiles_select_own_or_admin on public.profiles;
 create policy profiles_select_own_or_admin on public.profiles
   for select using (id = auth.uid() or public.is_admin());
+drop policy if exists profiles_update_own_or_admin on public.profiles;
 create policy profiles_update_own_or_admin on public.profiles
   for update using (id = auth.uid() or public.is_admin())
   with check (id = auth.uid() or public.is_admin());
 
 -- User roles (clients can inspect only their own role; only service_role/admin tools manage roles)
+drop policy if exists user_roles_select_own_or_admin on public.user_roles;
 create policy user_roles_select_own_or_admin on public.user_roles
   for select using (user_id = auth.uid() or public.is_admin());
 
 -- Admin audit logs (admin read only; writes via service_role)
+drop policy if exists admin_audit_logs_admin_select on public.admin_audit_logs;
 create policy admin_audit_logs_admin_select on public.admin_audit_logs
   for select using (public.is_admin());
 
 -- Enquiries
+drop policy if exists enquiries_select_own_or_admin on public.enquiries;
 create policy enquiries_select_own_or_admin on public.enquiries
   for select using (client_id = auth.uid() or public.is_admin());
+drop policy if exists enquiries_insert_own on public.enquiries;
 create policy enquiries_insert_own on public.enquiries
   for insert with check (client_id = auth.uid() or public.is_admin());
 
 -- Proposals & child tables
+drop policy if exists proposals_select_own_or_admin on public.proposals;
 create policy proposals_select_own_or_admin on public.proposals
   for select using (
     public.is_admin()
     or (client_id = auth.uid() and status <> 'draft')
   );
+drop policy if exists proposal_items_select_own_or_admin on public.proposal_items;
 create policy proposal_items_select_own_or_admin on public.proposal_items
   for select using (
     exists (
@@ -164,6 +175,7 @@ create policy proposal_items_select_own_or_admin on public.proposal_items
         and (public.is_admin() or (p.client_id = auth.uid() and p.status <> 'draft'))
     )
   );
+drop policy if exists proposal_milestones_select_own_or_admin on public.proposal_milestones;
 create policy proposal_milestones_select_own_or_admin on public.proposal_milestones
   for select using (
     exists (
@@ -172,12 +184,15 @@ create policy proposal_milestones_select_own_or_admin on public.proposal_milesto
         and (public.is_admin() or (p.client_id = auth.uid() and p.status <> 'draft'))
     )
   );
+drop policy if exists proposal_acceptances_select_own_or_admin on public.proposal_acceptances;
 create policy proposal_acceptances_select_own_or_admin on public.proposal_acceptances
   for select using (client_id = auth.uid() or public.is_admin());
 
 -- Projects & child tables
+drop policy if exists projects_select_own_or_admin on public.projects;
 create policy projects_select_own_or_admin on public.projects
   for select using (client_id = auth.uid() or public.is_admin());
+drop policy if exists project_milestones_select_own_or_admin on public.project_milestones;
 create policy project_milestones_select_own_or_admin on public.project_milestones
   for select using (
     exists (
@@ -186,6 +201,7 @@ create policy project_milestones_select_own_or_admin on public.project_milestone
         and (p.client_id = auth.uid() or public.is_admin())
     )
   );
+drop policy if exists project_tasks_select_own_or_admin on public.project_tasks;
 create policy project_tasks_select_own_or_admin on public.project_tasks
   for select using (
     exists (
@@ -194,6 +210,7 @@ create policy project_tasks_select_own_or_admin on public.project_tasks
         and (public.is_admin() or (p.client_id = auth.uid() and project_tasks.client_visible = true))
     )
   );
+drop policy if exists project_activity_select_own_or_admin on public.project_activity;
 create policy project_activity_select_own_or_admin on public.project_activity
   for select using (
     exists (
@@ -202,6 +219,7 @@ create policy project_activity_select_own_or_admin on public.project_activity
         and (p.client_id = auth.uid() or public.is_admin())
     )
   );
+drop policy if exists project_documents_select_own_or_admin on public.project_documents;
 create policy project_documents_select_own_or_admin on public.project_documents
   for select using (
     exists (
@@ -210,8 +228,10 @@ create policy project_documents_select_own_or_admin on public.project_documents
         and (public.is_admin() or (p.client_id = auth.uid() and project_documents.client_visible = true))
     )
   );
+drop policy if exists project_feedback_select_own_or_admin on public.project_feedback;
 create policy project_feedback_select_own_or_admin on public.project_feedback
   for select using (client_id = auth.uid() or public.is_admin());
+drop policy if exists project_feedback_insert_own on public.project_feedback;
 create policy project_feedback_insert_own on public.project_feedback
   for insert with check (
     client_id = auth.uid()
@@ -219,18 +239,23 @@ create policy project_feedback_insert_own on public.project_feedback
   );
 
 -- NDA agreements
+drop policy if exists nda_select_own_or_admin on public.nda_agreements;
 create policy nda_select_own_or_admin on public.nda_agreements
   for select using (client_id = auth.uid() or public.is_admin());
+drop policy if exists nda_update_own on public.nda_agreements;
 create policy nda_update_own on public.nda_agreements
   for update using (client_id = auth.uid())
   with check (client_id = auth.uid());
 
 -- Conversations & messages
+drop policy if exists conversations_select_own_or_admin on public.conversations;
 create policy conversations_select_own_or_admin on public.conversations
   for select using (client_id = auth.uid() or public.is_admin());
+drop policy if exists conversations_insert_own_or_admin on public.conversations;
 create policy conversations_insert_own_or_admin on public.conversations
   for insert with check (client_id = auth.uid() or public.is_admin());
 
+drop policy if exists messages_select_own_or_admin on public.messages;
 create policy messages_select_own_or_admin on public.messages
   for select using (
     exists (
@@ -239,6 +264,7 @@ create policy messages_select_own_or_admin on public.messages
         and (c.client_id = auth.uid() or public.is_admin())
     )
   );
+drop policy if exists messages_insert_own_or_admin on public.messages;
 create policy messages_insert_own_or_admin on public.messages
   for insert with check (
     sender_id = auth.uid()
@@ -249,6 +275,7 @@ create policy messages_insert_own_or_admin on public.messages
       or (sender_role = 'admin' and public.is_admin())
     )
   );
+drop policy if exists messages_update_read_state on public.messages;
 create policy messages_update_read_state on public.messages
   for update using (
     exists (
@@ -258,6 +285,7 @@ create policy messages_update_read_state on public.messages
     )
   );
 
+drop policy if exists message_attachments_select_own_or_admin on public.message_attachments;
 create policy message_attachments_select_own_or_admin on public.message_attachments
   for select using (
     exists (
@@ -266,6 +294,7 @@ create policy message_attachments_select_own_or_admin on public.message_attachme
         and (c.client_id = auth.uid() or public.is_admin())
     )
   );
+drop policy if exists message_attachments_insert_own_or_admin on public.message_attachments;
 create policy message_attachments_insert_own_or_admin on public.message_attachments
   for insert with check (
     uploader_id = auth.uid()
@@ -277,17 +306,19 @@ create policy message_attachments_insert_own_or_admin on public.message_attachme
   );
 
 -- Notifications
+drop policy if exists notifications_select_own on public.notifications;
 create policy notifications_select_own on public.notifications
   for select using (user_id = auth.uid() or public.is_admin());
+drop policy if exists notifications_update_own on public.notifications;
 create policy notifications_update_own on public.notifications
   for update using (user_id = auth.uid())
   with check (user_id = auth.uid());
 
 -- Billing & Financial records (read-only for owning clients, full via admin/service_role)
-create policy billing_settings_read_authenticated on public.billing_settings
-  for select using (auth.uid() is not null);
+drop policy if exists invoices_select_own_or_admin on public.invoices;
 create policy invoices_select_own_or_admin on public.invoices
   for select using (client_id = auth.uid() or public.is_admin());
+drop policy if exists invoice_items_select_own_or_admin on public.invoice_items;
 create policy invoice_items_select_own_or_admin on public.invoice_items
   for select using (
     exists (
@@ -296,10 +327,13 @@ create policy invoice_items_select_own_or_admin on public.invoice_items
         and (i.client_id = auth.uid() or public.is_admin())
     )
   );
+drop policy if exists payments_select_own_or_admin on public.payments;
 create policy payments_select_own_or_admin on public.payments
   for select using (client_id = auth.uid() or public.is_admin());
+drop policy if exists payment_events_admin_only on public.payment_events;
 create policy payment_events_admin_only on public.payment_events
   for select using (public.is_admin());
+drop policy if exists refunds_select_own_or_admin on public.refunds;
 create policy refunds_select_own_or_admin on public.refunds
   for select using (
     public.is_admin()
@@ -317,7 +351,7 @@ values
     'message-attachments',
     false,
     10485760,
-    array['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'text/plain', 'application/zip']
+    array['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'text/plain', 'text/markdown', 'application/zip']
   ),
   (
     'project-documents',
@@ -326,9 +360,15 @@ values
     20971520,
     array['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'text/plain', 'text/markdown', 'application/zip']
   )
-on conflict (id) do nothing;
+on conflict (id) do update
+set
+  name = excluded.name,
+  public = false,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
 
 -- Object keys must follow `<owner_or_client_uuid>/<entity_uuid>/<filename>`
+drop policy if exists storage_message_attachments_read on storage.objects;
 create policy storage_message_attachments_read on storage.objects
   for select using (
     bucket_id = 'message-attachments'
@@ -338,6 +378,7 @@ create policy storage_message_attachments_read on storage.objects
     )
   );
 
+drop policy if exists storage_message_attachments_upload on storage.objects;
 create policy storage_message_attachments_upload on storage.objects
   for insert with check (
     bucket_id = 'message-attachments'
@@ -347,6 +388,7 @@ create policy storage_message_attachments_upload on storage.objects
     )
   );
 
+drop policy if exists storage_project_documents_read on storage.objects;
 create policy storage_project_documents_read on storage.objects
   for select using (
     bucket_id = 'project-documents'
@@ -356,8 +398,11 @@ create policy storage_project_documents_read on storage.objects
     )
   );
 
+drop policy if exists storage_project_documents_admin_write on storage.objects;
 create policy storage_project_documents_admin_write on storage.objects
   for insert with check (
     bucket_id = 'project-documents'
     and public.is_admin()
   );
+
+commit;

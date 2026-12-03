@@ -9,7 +9,7 @@ import {
 } from '../functions/api/emailService.ts';
 import {
   onRequest,
-  onRequestPost,
+  deliverLegacySubmission as onRequestPost,
   resetRateLimiterForTesting,
   type Env,
 } from '../functions/api/submit.ts';
@@ -95,12 +95,12 @@ describe('ALGOTECH P0 Brevo Email Service & Submission Suite', () => {
   it('1. delivers valid contact submission via Brevo v3 API with api-key, sender, replyTo, and correlationId', async () => {
     let capturedUrl = '';
     let capturedHeaders: Record<string, string> = {};
-    let capturedBody: Record<string, unknown> | null = null;
+    const capturedBodies: Record<string, unknown>[] = [];
 
-    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
       capturedUrl = String(input);
       capturedHeaders = (init?.headers as Record<string, string>) || {};
-      capturedBody = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+      capturedBodies.push(JSON.parse(String(init?.body || '{}')) as Record<string, unknown>);
       return new Response(JSON.stringify({ messageId: '<202612011200.mock1@smtp-relay.mailin.fr>' }), {
         status: 201,
         headers: { 'Content-Type': 'application/json' },
@@ -123,6 +123,7 @@ describe('ALGOTECH P0 Brevo Email Service & Submission Suite', () => {
     assert.equal(capturedUrl, 'https://api.brevo.com/v3/smtp/email');
     assert.equal(capturedHeaders['api-key'], 'xkeysib-test-mock-secret-key-not-real-123456');
     assert.ok(capturedHeaders['User-Agent']?.includes('ALGOTECH-Pages-Submit'));
+    const [capturedBody] = capturedBodies;
     assert.ok(capturedBody);
     assert.deepEqual(capturedBody.sender, { name: 'ALGOTECH Website', email: 'noreply@example.com' });
     assert.deepEqual(capturedBody.to, [{ email: 'inbox@example.com' }]);
@@ -133,10 +134,10 @@ describe('ALGOTECH P0 Brevo Email Service & Submission Suite', () => {
   });
 
   it('2. delivers valid quote submission with all structured fields via Brevo', async () => {
-    let capturedBody: Record<string, unknown> | null = null;
+    const capturedBodies: Record<string, unknown>[] = [];
 
-    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
-      capturedBody = JSON.parse(String(init?.body || '{}')) as Record<string, unknown>;
+    globalThis.fetch = (async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      capturedBodies.push(JSON.parse(String(init?.body || '{}')) as Record<string, unknown>);
       return new Response(JSON.stringify({ messageId: '<202612011201.mock2@smtp-relay.mailin.fr>' }), {
         status: 201,
         headers: { 'Content-Type': 'application/json' },
@@ -152,6 +153,7 @@ describe('ALGOTECH P0 Brevo Email Service & Submission Suite', () => {
     assert.equal(res.status, 200);
     assert.equal(data.ok, true);
     assert.ok(data.correlationId);
+    const [capturedBody] = capturedBodies;
     assert.ok(capturedBody);
     assert.ok(String(capturedBody.subject).includes('[ALGOTECH Quote] AI & Automation'));
     assert.ok(String(capturedBody.htmlContent).includes('Northstar Systems'));
@@ -268,7 +270,7 @@ describe('ALGOTECH P0 Brevo Email Service & Submission Suite', () => {
     assert.equal(((await badRecipientRes.json()) as { code: string }).code, 'SERVER_CONFIG_ERROR');
 
     const capturedSenders: Array<{ email: string; name?: string }> = [];
-    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
       const body = JSON.parse(String(init?.body || '{}')) as { sender: { email: string; name?: string } };
       capturedSenders.push(body.sender);
       return new Response(JSON.stringify({ messageId: '<ok-sender@smtp-relay.mailin.fr>' }), {
@@ -833,7 +835,7 @@ describe('ALGOTECH P0 Brevo Email Service & Submission Suite', () => {
     assert.equal(customProviderCalled, true);
 
     let webhookHeaders: Record<string, string> = {};
-    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
       webhookHeaders = (init?.headers as Record<string, string>) || {};
       return new Response(JSON.stringify({ received: true }), {
         status: 200,

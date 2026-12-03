@@ -1,4 +1,5 @@
 import { isValidProjectStatus, type ProjectStatus } from '../../../../shared/platform.ts';
+import { validateClientReference } from '../../../_lib/clientReferences.ts';
 import { sendProjectUpdateNotification } from '../../emailNotifications.ts';
 import {
   cleanMultiLine,
@@ -10,8 +11,6 @@ import {
   parseJsonBody,
 } from '../../../_lib/http.ts';
 import {
-  createNotificationRecord,
-  recordAdminAuditLog,
   requireAuth,
   type PlatformEnv,
   type PlatformTestContext,
@@ -51,8 +50,16 @@ export async function onRequest(
   const overview = cleanMultiLine(body.overview, 3000);
   const description = cleanMultiLine(body.description, 6000);
   const serviceType = cleanSingleLine(body.serviceType, 100) || 'Custom Software';
-  const proposalId = isUuid(body.proposalId) ? body.proposalId : null;
-  const enquiryId = isUuid(body.enquiryId) ? body.enquiryId : null;
+  const proposalRef = await validateClientReference(auth.adminClient, 'proposals', body.proposalId, clientId);
+  if (!proposalRef.ok) {
+    return errorResponse(proposalRef.status, proposalRef.code, proposalRef.message, correlationId);
+  }
+  const proposalId = proposalRef.id;
+  const enquiryRef = await validateClientReference(auth.adminClient, 'enquiries', body.enquiryId, clientId);
+  if (!enquiryRef.ok) {
+    return errorResponse(enquiryRef.status, enquiryRef.code, enquiryRef.message, correlationId);
+  }
+  const enquiryId = enquiryRef.id;
   const targetStartDate =
     typeof body.targetStartDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.targetStartDate)
       ? body.targetStartDate
@@ -62,13 +69,12 @@ export async function onRequest(
       ? body.targetEndDate
       : null;
 
-  const { data: project, error } = await auth.adminClient
-    .from('projects')
-    .insert({
+  const { data: project, error } = await auth.adminClient.rpc('create_portal_project', {
+    p_actor_id: auth.actor.userId,
+    p_project: {
       client_id: clientId,
       enquiry_id: enquiryId,
       proposal_id: proposalId,
-      assigned_admin_id: auth.actor.userId,
       title,
       overview,
       description,
@@ -76,72 +82,12 @@ export async function onRequest(
       status,
       target_start_date: targetStartDate,
       target_end_date: targetEndDate,
-    })
-    .select('*')
-    .single();
+    },
+  });
 
   if (error || !project) {
     return errorResponse(500, 'PROJECT_CREATE_FAILED', 'Unable to create project.', correlationId);
   }
-
-  const projectId = String((project as { id: string }).id);
-
-  // Clone milestones if linked to an existing proposal
-  if (proposalId) {
-    const { data: prop } = await auth.adminClient
-      .from('proposals')
-      .select('current_version')
-      .eq('id', proposalId)
-      .maybeSingle<{ current_version: number }>();
-
-    if (prop) {
-      const { data: propMilestones } = await auth.adminClient
-        .from('proposal_milestones')
-        .select('sort_order, title, description, deliverable')
-        .eq('proposal_id', proposalId)
-        .eq('version', prop.current_version)
-        .order('sort_order', { ascending: true });
-
-      if (propMilestones && propMilestones.length > 0) {
-        await auth.adminClient.from('project_milestones').insert(
-          propMilestones.map((m) => ({
-            project_id: projectId,
-            sort_order: Number(m.sort_order),
-            title: String(m.title),
-            description: String(m.description || ''),
-            deliverable: String(m.deliverable || ''),
-            status: 'pending',
-          })),
-        );
-      }
-    }
-  }
-
-  await auth.adminClient.from('project_activity').insert({
-    project_id: projectId,
-    actor_id: auth.actor.userId,
-    actor_role: 'admin',
-    activity_type: 'project_created',
-    summary: `Project initialized in status "${status}".`,
-  });
-
-  await recordAdminAuditLog(auth.adminClient, {
-    actorUserId: auth.actor.userId,
-    action: 'project_created',
-    targetType: 'project',
-    targetId: projectId,
-    metadata: { status, proposalId, enquiryId },
-  });
-
-  await createNotificationRecord(auth.adminClient, {
-    userId: clientId,
-    type: 'project_created',
-    title: `Project Workspace Created: ${title}`,
-    body: `Current status: ${status}. Track milestones and deliverables in your portal.`,
-    linkPath: '/client/projects',
-    entityType: 'project',
-    entityId: projectId,
-  });
 
   const { data: client } = await auth.adminClient
     .from('profiles')

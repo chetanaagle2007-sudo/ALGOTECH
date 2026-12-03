@@ -77,27 +77,25 @@ export default function AdminDashboardPage() {
   return (
     <>
       <SeoHead title="Admin Overview" description="ALGOTECH administration dashboard." path="/admin/dashboard" noIndex />
-      <PortalShell mode="admin" title="Administrator Overview" subtitle="Live PostgreSQL metrics across clients, proposals, projects, and payments">
+      <PortalShell mode="admin" title="Operations overview" subtitle="Review intake, active delivery, and outstanding balances">
         {error && (
           <SurfaceCard className="mb-6 border-rose-500/35 bg-rose-500/10 p-4 text-xs text-rose-200">{error}</SurfaceCard>
         )}
 
         {loading ? (
-          <p className="py-12 text-center text-sm text-[#94A3B8]">Loading verified workspace telemetry...</p>
+          <p role="status" className="py-12 text-center text-sm text-slate-muted">Loading operations overview…</p>
         ) : metrics ? (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#29384c] bg-[#29384c] lg:grid-cols-4">
               {cards.map((c) => {
                 const Icon = c.icon;
                 return (
-                  <Link key={c.label} to={c.to}>
-                    <SurfaceCard interactive className="p-4">
-                      <div className="flex items-center justify-between text-[#94A3B8]">
-                        <span className="text-xs font-medium">{c.label}</span>
-                        <Icon className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
-                      </div>
-                      <p className="mt-2 font-display text-2xl font-bold text-[#F8FAFC]">{c.value}</p>
-                    </SurfaceCard>
+                  <Link key={c.label} to={c.to} className="min-w-0 bg-navy p-3 transition-colors last:col-span-2 hover:bg-[#142238] focus-visible:outline-offset-[-2px] sm:p-5">
+                    <div className="flex items-start justify-between gap-2 text-slate-muted">
+                      <span className="text-xs font-medium">{c.label}</span>
+                      <Icon className="size-4 shrink-0 text-emerald-bright" aria-hidden="true" />
+                    </div>
+                    <p className="mt-3 font-display text-2xl font-semibold text-ink tabular-nums">{c.value}</p>
                   </Link>
                 );
               })}
@@ -110,7 +108,7 @@ export default function AdminDashboardPage() {
                 </h2>
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="rounded-xl border border-[#1E293B] bg-[#090B10] p-4">
-                    <p className="text-xs text-[#94A3B8]">Confirmed Captured Payments</p>
+                    <p className="text-xs text-[#94A3B8]">Gross captures before refunds</p>
                     {Object.keys(metrics.confirmedByCurrency).length === 0 ? (
                       <p className="mt-1 font-mono text-sm text-[#F8FAFC]">None recorded</p>
                     ) : (

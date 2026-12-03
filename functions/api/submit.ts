@@ -8,6 +8,8 @@ import {
   type EmailProvider,
 } from './emailService.ts';
 import { buildContactEmail, buildQuoteEmail, stripHeaderBreaks, type RenderedEmail } from './emailTemplates.ts';
+import { onRequest as recordEnquiry } from './enquiries.ts';
+import type { PlatformEnv } from '../_lib/supabase.ts';
 
 export { parseSenderConfig, sanitizeProviderMessage };
 
@@ -157,7 +159,7 @@ function jsonResponse(
 
 export async function onRequest(context: {
   request: Request;
-  env: Env;
+  env: Env & PlatformEnv;
   emailProvider?: EmailProvider;
 }): Promise<Response> {
   if (context.request.method !== 'POST') {
@@ -169,10 +171,10 @@ export async function onRequest(context: {
       { Allow: 'POST' },
     );
   }
-  return onRequestPost(context);
+  return recordEnquiry(context);
 }
 
-export async function onRequestPost(context: {
+export async function deliverLegacySubmission(context: {
   request: Request;
   env: Env;
   emailProvider?: EmailProvider;

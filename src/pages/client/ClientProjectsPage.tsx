@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Download, FolderKanban, MessageSquarePlus } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
 import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formStyles';
@@ -6,7 +6,7 @@ import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { apiFetch } from '@/lib/platformApi';
+import { apiFetch, downloadProjectDocument } from '@/lib/platformApi';
 import { cn } from '@/lib/utils';
 
 interface ProjectListRow {
@@ -25,6 +25,40 @@ interface ProjectDetailPayload {
   activity: Array<{ id: string; actor_role: string; summary: string; created_at: string }>;
 }
 
+function DocumentHistory({ projectId, documentId, download }: {
+  projectId: string;
+  documentId: string;
+  download: (version: number) => void;
+}) {
+  const [versions, setVersions] = useState<Array<{ version_number: number; created_at: string }>>([]);
+  const [status, setStatus] = useState<'closed' | 'loading' | 'ready' | 'error'>('closed');
+
+  async function openHistory() {
+    setStatus('loading');
+    const result = await apiFetch<{ versions: typeof versions }>(`/api/projects/${projectId}/documents?history=${documentId}`);
+    setVersions(result.data?.versions ?? []);
+    setStatus(result.ok ? 'ready' : 'error');
+  }
+
+  return (
+    <div className="mt-2">
+      <Button size="sm" variant="secondary" aria-expanded={status !== 'closed'} disabled={status === 'loading'}
+        onClick={() => status === 'ready' ? setStatus('closed') : void openHistory()}>
+        {status === 'ready' ? 'Hide version history' : status === 'loading' ? 'Loading history…' : 'Version history'}
+      </Button>
+      {status === 'error' && <p role="alert" className="mt-2 text-sm text-slate-300">Unable to load version history.</p>}
+      {status === 'ready' && (versions.length === 0 ? <p className="mt-2 text-sm text-slate-300">No versions available.</p> : (
+        <ul className="mt-2 space-y-1">
+          {versions.map((version) => <li key={version.version_number} className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="secondary" onClick={() => download(version.version_number)}>Download version {version.version_number}</Button>
+            <time dateTime={version.created_at} className="text-sm text-slate-300">{new Date(version.created_at).toLocaleDateString()}</time>
+          </li>)}
+        </ul>
+      ))}
+    </div>
+  );
+}
+
 export default function ClientProjectsPage() {
   const [projects, setProjects] = useState<ProjectListRow[]>([]);
   const [selectedId, setSelectedId] = useState('');
@@ -32,6 +66,7 @@ export default function ClientProjectsPage() {
   const [loading, setLoading] = useState(true);
   const [feedbackText, setFeedbackText] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+  const downloadInProgress = useRef(false);
 
   const loadDetail = useCallback(async (id: string) => {
     if (!id) return;
@@ -67,16 +102,13 @@ export default function ClientProjectsPage() {
     };
   }, [selectedId]);
 
-  const handleDownloadDoc = async (docId: string) => {
-    if (!selectedId) return;
-    const res = await apiFetch<{ signedUrl: string }>(`/api/projects/${selectedId}/documents`, {
-      method: 'POST',
-      body: { documentId: docId },
-    });
-    if (res.ok && res.data?.signedUrl) {
-      window.open(res.data.signedUrl, '_blank', 'noopener,noreferrer');
-    } else {
-      setNotice(res.message || 'Unable to authorize document download.');
+  const handleDownloadDoc = async (docId: string, version?: number) => {
+    if (!selectedId || downloadInProgress.current) return;
+    downloadInProgress.current = true;
+    try {
+      setNotice(await downloadProjectDocument(selectedId, docId, version));
+    } finally {
+      downloadInProgress.current = false;
     }
   };
 
@@ -192,10 +224,12 @@ export default function ClientProjectsPage() {
                   ) : (
                     <ul className="mt-2 space-y-2">
                       {detail.documents.map((d) => (
-                        <li key={d.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#1E293B] bg-[#090B10] px-4 py-2.5 text-xs">
-                          <div>
-                            <p className="font-semibold text-[#F8FAFC]">{d.title}</p>
-                            <p className="text-[#94A3B8] capitalize">{d.category}</p>
+                        <li key={d.id} className="flex min-w-0 flex-col items-start gap-3 rounded-lg border border-[#29384c] bg-obsidian px-4 py-3 sm:flex-row sm:justify-between">
+                          <div className="min-w-0">
+                            <p className="break-words text-sm font-semibold text-ink">{d.title}</p>
+                            <p className="text-xs text-slate-muted capitalize">{d.category}</p>
+                            <DocumentHistory key={`${detail.project.id}:${d.id}`} projectId={detail.project.id} documentId={d.id}
+                              download={(version) => { if (selectedId === detail.project.id) void handleDownloadDoc(d.id, version); }} />
                           </div>
                           <Button size="sm" variant="secondary" onClick={() => void handleDownloadDoc(d.id)}>
                             <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -215,7 +249,7 @@ export default function ClientProjectsPage() {
                       {detail.activity.map((a) => (
                         <li key={a.id} className="rounded-lg border border-[#1E293B] bg-[#090B10] p-2.5">
                           <p className="text-[#F8FAFC]">{a.summary}</p>
-                          <p className="mt-1 font-mono text-[10px] text-[#64748B]">
+                          <p className="mt-1 font-mono text-[10px] text-slate-muted">
                             {new Date(a.created_at).toLocaleString()}
                           </p>
                         </li>
@@ -227,12 +261,13 @@ export default function ClientProjectsPage() {
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">Post Client Feedback</h3>
                     <textarea
                       rows={3}
+                      aria-label="Client feedback"
                       value={feedbackText}
                       onChange={(e) => setFeedbackText(e.target.value)}
                       placeholder="Share review notes or questions for ALGOTECH..."
                       className={cn(inputBaseClasses, getInputBorderClass(false))}
                     />
-                    {notice && <p className="text-xs text-[#34D399]">{notice}</p>}
+                    {notice && <p role="status" className="text-xs text-[#34D399]">{notice}</p>}
                     <Button type="submit" size="sm" variant="primary" disabled={feedbackText.trim().length < 3}>
                       <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
                       Submit Feedback

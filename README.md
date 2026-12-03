@@ -80,10 +80,22 @@ Never prefix server secrets with `VITE_`, never place secrets inside `.env.examp
 2. Execute the versioned SQL migrations in order using the Supabase SQL Editor or `supabase db push` (never run unreviewed against production):
    1. `supabase/migrations/0001_initial_schema.sql` — Identity, enquiries, messaging, notifications, versioned proposals (`respond_to_proposal_version` RPC), 15-status projects, milestones/tasks/activity/documents/NDA, billing settings, invoices, payments, immutable `payment_events`, refunds, triggers.
    2. `supabase/migrations/0002_rls_and_grants.sql` — Enables `FORCE ROW LEVEL SECURITY` across all business tables, `public.is_admin()`, strict least-privilege grants, and private Storage buckets (`message-attachments`, `project-documents`) + object policies.
+   3. `supabase/migrations/0003_security_hardening.sql` — Restricts privileged functions and direct browser writes.
+   4. `supabase/migrations/0004_project_document_workspace.sql` — Adds folders, version history, grants, and document activity.
+   5. `supabase/migrations/0005_document_authorization_hardening.sql` — Enforces inherited folder visibility and client-safe metadata.
+   6. `supabase/migrations/0006_document_delivery_and_registration.sql` — Requires server-mediated downloads, makes registration transactional, and prevents document project reassignment.
 3. Configure Supabase Auth URL settings (**Authentication -> URL Configuration**):
    - **Site URL:** `https://algotech-website.pages.dev`
    - **Redirect URLs:** `https://algotech-website.pages.dev/**` (plus `http://localhost:5173/**` for local dev).
 4. **Supabase Auth Email Note:** Supabase Auth uses its built-in email service or custom SMTP settings configured in **Authentication -> SMTP Settings**. Do not assume a Brevo REST `xkeysib-...` API key works directly as an SMTP password unless using Brevo's dedicated SMTP relay credentials.
+
+### Document release and recovery
+
+- Use `0006` as a forward upgrade. Check each environment's migration history and test both a clean install of `0001`–`0006` and an upgrade from a representative `0005` database in disposable Supabase. Run `tests/documentAuthorization.sql` there with `psql -v ON_ERROR_STOP=1` as the trusted migration owner.
+- Gate document delivery and registration before applying `0006`. Eliminate old Pages workers and frontend assets from the document traffic path, apply the migration, and release the matching backend and frontend. Reopen the routes only after preview checks succeed. The older client expects a signed URL, the older backend expects the retired signing RPC, and the new backend requires the new delivery and registration RPCs.
+- Test owner, unrelated client, anonymous, and admin access using actual Storage files. Include current and historical direct reads and signing attempts, signed uploads, unaffected message attachments, registration rollback, and a request paused while visibility or a grant changes. The SQL fixture checks database behavior but does not exercise the Storage HTTP service or its cache.
+- If release verification fails, keep document traffic gated and correct forward. Restoring the old signing RPC or permissive bucket read policy restores the previous exposure. Keep a recovery snapshot before applying database changes.
+- Changing RLS blocks new browser Storage reads and signing. Previously issued URLs and cached responses can remain usable. Check the environment's signing keys and cache controls and use an approved revocation and cache invalidation plan when required. The backend rechecks access after opening Storage and before returning its stream. Changes after that final decision do not recall an in-flight response or copies already delivered.
 
 ---
 
@@ -122,7 +134,7 @@ Public administrator registration does not exist, and clients cannot modify `use
 
 - **Free-Tier Limits:** Supabase Free pauses inactive projects after 7 days of zero activity and caps DB/storage bandwidth; Brevo Free enforces daily transactional send caps and warns on unauthenticated freemail senders; Cloudflare Pages Functions enforce request/CPU limits.
 - **Before Production Cutover:**
-  - [ ] Create Supabase Free project and execute `0001_initial_schema.sql` and `0002_rls_and_grants.sql`.
+  - [ ] Verify the complete `0001`–`0006` chain and document release checks in disposable Supabase before enabling document traffic.
   - [ ] Run `supabase/bootstrap_first_admin.sql` for owner admin account and enable MFA.
   - [ ] Configure `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY` in Cloudflare build settings and server secrets (`BREVO_API_KEY`, `CONTACT_SENDER_EMAIL`, `CONTACT_RECIPIENT_EMAIL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, etc.) in Cloudflare Pages environment variables.
   - [ ] Deploy, verify live `/api/submit` with one authorized Brevo email test, verify `/client/login` & `/admin/login`, and test Razorpay sandbox credentials before enabling any live payment keys.

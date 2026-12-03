@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, ExternalLink, GitBranch, ShieldAlert } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
+import { PublicIntro } from '@/components/layout/PublicIntro';
 import { LinkButton } from '@/components/ui/Button';
-import { SectionHeading } from '@/components/ui/SectionHeading';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ProjectModal } from '@/components/projects/ProjectModal';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
@@ -31,17 +31,12 @@ export default function ProjectsPage() {
         path="/projects"
       />
 
-      <section className="border-b border-[#1E293B]/70 bg-[#090B10]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <SectionHeading
-            as="h1"
-            eyebrow="Project Portfolio"
-            title="Verified software builds &amp; technical demonstrations."
-            description="Every project showcased here reflects real codebases and documented engineering architecture. Independent and R&amp;D projects are labeled transparently."
-          />
-
+      <PublicIntro eyebrow="Technical portfolio"
+        title="See how the software is put together."
+        description="Explore independent builds and technical demonstrations. Each entry describes its scope and the engineering decisions behind it."
+        next={{ to: "/services", label: "Explore our capabilities" }}>
           <div
-            role="tablist"
+            role="group"
             aria-label="Filter projects by category"
             className="mt-8 flex flex-wrap gap-2"
           >
@@ -51,8 +46,7 @@ export default function ProjectsPage() {
                 <button
                   key={category}
                   type="button"
-                  role="tab"
-                  aria-selected={isSelected}
+                  aria-pressed={isSelected}
                   onClick={() => setActiveCategory(category)}
                   className={cn(
                     'min-h-[44px] cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition-colors',
@@ -66,8 +60,7 @@ export default function ProjectsPage() {
               );
             })}
           </div>
-        </div>
-      </section>
+      </PublicIntro>
 
       <section className="bg-[#090B10]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
@@ -111,6 +104,7 @@ export default function ProjectsPage() {
                 <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#1E293B] pt-4">
                   <button
                     type="button"
+                    data-project-details
                     onClick={() => setSelectedProject(project)}
                     className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#10B981]/40 bg-[#10B981]/12 px-4 py-2 text-sm font-semibold text-[#34D399] transition-colors hover:bg-[#10B981]/20"
                   >

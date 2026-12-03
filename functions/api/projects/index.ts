@@ -53,7 +53,7 @@ export async function onRequest(
   const taskMap = new Map<string, ProgressTaskLike[]>();
 
   if (projectIds.length > 0) {
-    const [{ data: milestones }, { data: tasks }] = await Promise.all([
+    const [{ data: milestones, error: milestoneError }, { data: tasks, error: taskError }] = await Promise.all([
       auth.adminClient
         .from('project_milestones')
         .select('project_id, status')
@@ -63,6 +63,9 @@ export async function onRequest(
         .select('project_id, status, client_visible')
         .in('project_id', projectIds),
     ]);
+    if (milestoneError || taskError) {
+      return errorResponse(500, 'PROJECTS_LOAD_FAILED', 'Unable to verify project progress.', correlationId);
+    }
 
     for (const m of milestones ?? []) {
       const pid = String((m as { project_id: string }).project_id);

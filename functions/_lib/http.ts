@@ -3,6 +3,8 @@ import { sanitizeSingleLine } from '../api/emailService.ts';
 export const SECURITY_HEADERS: Record<string, string> = {
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'X-Frame-Options': 'DENY',
 };
 
 export function generateCorrelationId(): string {
@@ -81,24 +83,33 @@ export async function parseJsonBody<T extends Record<string, unknown>>(
     };
   }
 
-  let rawText: string;
+  const tooLarge = () => ({
+    ok: false as const, status: 413, code: 'PAYLOAD_TOO_LARGE', message: 'Request payload exceeds size limit.',
+  });
+  if (Number(request.headers.get('content-length')) > maxBytes) return tooLarge();
+  const reader = request.body?.getReader();
+  if (!reader) return { ok: false, status: 400, code: 'INVALID_JSON', message: 'Invalid JSON request body.' };
+  const data = new Uint8Array(maxBytes);
+  let length = 0;
   try {
-    rawText = await request.text();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (length + value.byteLength > maxBytes) {
+        void reader.cancel().catch(() => undefined);
+        return tooLarge();
+      }
+      data.set(value, length);
+      length += value.byteLength;
+    }
   } catch {
     return { ok: false, status: 400, code: 'INVALID_BODY', message: 'Unable to read request body.' };
-  }
-
-  if (new TextEncoder().encode(rawText).length > maxBytes) {
-    return {
-      ok: false,
-      status: 413,
-      code: 'PAYLOAD_TOO_LARGE',
-      message: 'Request payload exceeds size limit.',
-    };
+  } finally {
+    reader.releaseLock();
   }
 
   try {
-    const parsed = JSON.parse(rawText) as unknown;
+    const parsed = JSON.parse(new TextDecoder().decode(data.subarray(0, length))) as unknown;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return { ok: false, status: 400, code: 'INVALID_JSON', message: 'Request body must be a JSON object.' };
     }

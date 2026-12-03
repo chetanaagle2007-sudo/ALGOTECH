@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Bell,
   CreditCard,
@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { cn } from '@/lib/utils';
 
 interface PortalNavItem {
@@ -44,6 +44,8 @@ export function PortalShell({
   children: ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const drawerButton = useRef<HTMLButtonElement>(null);
   const { profile, user, unreadNotifications, signOut } = useAuth();
   const navigate = useNavigate();
 
@@ -67,10 +69,25 @@ export function PortalShell({
     { label: 'Projects', to: '/admin/projects', icon: FolderKanban },
     { label: 'Invoices', to: '/admin/invoices', icon: Receipt },
     { label: 'Payments', to: '/admin/payments', icon: CreditCard },
+    { label: 'Notifications', to: '/admin/notifications', icon: Bell, badge: unreadNotifications },
     { label: 'Audit & Settings', to: '/admin/settings', icon: Settings },
   ];
 
   const navItems = mode === 'admin' ? adminNav : clientNav;
+
+  useEffect(() => {
+    const dialog = drawer.current;
+    if (!dialog) return;
+    if (sidebarOpen && !dialog.open) dialog.showModal();
+    if (!sidebarOpen && dialog.open) dialog.close();
+  }, [sidebarOpen]);
+
+  useEffect(() => {
+    const desktop = matchMedia('(min-width: 1024px)');
+    const closeOnDesktop = () => { if (desktop.matches) setSidebarOpen(false); };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
 
   const handleSignOut = async () => {
     await signOut();
@@ -78,7 +95,7 @@ export function PortalShell({
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#090B10] px-3 py-5">
+    <div className="flex min-h-full flex-col justify-between gap-6 bg-navy px-3 py-5">
       <div>
         <div className="flex items-center justify-between px-2">
           <Link to={mode === 'admin' ? '/admin/dashboard' : '/client/dashboard'} onClick={() => setSidebarOpen(false)}>
@@ -167,7 +184,8 @@ export function PortalShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#090B10] text-[#F8FAFC]">
+    <div className="min-h-screen bg-obsidian text-ink">
+      <a href="#portal-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-emerald focus:px-4 focus:py-3 focus:text-obsidian">Skip to workspace</a>
       <div className="flex min-h-screen">
         {/* Desktop Sidebar */}
         <aside className="hidden w-64 shrink-0 border-r border-[#1E293B] lg:block">
@@ -175,10 +193,10 @@ export function PortalShell({
         </aside>
 
         {/* Mobile Drawer */}
-        {sidebarOpen && (
-          <div className="fixed inset-0 z-50 flex lg:hidden">
-            <div className="fixed inset-0 bg-[#090B10]/80 backdrop-blur-xs" onClick={() => setSidebarOpen(false)} />
-            <div className="relative z-10 w-72 max-w-[85vw] border-r border-[#1E293B] bg-[#090B10]">
+        <dialog ref={drawer} id="portal-drawer" aria-label="Portal navigation"
+          onClose={() => { setSidebarOpen(false); drawerButton.current?.focus(); }}
+          className="m-0 h-dvh max-h-none w-72 max-w-[90vw] overflow-y-auto border-r border-[#263449] bg-navy p-0 text-ink backdrop:bg-obsidian/75">
+            <div className="min-h-full pt-12">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
@@ -189,32 +207,35 @@ export function PortalShell({
               </button>
               {sidebarContent}
             </div>
-          </div>
-        )}
+        </dialog>
 
         {/* Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 border-b border-[#1E293B] bg-[#090B10]/90 backdrop-blur-md">
-            <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-              <div className="flex min-w-0 items-center gap-3">
+          <header className="border-b border-[#263449] bg-navy">
+            <div className={cn('mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3 px-4 py-5 sm:px-6 lg:px-8',
+              actions && 'md:grid-cols-[minmax(0,1fr)_auto_auto]')}>
+              <div className="flex min-w-0 items-start gap-3">
                 <button
                   type="button"
+                  ref={drawerButton}
                   onClick={() => setSidebarOpen(true)}
                   aria-label="Open portal navigation"
+                  aria-controls="portal-drawer"
+                  aria-expanded={sidebarOpen}
                   className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#1E293B] bg-[#101827] text-[#F8FAFC] lg:hidden"
                 >
                   <Menu className="h-5 w-5" aria-hidden="true" />
                 </button>
                 <div className="min-w-0">
-                  <h1 className="truncate font-display text-lg font-bold text-[#F8FAFC] sm:text-xl">{title}</h1>
-                  {subtitle && <p className="truncate text-xs text-[#94A3B8]">{subtitle}</p>}
+                  <h1 className="break-words font-display text-xl leading-tight font-semibold text-ink sm:text-3xl">{title}</h1>
+                  {subtitle && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-muted">{subtitle}</p>}
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2.5">
-                {actions}
+              {actions && <div className="col-span-2 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1">{actions}</div>}
+              <div className={cn('col-start-2 row-start-1 flex justify-end', actions && 'md:col-start-3')}>
                 <Link
-                  to="/client/notifications"
+                  to={`/${mode}/notifications`}
                   aria-label="Notifications"
                   className="relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#1E293B] bg-[#101827] text-[#94A3B8] transition-colors hover:border-[#10B981]/50 hover:text-[#34D399]"
                 >
@@ -227,7 +248,7 @@ export function PortalShell({
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+          <main id="portal-content" tabIndex={-1} className="portal-content mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</main>
         </div>
       </div>
     </div>

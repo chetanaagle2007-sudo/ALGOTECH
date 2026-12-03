@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { SeoHead } from '@/components/SeoHead';
+import { PublicIntro } from '@/components/layout/PublicIntro';
 import { FormField } from '@/components/forms/FormField';
 import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formStyles';
 import { SubmissionFeedback } from '@/components/forms/SubmissionFeedback';
 import { Button } from '@/components/ui/Button';
-import { SectionHeading } from '@/components/ui/SectionHeading';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { submitQuoteEnquiry, type SubmissionResult } from '@/lib/submissions';
 import { validateQuoteForm, type QuoteFormErrors, type QuoteFormValues } from '@/lib/validation';
@@ -180,16 +180,10 @@ export default function QuotePage() {
         path="/quote"
       />
 
-      <section className="border-b border-[#1E293B]/70 bg-[#090B10]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <SectionHeading
-            as="h1"
-            eyebrow="Request a Quote"
-            title="Tell us about your project."
-            description="Share your goals, technical scope, budget currency, and expected timeline—no account creation required."
-          />
-        </div>
-      </section>
+      <PublicIntro eyebrow="Project enquiries"
+        title="Tell us what you need to build."
+        description="Share your goals, budget and delivery window. We use your brief to prepare a focused first discussion. No account is required."
+        next={{ to: "/contact", label: "Ask a general question" }} />
 
       <section className="bg-[#090B10]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
@@ -214,7 +208,6 @@ export default function QuotePage() {
                   {/* Section 1: Personal Information */}
                   <div>
                     <div className="border-b border-[#1E293B] pb-3">
-                      <span className="font-mono text-xs font-semibold text-[#34D399]">SECTION 01</span>
                       <h2 className="mt-1 font-display text-xl font-bold text-[#F8FAFC]">
                         Personal &amp; Organization Information
                       </h2>
@@ -287,7 +280,6 @@ export default function QuotePage() {
                   {/* Section 2: Project Information */}
                   <div>
                     <div className="border-b border-[#1E293B] pb-3">
-                      <span className="font-mono text-xs font-semibold text-[#34D399]">SECTION 02</span>
                       <h2 className="mt-1 font-display text-xl font-bold text-[#F8FAFC]">
                         Project Specifications
                       </h2>

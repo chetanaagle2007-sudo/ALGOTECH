@@ -1,4 +1,5 @@
 import { formatMinorCurrency, SUPPORTED_CURRENCIES } from '../../../../shared/platform.ts';
+import { validateClientReference } from '../../../_lib/clientReferences.ts';
 import { sendInvoiceNotification } from '../../emailNotifications.ts';
 import {
   cleanMultiLine,
@@ -10,8 +11,6 @@ import {
   parseJsonBody,
 } from '../../../_lib/http.ts';
 import {
-  createNotificationRecord,
-  recordAdminAuditLog,
   requireAuth,
   type PlatformEnv,
   type PlatformTestContext,
@@ -101,16 +100,28 @@ export async function onRequest(
       ? data.dueDate
       : new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
 
+  const projectRef = await validateClientReference(auth.adminClient, 'projects', data.projectId, clientId);
+  if (!projectRef.ok) {
+    return errorResponse(projectRef.status, projectRef.code, projectRef.message, correlationId);
+  }
+  const projectId = projectRef.id;
+  const proposalRef = await validateClientReference(auth.adminClient, 'proposals', data.proposalId, clientId);
+  if (!proposalRef.ok) {
+    return errorResponse(proposalRef.status, proposalRef.code, proposalRef.message, correlationId);
+  }
+  const proposalId = proposalRef.id;
+
   const invoiceNumber = `ALG-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
 
-  const { data: invoice, error: insertErr } = await auth.adminClient
-    .from('invoices')
-    .insert({
+  const { data: invoice, error: insertErr } = await auth.adminClient.rpc('create_portal_invoice', {
+    p_actor_id: auth.actor.userId,
+    p_items: normalizedItems,
+    p_notification_body: `Amount due: ${formatMinorCurrency(totalMinor, currencyRaw)} (Due ${dueDate}).`,
+    p_invoice: {
       invoice_number: invoiceNumber,
       client_id: clientId,
-      project_id: isUuid(data.projectId) ? data.projectId : null,
-      proposal_id: isUuid(data.proposalId) ? data.proposalId : null,
-      created_by: auth.actor.userId,
+      project_id: projectId,
+      proposal_id: proposalId,
       invoice_kind: invoiceKind,
       currency: currencyRaw,
       subtotal_minor: subtotalMinor,
@@ -124,40 +135,12 @@ export async function onRequest(
       notes: cleanMultiLine(data.notes, 1500),
       tax_label: cleanSingleLine(data.taxLabel, 60) || settings?.tax_registration_label || '',
       due_date: dueDate,
-      status: 'issued',
-    })
-    .select('*')
-    .single();
+    },
+  });
 
   if (insertErr || !invoice) {
     return errorResponse(500, 'INVOICE_CREATE_FAILED', 'Unable to create invoice.', correlationId);
   }
-
-  const invoiceId = String((invoice as { id: string }).id);
-  await auth.adminClient.from('invoice_items').insert(
-    normalizedItems.map((item) => ({
-      ...item,
-      invoice_id: invoiceId,
-    })),
-  );
-
-  await recordAdminAuditLog(auth.adminClient, {
-    actorUserId: auth.actor.userId,
-    action: 'invoice_issued',
-    targetType: 'invoice',
-    targetId: invoiceId,
-    metadata: { invoiceNumber, totalMinor, currency: currencyRaw },
-  });
-
-  await createNotificationRecord(auth.adminClient, {
-    userId: clientId,
-    type: 'invoice_issued',
-    title: `New Invoice ${invoiceNumber}`,
-    body: `Amount due: ${formatMinorCurrency(totalMinor, currencyRaw)} (Due ${dueDate}).`,
-    linkPath: '/client/invoices',
-    entityType: 'invoice',
-    entityId: invoiceId,
-  });
 
   const { data: client } = await auth.adminClient
     .from('profiles')

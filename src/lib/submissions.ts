@@ -35,7 +35,7 @@ function getEndpoint(kind: 'contact' | 'quote'): string {
   const sharedContact = env.VITE_CONTACT_ENDPOINT?.trim();
   if (sharedContact) return sharedContact;
 
-  return '/api/submit';
+  return '/api/enquiries';
 }
 
 async function postSubmission(
@@ -50,7 +50,7 @@ async function postSubmission(
       ok: false,
       duplicateBlocked: true,
       message:
-        'This exact enquiry was already delivered moments ago. Please wait a moment or update your details before submitting again.',
+        'This exact enquiry was already recorded moments ago. Please wait a moment or update your details before submitting again.',
     };
   }
 
@@ -70,12 +70,11 @@ async function postSubmission(
 
     const contentType = response.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
-      // Vite static preview / dev server returns HTML or 404/405 for `/api/submit` when no backend function is mounted
       return {
         ok: false,
         unconfigured: true,
         message:
-          'No live submission endpoint is active in this environment. Configure VITE_CONTACT_ENDPOINT / VITE_QUOTE_ENDPOINT or deploy with Cloudflare Pages server credentials (BREVO_API_KEY, CONTACT_SENDER_EMAIL, and CONTACT_RECIPIENT_EMAIL, or CONTACT_WEBHOOK_URL).',
+          'Enquiry recording is unavailable in this environment.',
       };
     }
 
@@ -92,7 +91,7 @@ async function postSubmission(
       return {
         ok: true,
         correlationId: data.correlationId,
-        message: data.message || 'Your enquiry has been delivered successfully.',
+        message: data.message || 'Your enquiry has been recorded.',
       };
     }
 
@@ -103,7 +102,7 @@ async function postSubmission(
         correlationId: data.correlationId,
         message:
           data.message ||
-          'Form delivery is not configured yet on this server. Configure server email or webhook environment variables.',
+          'Enquiry recording is temporarily unavailable.',
       };
     }
 

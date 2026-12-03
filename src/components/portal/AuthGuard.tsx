@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import { LinkButton } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 
 export function AuthGuard({
   children,
@@ -64,7 +64,7 @@ export function AuthGuard({
     );
   }
 
-  if (requireAdmin && role !== 'admin') {
+  if (!role || (requireAdmin && role !== 'admin')) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#090B10] px-4 py-12">
         <SurfaceCard className="max-w-lg text-center">
@@ -72,14 +72,14 @@ export function AuthGuard({
             <ShieldAlert className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="mt-4 font-display text-xl font-bold text-[#F8FAFC]">
-            403 — Administrator Access Required
+            {role ? '403 — Administrator Access Required' : 'Workspace access could not be verified'}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">
-            Your account does not carry a server-verified administrator role. Administrative workspaces are restricted to authorized ALGOTECH staff.
+            {role ? 'Administrative workspaces are restricted to authorized ALGOTECH staff.' : 'Sign in again to verify your account. Contact ALGOTECH if the problem continues.'}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <LinkButton to="/client/dashboard" variant="primary" size="md">
-              Go to Client Dashboard
+            <LinkButton to={role ? '/client/dashboard' : requireAdmin ? '/admin/login' : '/client/login'} variant="primary" size="md">
+              {role ? 'Go to Client Dashboard' : 'Sign in again'}
             </LinkButton>
             <LinkButton to="/" variant="secondary" size="md">
               Public Website

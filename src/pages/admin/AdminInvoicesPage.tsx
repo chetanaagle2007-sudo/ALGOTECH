@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Download, Plus } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { formatMinorCurrency, SUPPORTED_CURRENCIES } from '../../../shared/platform';
 import { SeoHead } from '@/components/SeoHead';
 import { FormField } from '@/components/forms/FormField';
@@ -23,11 +24,14 @@ interface AdminInvoiceRow {
 }
 
 export default function AdminInvoicesPage() {
+  const [searchParams] = useSearchParams();
+  const sourceClient = searchParams.get('client') ?? '';
+  const sourceProject = searchParams.get('project');
   const [invoices, setInvoices] = useState<AdminInvoiceRow[]>([]);
   const [clients, setClients] = useState<Array<{ id: string; full_name: string; email: string }>>([]);
-  const [clientId, setClientId] = useState('');
+  const [clientId, setClientId] = useState(sourceClient);
   const [description, setDescription] = useState('Advance Engineering Milestone');
-  const [amountMajor, setAmountMajor] = useState('50000');
+  const [amountMajor, setAmountMajor] = useState('');
   const [currency, setCurrency] = useState('INR');
   const [invoiceKind, setInvoiceKind] = useState<'advance' | 'milestone' | 'balance' | 'full'>('advance');
   const [notice, setNotice] = useState<string | null>(null);
@@ -68,6 +72,7 @@ export default function AdminInvoicesPage() {
       method: 'POST',
       body: {
         clientId,
+        projectId: clientId === sourceClient ? sourceProject : null,
         invoiceKind,
         currency,
         items: [{ description, quantity: 1, unitAmountMinor }],

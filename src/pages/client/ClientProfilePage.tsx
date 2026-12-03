@@ -6,7 +6,7 @@ import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formSt
 import { PortalShell } from '@/components/portal/PortalShell';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { useAuth, type UserProfile } from '@/contexts/AuthContext';
+import { useAuth, type UserProfile } from '@/contexts/useAuth';
 import { apiFetch } from '@/lib/platformApi';
 import { cn } from '@/lib/utils';
 

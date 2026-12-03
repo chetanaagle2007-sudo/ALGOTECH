@@ -6,7 +6,8 @@ import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { useAuth } from '@/contexts/AuthContext';
+import { ScrollableTable } from '@/components/ui/ScrollableTable';
+import { useAuth } from '@/contexts/useAuth';
 import { apiFetch, downloadAuthorizedPdf } from '@/lib/platformApi';
 
 interface InvoiceRow {
@@ -189,7 +190,7 @@ export default function ClientInvoicesPage() {
               <p className="mt-3 text-sm text-[#94A3B8]">No invoices have been issued to your account yet.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <ScrollableTable label="Client invoices and actions">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-[#1E293B] text-xs uppercase text-[#94A3B8]">
                   <tr>
@@ -254,7 +255,7 @@ export default function ClientInvoicesPage() {
                   })}
                 </tbody>
               </table>
-            </div>
+            </ScrollableTable>
           )}
         </SurfaceCard>
       </PortalShell>

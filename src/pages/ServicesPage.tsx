@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
+import { PublicIntro } from '@/components/layout/PublicIntro';
 import { LinkButton } from '@/components/ui/Button';
-import { SectionHeading } from '@/components/ui/SectionHeading';
 import { ServiceIcon } from '@/components/ui/ServiceIcon';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { SERVICES } from '@/data/services';
@@ -15,15 +15,10 @@ export default function ServicesPage() {
         path="/services"
       />
 
-      <section className="border-b border-[#1E293B]/70 bg-[#090B10]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <SectionHeading
-            as="h1"
-            eyebrow="Services"
-            title="Focused software services engineered for clarity, reliability, and scale."
-            description="Every capability we offer reflects real engineering disciplines our team delivers—from initial UI/UX architecture to production cloud deployment and ongoing support."
-          />
-
+      <PublicIntro eyebrow="Services"
+        title="Engineering for the work your team needs to do."
+        description="From public websites to internal systems, we scope each engagement around the people who use the software and the work it needs to support."
+        next={{ to: "/quote", label: "Discuss a project" }}>
           {/* Quick Jump Index */}
           <nav aria-label="Service sections" className="mt-10 flex flex-wrap gap-2">
             {SERVICES.map((service) => (
@@ -37,8 +32,7 @@ export default function ServicesPage() {
               </a>
             ))}
           </nav>
-        </div>
-      </section>
+      </PublicIntro>
 
       <section className="bg-[#090B10]">
         <div className="mx-auto max-w-7xl space-y-8 px-4 py-14 sm:px-6 lg:px-8 lg:py-20">

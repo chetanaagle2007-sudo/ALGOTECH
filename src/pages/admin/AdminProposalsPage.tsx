@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Download, Plus, Send } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { formatMinorCurrency, SUPPORTED_CURRENCIES } from '../../../shared/platform';
 import { SeoHead } from '@/components/SeoHead';
 import { FormField } from '@/components/forms/FormField';
@@ -29,24 +30,27 @@ interface ClientOption {
 }
 
 export default function AdminProposalsPage() {
+  const [searchParams] = useSearchParams();
+  const sourceClient = searchParams.get('client') ?? '';
+  const sourceEnquiry = searchParams.get('enquiry');
   const [proposals, setProposals] = useState<ProposalRow[]>([]);
   const [clients, setClients] = useState<ClientOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const [clientId, setClientId] = useState('');
+  const [clientId, setClientId] = useState(sourceClient);
   const [title, setTitle] = useState('');
   const [overview, setOverview] = useState('');
   const [scopeOfWork, setScopeOfWork] = useState('');
   const [currency, setCurrency] = useState('INR');
   const [itemTitle, setItemTitle] = useState('Core System Design & Development');
-  const [itemAmountMajor, setItemAmountMajor] = useState('150000');
-  const [advanceAmountMajor, setAdvanceAmountMajor] = useState('50000');
+  const [itemAmountMajor, setItemAmountMajor] = useState('');
+  const [advanceAmountMajor, setAdvanceAmountMajor] = useState('');
   const [estimatedDelivery, setEstimatedDelivery] = useState('6 weeks');
   const [deliverablesText, setDeliverablesText] = useState('Source code repository\nDeployment & handover');
   const [milestoneTitle, setMilestoneTitle] = useState('Milestone 1 — Architecture & MVP');
-  const [sendNow, setSendNow] = useState(true);
+  const [sendNow, setSendNow] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -86,6 +90,7 @@ export default function AdminProposalsPage() {
       method: 'POST',
       body: {
         clientId,
+        enquiryId: clientId === sourceClient ? sourceEnquiry : null,
         title,
         overview,
         scopeOfWork,
@@ -298,7 +303,11 @@ export default function AdminProposalsPage() {
                         {formatMinorCurrency(p.total_minor, p.currency)} &middot; {p.estimated_delivery}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {p.status === 'accepted' && (
+                        <Link className="inline-flex min-h-11 items-center text-sm text-emerald-bright underline underline-offset-4"
+                          to={`/admin/projects?client=${p.client_id}&proposal=${p.id}`}>Create linked project</Link>
+                      )}
                       {p.status === 'draft' && (
                         <Button size="sm" variant="primary" onClick={() => void handleSendDraft(p.id)}>
                           <Send className="h-3.5 w-3.5" aria-hidden="true" />

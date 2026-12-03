@@ -64,7 +64,25 @@ export async function onRequest(
     return errorResponse(403, 'FORBIDDEN', 'Unauthorized invoice PDF access.', correlationId);
   }
 
-  const [{ data: items }, { data: payments }, { data: client }, { data: settings }, { data: project }] =
+  // Fail closed on legacy or inconsistent cross-client project links.
+  let project: { title: string } | null = null;
+  if (invoice.project_id) {
+    const { data: linkedProject, error: projectError } = await auth.adminClient
+      .from('projects')
+      .select('title')
+      .eq('id', invoice.project_id)
+      .eq('client_id', invoice.client_id)
+      .maybeSingle<{ title: string }>();
+    if (projectError) {
+      return errorResponse(500, 'REFERENCE_VERIFY_FAILED', 'Unable to verify invoice project.', correlationId);
+    }
+    if (!linkedProject) {
+      return errorResponse(409, 'INVOICE_REFERENCE_INVALID', 'Invoice project reference is inconsistent.', correlationId);
+    }
+    project = linkedProject;
+  }
+
+  const [{ data: items }, { data: payments }, { data: client }, { data: settings }] =
     await Promise.all([
       auth.adminClient
         .from('invoice_items')
@@ -75,6 +93,7 @@ export async function onRequest(
         .from('payments')
         .select('receipt_number, provider, status, amount_minor, verified_at')
         .eq('invoice_id', invoice.id)
+        .eq('client_id', invoice.client_id)
         .order('created_at', { ascending: false }),
       auth.adminClient
         .from('profiles')
@@ -90,9 +109,6 @@ export async function onRequest(
           tax_registration_label: string;
           tax_registration_id: string;
         }>(),
-      invoice.project_id
-        ? auth.adminClient.from('projects').select('title').eq('id', invoice.project_id).maybeSingle<{ title: string }>()
-        : Promise.resolve({ data: null }),
     ]);
 
   const bytes = buildInvoicePdfBytes({

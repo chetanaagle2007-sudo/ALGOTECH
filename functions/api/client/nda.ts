@@ -7,8 +7,6 @@ import {
   parseJsonBody,
 } from '../../_lib/http.ts';
 import {
-  createNotificationRecord,
-  listAdminRecipientEmails,
   requireAuth,
   type PlatformEnv,
   type PlatformTestContext,
@@ -32,7 +30,7 @@ export async function onRequest(
   const { actor, adminClient } = auth;
 
   if (method === 'GET') {
-    const [{ data: agreements, error: agErr }, { data: billing }] = await Promise.all([
+    const [{ data: agreements, error: agErr }, { data: billing, error: billingError }] = await Promise.all([
       adminClient
         .from('nda_agreements')
         .select('id, project_id, title, terms_version, signed_by_name, status, acknowledged_at, created_at')
@@ -47,7 +45,7 @@ export async function onRequest(
         .maybeSingle(),
     ]);
 
-    if (agErr) {
+    if (agErr || billingError) {
       return errorResponse(500, 'TRUST_LOAD_FAILED', 'Unable to load trust and NDA records.', correlationId);
     }
 
@@ -77,75 +75,18 @@ export async function onRequest(
     return errorResponse(400, 'VALIDATION_ERROR', 'Typed full name is required to acknowledge NDA terms.', correlationId);
   }
 
-  const agreementId = isUuid(bodyRes.data.agreementId) ? bodyRes.data.agreementId : null;
-  const projectId = isUuid(bodyRes.data.projectId) ? bodyRes.data.projectId : null;
-  const nowIso = new Date().toISOString();
-
-  let saved: Record<string, unknown> | null = null;
-  if (agreementId) {
-    const { data, error } = await adminClient
-      .from('nda_agreements')
-      .update({
-        signed_by_name: signedByName,
-        status: 'acknowledged',
-        acknowledged_at: nowIso,
-      })
-      .eq('id', agreementId)
-      .eq('client_id', actor.userId)
-      .select('*')
-      .maybeSingle();
-
-    if (error || !data) {
-      return errorResponse(404, 'NDA_NOT_FOUND', 'Matching NDA agreement was not found.', correlationId);
-    }
-    saved = data as Record<string, unknown>;
-  } else {
-    if (projectId) {
-      const { data: ownedProject } = await adminClient
-        .from('projects')
-        .select('id')
-        .eq('id', projectId)
-        .eq('client_id', actor.userId)
-        .maybeSingle();
-      if (!ownedProject) {
-        return errorResponse(403, 'FORBIDDEN', 'You can only link NDAs to your own projects.', correlationId);
-      }
-    }
-
-    const { data, error } = await adminClient
-      .from('nda_agreements')
-      .insert({
-        client_id: actor.userId,
-        project_id: projectId,
-        title: 'Mutual Confidentiality & NDA Terms',
-        terms_version: '2026.1',
-        signed_by_name: signedByName,
-        status: 'acknowledged',
-        acknowledged_at: nowIso,
-      })
-      .select('*')
-      .single();
-
-    if (error || !data) {
-      return errorResponse(500, 'NDA_SAVE_FAILED', 'Unable to record NDA acknowledgement.', correlationId);
-    }
-    saved = data as Record<string, unknown>;
+  const agreementId = bodyRes.data.agreementId ?? null;
+  const projectId = bodyRes.data.projectId ?? null;
+  if ((agreementId !== null && !isUuid(agreementId)) || (projectId !== null && !isUuid(projectId))) {
+    return errorResponse(400, 'INVALID_NDA_REFERENCE', 'Valid agreement and project IDs are required.', correlationId);
   }
-
-  const admins = await listAdminRecipientEmails(adminClient);
-  await Promise.all(
-    admins.map((admin) =>
-      createNotificationRecord(adminClient, {
-        userId: admin.userId,
-        type: 'nda_acknowledged',
-        title: `Confidentiality & NDA acknowledged by ${signedByName}`,
-        body: `Mutual NDA terms (v2026.1) recorded cleanly.`,
-        linkPath: '/admin/clients',
-        entityType: 'nda_agreement',
-        entityId: String(saved?.id ?? ''),
-      }),
-    ),
-  );
-
-  return jsonResponse({ ok: true, agreement: saved }, 200, correlationId);
+  const { data: agreement, error } = await adminClient.rpc('acknowledge_portal_nda', {
+    p_actor_id: actor.userId, p_agreement_id: agreementId, p_project_id: projectId, p_name: signedByName,
+  });
+  if (error?.code === '42501') {
+    return errorResponse(403, 'FORBIDDEN', 'You cannot acknowledge terms for this project.', correlationId);
+  }
+  if (error) return errorResponse(500, 'NDA_SAVE_FAILED', 'Unable to record NDA acknowledgement.', correlationId);
+  if (!agreement) return errorResponse(404, 'NDA_NOT_FOUND', 'Matching NDA agreement was not found.', correlationId);
+  return jsonResponse({ ok: true, agreement }, 200, correlationId);
 }

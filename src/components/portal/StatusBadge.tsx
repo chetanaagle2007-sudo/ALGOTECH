@@ -40,17 +40,18 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
-  const key = status.toLowerCase().replace(/[\s&-]+/g, '_');
+  const label = typeof status === 'string' && status.trim() ? status.trim() : 'Unknown';
+  const key = label.toLowerCase().replace(/[\s&-]+/g, '_');
   const style = STATUS_STYLES[key] || 'border-[#334155] bg-[#090B10] text-[#94A3B8]';
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize whitespace-nowrap',
+        'inline-flex max-w-full shrink-0 items-center break-words rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize',
         style,
         className,
       )}
     >
-      {status.replace(/_/g, ' ')}
+      {label.replace(/_/g, ' ')}
     </span>
   );
 }

@@ -34,6 +34,8 @@ export default function ClientTrustPage() {
   const [signedName, setSignedName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const load = useCallback(async () => {
     const res = await apiFetch<{ agreements: NdaRow[]; policies: TrustPolicies | null }>('/api/client/nda');
@@ -41,6 +43,8 @@ export default function ClientTrustPage() {
       setAgreements(res.data.agreements);
       setPolicies(res.data.policies);
     }
+    setLoadError(res.ok ? '' : res.message || 'Unable to load confidentiality terms.');
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -51,6 +55,8 @@ export default function ClientTrustPage() {
         setAgreements(res.data.agreements);
         setPolicies(res.data.policies);
       }
+      setLoadError(res.ok ? '' : res.message || 'Unable to load confidentiality terms.');
+      setLoading(false);
     });
     return () => {
       active = false;
@@ -83,27 +89,26 @@ export default function ClientTrustPage() {
         title="Trust, Confidentiality & Terms"
         subtitle="Verified commercial policies, intellectual property ownership, and NDA acknowledgements"
       >
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {loading ? <p role="status" className="text-slate-muted">Loading current terms…</p> : loadError || !policies ? (
+          <p role="alert" className="rounded-lg border border-rose-500/35 bg-navy p-4 text-rose-200">
+            {loadError || 'Confirmed confidentiality terms are unavailable.'}
+          </p>
+        ) : <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             {[
               {
                 title: 'Confidentiality & Non-Disclosure Terms',
-                body:
-                  policies?.confidentiality_terms ||
-                  'Both parties keep non-public business specifications, credentials, and source code confidential.',
+                body: policies.confidentiality_terms,
                 icon: Lock,
               },
               {
                 title: 'Intellectual Property Ownership',
-                body:
-                  policies?.ip_ownership_terms ||
-                  'Custom deliverables transfer as agreed upon full and final invoice settlement, excluding pre-existing open-source libraries.',
+                body: policies.ip_ownership_terms,
                 icon: ShieldCheck,
               },
               {
                 title: 'Cancellation & Refund Policy',
-                body: `${policies?.cancellation_policy || ''} ${policies?.refund_policy || ''}`.trim() ||
-                  'Completed milestone work is billed proportionally; verified duplicate or unallocated payments are eligible for documented review.',
+                body: `${policies.cancellation_policy} ${policies.refund_policy}`.trim(),
                 icon: FileText,
               },
             ].map((section) => {
@@ -141,7 +146,7 @@ export default function ClientTrustPage() {
                   />
                 </FormField>
                 {notice && (
-                  <p className="flex items-center gap-1.5 text-xs text-[#34D399]">
+                  <p role="status" className="flex items-center gap-1.5 text-sm text-emerald-bright">
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     {notice}
                   </p>
@@ -171,7 +176,7 @@ export default function ClientTrustPage() {
               )}
             </SurfaceCard>
           </div>
-        </div>
+        </div>}
       </PortalShell>
     </>
   );

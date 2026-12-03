@@ -105,6 +105,7 @@ export default function App() {
               <Route path="/admin/invoices" element={<AuthGuard requireAdmin><AdminInvoicesPage /></AuthGuard>} />
               <Route path="/admin/payments" element={<AuthGuard requireAdmin><AdminPaymentsPage /></AuthGuard>} />
               <Route path="/admin/settings" element={<AuthGuard requireAdmin><AdminSettingsPage /></AuthGuard>} />
+              <Route path="/admin/notifications" element={<AuthGuard requireAdmin><ClientNotificationsPage mode="admin" /></AuthGuard>} />
 
               <Route path="*" element={<Layout><NotFoundPage /></Layout>} />
             </Routes>

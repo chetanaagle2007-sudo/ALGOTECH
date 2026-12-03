@@ -1,4 +1,5 @@
 import { formatMinorCurrency, SUPPORTED_CURRENCIES } from '../../../../shared/platform.ts';
+import { validateClientReference } from '../../../_lib/clientReferences.ts';
 import { sendProposalNotification } from '../../emailNotifications.ts';
 import {
   cleanMultiLine,
@@ -10,8 +11,6 @@ import {
   parseJsonBody,
 } from '../../../_lib/http.ts';
 import {
-  createNotificationRecord,
-  recordAdminAuditLog,
   requireAuth,
   type PlatformEnv,
   type PlatformTestContext,
@@ -113,19 +112,33 @@ export async function onRequest(
     ? data.technologies.map((t) => cleanSingleLine(t, 80)).filter(Boolean).slice(0, 30)
     : [];
 
-  const expiresAt =
-    typeof data.expiresAt === 'string' && data.expiresAt.trim()
-      ? new Date(data.expiresAt).toISOString()
-      : null;
-  const enquiryId = isUuid(data.enquiryId) ? data.enquiryId : null;
+  const expiry = typeof data.expiresAt === 'string' && data.expiresAt.trim() ? new Date(data.expiresAt) : null;
+  if (expiry && !Number.isFinite(expiry.getTime())) {
+    return errorResponse(400, 'VALIDATION_ERROR', 'Valid expiry date is required.', correlationId);
+  }
+  const enquiryRef = await validateClientReference(auth.adminClient, 'enquiries', data.enquiryId, clientId);
+  if (!enquiryRef.ok) {
+    return errorResponse(enquiryRef.status, enquiryRef.code, enquiryRef.message, correlationId);
+  }
+  const enquiryId = enquiryRef.id;
 
-  const { data: created, error: insertErr } = await auth.adminClient
-    .from('proposals')
-    .insert({
+  const rawMilestones = Array.isArray(data.milestones) ? (data.milestones as ProposalMilestonePayload[]) : [];
+  const milestones = rawMilestones.slice(0, 30).map((m, idx) => ({
+    sort_order: idx,
+    title: cleanSingleLine(m.title, 160) || `Milestone ${idx + 1}`,
+    description: cleanMultiLine(m.description, 800),
+    deliverable: cleanSingleLine(m.deliverable, 200),
+    due_offset_days: m.dueOffsetDays != null ? Math.max(0, Math.trunc(Number(m.dueOffsetDays))) : null,
+    amount_minor: Math.max(0, Math.trunc(Number(m.amountMinor ?? 0))),
+  }));
+  const { data: created, error: insertErr } = await auth.adminClient.rpc('create_portal_proposal', {
+    p_actor_id: auth.actor.userId,
+    p_items: normalizedItems,
+    p_milestones: milestones,
+    p_notification_body: sendNow ? `Total: ${formatMinorCurrency(totalMinor, currency)}. Review scope and pricing in your portal.` : null,
+    p_proposal: {
       client_id: clientId,
       enquiry_id: enquiryId,
-      created_by: auth.actor.userId,
-      current_version: 1,
       title,
       overview,
       scope_of_work: scopeOfWork,
@@ -141,60 +154,16 @@ export async function onRequest(
       payment_terms: paymentTerms,
       estimated_delivery: estimatedDelivery,
       conditions,
-      expires_at: expiresAt,
+      expires_at: expiry?.toISOString() ?? null,
       status,
-    })
-    .select('*')
-    .single();
+    },
+  });
 
   if (insertErr || !created) {
     return errorResponse(500, 'PROPOSAL_CREATE_FAILED', 'Unable to create proposal.', correlationId);
   }
 
-  const proposalId = String((created as { id: string }).id);
-  await auth.adminClient.from('proposal_items').insert(
-    normalizedItems.map((item) => ({
-      ...item,
-      proposal_id: proposalId,
-      version: 1,
-    })),
-  );
-
-  const rawMilestones = Array.isArray(data.milestones) ? (data.milestones as ProposalMilestonePayload[]) : [];
-  if (rawMilestones.length > 0) {
-    await auth.adminClient.from('proposal_milestones').insert(
-      rawMilestones.slice(0, 30).map((m, idx) => ({
-        proposal_id: proposalId,
-        version: 1,
-        sort_order: idx,
-        title: cleanSingleLine(m.title, 160) || `Milestone ${idx + 1}`,
-        description: cleanMultiLine(m.description, 800),
-        deliverable: cleanSingleLine(m.deliverable, 200),
-        due_offset_days: m.dueOffsetDays != null ? Math.max(0, Math.trunc(Number(m.dueOffsetDays))) : null,
-        amount_minor: Math.max(0, Math.trunc(Number(m.amountMinor ?? 0))),
-      })),
-    );
-  }
-
-  await recordAdminAuditLog(auth.adminClient, {
-    actorUserId: auth.actor.userId,
-    action: sendNow ? 'proposal_created_and_sent' : 'proposal_draft_created',
-    targetType: 'proposal',
-    targetId: proposalId,
-    metadata: { version: 1, totalMinor, currency },
-  });
-
   if (sendNow) {
-    await createNotificationRecord(auth.adminClient, {
-      userId: clientId,
-      type: 'proposal_received',
-      title: `New Proposal Received: ${title}`,
-      body: `Total: ${formatMinorCurrency(totalMinor, currency)}. Review scope and pricing in your portal.`,
-      linkPath: `/client/proposals`,
-      entityType: 'proposal',
-      entityId: proposalId,
-    });
-
     const { data: client } = await auth.adminClient
       .from('profiles')
       .select('email, full_name')

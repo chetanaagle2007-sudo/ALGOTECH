@@ -39,7 +39,10 @@ export async function onRequest(
     return errorResponse(bodyRes.status, bodyRes.code, bodyRes.message, correlationId);
   }
 
-  const action = cleanSingleLine(bodyRes.data.action, 20) || 'upload-url';
+  const action = bodyRes.data.action === undefined ? 'upload-url' : bodyRes.data.action;
+  if (action !== 'upload-url' && action !== 'download-url') {
+    return errorResponse(400, 'INVALID_ACTION', 'Unsupported attachment action.', correlationId);
+  }
   const conversationId = bodyRes.data.conversationId;
   if (!isUuid(conversationId)) {
     return errorResponse(400, 'VALIDATION_ERROR', 'Valid conversationId is required.', correlationId);
@@ -59,9 +62,31 @@ export async function onRequest(
   }
 
   if (action === 'download-url') {
-    const objectPath = cleanSingleLine(bodyRes.data.objectPath, 300);
-    if (!objectPath.startsWith(`${conv.client_id}/${conversationId}/`)) {
+    const objectPath = typeof bodyRes.data.objectPath === 'string' ? bodyRes.data.objectPath : '';
+    const parts = objectPath.split('/');
+    const filePart = parts[2] ?? '';
+    if (
+      parts.length !== 3 || parts[0] !== conv.client_id || parts[1] !== conversationId ||
+      !/^[A-Za-z0-9._-]{1,160}$/.test(filePart) || filePart === '.' || filePart === '..'
+    ) {
       return errorResponse(403, 'FORBIDDEN', 'Attachment does not belong to this conversation.', correlationId);
+    }
+
+    // Only issue download links for files registered against this conversation.
+    const { data: attachment, error: attachmentErr } = await auth.adminClient
+      .from('message_attachments')
+      .select('id')
+      .eq('conversation_id', conversationId)
+      .eq('bucket_id', 'message-attachments')
+      .eq('object_path', objectPath)
+      .maybeSingle();
+
+    if (attachmentErr) {
+      return errorResponse(500, 'ATTACHMENT_LOOKUP_FAILED', 'Unable to verify attachment.', correlationId);
+    }
+
+    if (!attachment) {
+      return errorResponse(404, 'ATTACHMENT_NOT_FOUND', 'Registered attachment not found.', correlationId);
     }
 
     const { data: signed, error } = await auth.adminClient.storage
@@ -77,7 +102,10 @@ export async function onRequest(
 
   const fileName = cleanSingleLine(bodyRes.data.fileName, 160);
   const mimeType = cleanSingleLine(bodyRes.data.mimeType, 100);
-  const sizeBytes = Number(bodyRes.data.sizeBytes);
+  const sizeBytes = bodyRes.data.sizeBytes;
+  if (typeof sizeBytes !== 'number' || !Number.isSafeInteger(sizeBytes)) {
+    return errorResponse(400, 'INVALID_ATTACHMENT', 'Invalid attachment size.', correlationId);
+  }
 
   const check = validateAttachmentMetadata({ fileName, mimeType, sizeBytes });
   if ('reason' in check) {

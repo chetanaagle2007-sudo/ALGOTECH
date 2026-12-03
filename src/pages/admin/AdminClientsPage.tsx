@@ -4,6 +4,7 @@ import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formSt
 import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { ScrollableTable } from '@/components/ui/ScrollableTable';
 import { apiFetch } from '@/lib/platformApi';
 import { cn } from '@/lib/utils';
 
@@ -21,10 +22,12 @@ export default function AdminClientsPage() {
   const [clients, setClients] = useState<ClientRow[]>([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     void apiFetch<{ clients: ClientRow[] }>('/api/admin/clients?limit=100').then((res) => {
       if (res.ok && res.data) setClients(res.data.clients);
+      else setError(res.message || 'Unable to load the client directory.');
       setLoading(false);
     });
   }, []);
@@ -41,6 +44,7 @@ export default function AdminClientsPage() {
           <div className="mb-4 max-w-sm">
             <input
               type="search"
+              aria-label="Filter client directory"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter clients..."
@@ -50,10 +54,12 @@ export default function AdminClientsPage() {
 
           {loading ? (
             <p className="py-10 text-center text-sm text-[#94A3B8]">Loading clients...</p>
+          ) : error ? (
+            <p role="alert" className="py-10 text-center text-sm text-rose-200">{error}</p>
           ) : filtered.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[#94A3B8]">No registered client profiles found.</p>
+            <p className="py-10 text-center text-sm text-slate-muted">{search ? 'No clients match this filter.' : 'No registered client profiles found.'}</p>
           ) : (
-            <div className="overflow-x-auto">
+            <ScrollableTable label="Registered client accounts">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-[#1E293B] uppercase text-[#94A3B8]">
                   <tr>
@@ -78,7 +84,7 @@ export default function AdminClientsPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollableTable>
           )}
         </SurfaceCard>
       </PortalShell>

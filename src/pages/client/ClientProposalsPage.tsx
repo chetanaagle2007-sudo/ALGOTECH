@@ -7,6 +7,7 @@ import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { ScrollableTable } from '@/components/ui/ScrollableTable';
 import { apiFetch, downloadAuthorizedPdf } from '@/lib/platformApi';
 import { cn } from '@/lib/utils';
 
@@ -210,7 +211,7 @@ export default function ClientProposalsPage() {
                 {detail.items.length > 0 && (
                   <div>
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#34D399]">Pricing Breakdown</h3>
-                    <div className="mt-2 overflow-x-auto rounded-xl border border-[#1E293B] bg-[#090B10]">
+                    <ScrollableTable label="Proposal line items" className="mt-2 rounded-xl border border-[#29384c] bg-obsidian">
                       <table className="w-full text-left text-xs">
                         <thead className="border-b border-[#1E293B] text-[#94A3B8]">
                           <tr>
@@ -231,7 +232,7 @@ export default function ClientProposalsPage() {
                           ))}
                         </tbody>
                       </table>
-                    </div>
+                    </ScrollableTable>
                     <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm">
                       <span className="text-[#94A3B8]">
                         Advance on acceptance:{' '}

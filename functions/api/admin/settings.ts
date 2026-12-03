@@ -1,4 +1,4 @@
-import { stripWrappingQuotes } from '../emailService.ts';
+import { isSafeEmailAddress, stripWrappingQuotes } from '../emailService.ts';
 import {
   cleanMultiLine,
   cleanSingleLine,
@@ -10,7 +10,6 @@ import {
 import { hasRazorpayCheckoutConfig } from '../../_lib/razorpay.ts';
 import {
   hasSupabaseServerConfig,
-  recordAdminAuditLog,
   requireAuth,
   type PlatformEnv,
   type PlatformTestContext,
@@ -78,10 +77,11 @@ export async function onRequest(
     updates.tax_registration_id = cleanSingleLine(b.taxRegistrationId, 80);
   }
   if (b.defaultTaxRateBps != null) {
-    const bps = Math.trunc(Number(b.defaultTaxRateBps));
-    if (Number.isInteger(bps) && bps >= 0 && bps <= 5000) {
-      updates.default_tax_rate_bps = bps;
+    const bps = b.defaultTaxRateBps;
+    if (typeof bps !== 'number' || !Number.isInteger(bps) || bps < 0 || bps > 5000) {
+      return errorResponse(400, 'INVALID_TAX_RATE', 'Tax rate must be a whole number from 0 to 5000 basis points.', correlationId);
     }
+    updates.default_tax_rate_bps = bps;
   }
   if (typeof b.defaultPaymentTerms === 'string') {
     updates.default_payment_terms = cleanMultiLine(b.defaultPaymentTerms, 1000);
@@ -99,29 +99,23 @@ export async function onRequest(
     updates.confidentiality_terms = cleanMultiLine(b.confidentialityTerms, 3000);
   }
   if (typeof b.supportEmail === 'string') {
-    updates.support_email = cleanSingleLine(b.supportEmail, 160);
+    const email = b.supportEmail.trim();
+    if (email && (email.length > 160 || /[\r\n]/.test(b.supportEmail) || !isSafeEmailAddress(email))) {
+      return errorResponse(400, 'INVALID_SUPPORT_EMAIL', 'A valid support email is required.', correlationId);
+    }
+    updates.support_email = email;
   }
 
   if (Object.keys(updates).length === 0) {
     return errorResponse(400, 'NO_CHANGES', 'No valid settings fields provided.', correlationId);
   }
 
-  const { data: updated, error: updateErr } = await auth.adminClient
-    .from('billing_settings')
-    .upsert({ id: 'default', ...updates }, { onConflict: 'id' })
-    .select('*')
-    .single();
-
+  const { data: updated, error: updateErr } = await auth.adminClient.rpc('update_billing_settings', {
+    p_actor_id: auth.actor.userId, p_changes: updates,
+  });
   if (updateErr || !updated) {
     return errorResponse(500, 'SETTINGS_SAVE_FAILED', 'Unable to save settings.', correlationId);
   }
-
-  await recordAdminAuditLog(auth.adminClient, {
-    actorUserId: auth.actor.userId,
-    action: 'billing_settings_updated',
-    targetType: 'billing_settings',
-    metadata: updates,
-  });
 
   return jsonResponse({ ok: true, settings: updated }, 200, correlationId);
 }

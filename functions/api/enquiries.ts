@@ -1,5 +1,5 @@
 import { isSafeEmailAddress } from './emailService.ts';
-import { sendContactEnquiry, sendQuoteEnquiry } from './emailNotifications.ts';
+import { hmacSha256Hex } from '../_lib/razorpay.ts';
 import {
   cleanMultiLine,
   cleanSingleLine,
@@ -9,16 +9,18 @@ import {
   parseJsonBody,
 } from '../_lib/http.ts';
 import {
-  createNotificationRecord,
   createSupabaseAdminClient,
   hasSupabaseServerConfig,
-  listAdminRecipientEmails,
   requireAuth,
   type PlatformEnv,
   type PlatformTestContext,
 } from '../_lib/supabase.ts';
 
 const ALLOWED_CURRENCIES = new Set(['INR', 'USD', 'EUR', 'GBP']);
+const ALLOWED_SERVICES = new Set([
+  'Website Development', 'Web Application', 'Mobile Application', 'Custom Software', 'AI & Automation',
+  'E-commerce', 'UI/UX Design', 'Cloud Solutions', 'Other',
+]);
 
 export async function onRequest(
   context: { request: Request; env: PlatformEnv } & PlatformTestContext,
@@ -36,7 +38,16 @@ export async function onRequest(
   }
 
   const body = bodyRes.data;
-  const formType = cleanSingleLine(body.formType, 20) === 'quote' ? 'quote' : 'contact';
+  const formType = body.formType ?? 'contact';
+  if (formType !== 'contact' && formType !== 'quote') {
+    return errorResponse(400, 'VALIDATION_ERROR', 'Unsupported enquiry type.', correlationId);
+  }
+  if (typeof body.websiteHp === 'string' && body.websiteHp.trim()) {
+    return errorResponse(400, 'VALIDATION_ERROR', 'Invalid enquiry submission.', correlationId);
+  }
+  if (typeof body.elapsedMs === 'number' && body.elapsedMs < 1200) {
+    return errorResponse(400, 'VALIDATION_ERROR', 'Invalid enquiry submission.', correlationId);
+  }
 
   // Optional authentication: if caller passes Bearer token, link verified client_id
   let authenticatedClientId: string | null = null;
@@ -51,7 +62,8 @@ export async function onRequest(
     if (!defaultName) defaultName = auth.actor.fullName;
   }
 
-  if (defaultName.length < 2 || !isSafeEmailAddress(defaultEmail)) {
+  if (defaultName.length < 2 || !isSafeEmailAddress(defaultEmail) ||
+      (typeof body.email === 'string' && /[\r\n]/.test(body.email))) {
     return errorResponse(400, 'VALIDATION_ERROR', 'Valid name and email address are required.', correlationId);
   }
 
@@ -65,6 +77,9 @@ export async function onRequest(
   const budgetRange = cleanSingleLine(body.estimatedBudget, 80);
   const expectedTimeline = cleanSingleLine(body.expectedTimeline, 80);
   const additionalRequirements = cleanMultiLine(body.additionalRequirements, 3000);
+  if (formType === 'quote' && ((serviceRequired && !ALLOWED_SERVICES.has(serviceRequired)) || (currencyRaw && !currency))) {
+    return errorResponse(400, 'VALIDATION_ERROR', 'Unsupported service or currency.', correlationId);
+  }
 
   if (subjectOrTitle.length < 3 || details.length < 15) {
     return errorResponse(
@@ -76,13 +91,19 @@ export async function onRequest(
   }
 
   const adminClient = context.supabaseAdmin ?? (hasSupabaseServerConfig(context.env) ? createSupabaseAdminClient(context.env) : null);
-  let savedEnquiry: Record<string, unknown> | null = null;
+  const rateSecret = context.env.ENQUIRY_RATE_LIMIT_SECRET?.trim();
+  if (!adminClient || !rateSecret || rateSecret.length < 32) {
+    return errorResponse(503, 'INTEGRATION_NOT_CONFIGURED', 'Enquiry recording is temporarily unavailable.', correlationId);
+  }
 
-  if (adminClient) {
-    const { data, error } = await adminClient
-      .from('enquiries')
-      .insert({
-        client_id: authenticatedClientId,
+  const network = context.request.headers.get('CF-Connecting-IP')?.trim() ?? '';
+  const requester = authenticatedClientId ? `user:${authenticatedClientId}`
+    : `network:${/^[a-f0-9:.]{3,45}$/i.test(network) ? network : 'unknown'}`;
+  try {
+    const { data, error } = await adminClient.rpc('submit_portal_enquiry', {
+      p_actor_id: authenticatedClientId,
+      p_scope_key: await hmacSha256Hex(rateSecret, requester),
+      p_enquiry: {
         form_type: formType,
         full_name: defaultName,
         email: defaultEmail,
@@ -95,84 +116,18 @@ export async function onRequest(
         budget_range: budgetRange,
         expected_timeline: expectedTimeline,
         additional_requirements: additionalRequirements,
-        status: 'new',
         correlation_id: correlationId,
-      })
-      .select('id, form_type, subject_or_title, status, created_at')
-      .single();
-
-    if (error) {
-      return errorResponse(500, 'ENQUIRY_SAVE_FAILED', 'Unable to save your enquiry.', correlationId);
+      },
+    });
+    if (!error && data?.code === 'RATE_LIMITED') {
+      return errorResponse(429, 'RATE_LIMITED', 'Please wait before sending another enquiry.', correlationId, { 'Retry-After': '60' });
     }
-    savedEnquiry = data as Record<string, unknown>;
-
-    const admins = await listAdminRecipientEmails(adminClient);
-    await Promise.all(
-      admins.map((admin) =>
-        createNotificationRecord(adminClient, {
-          userId: admin.userId,
-          type: 'new_enquiry',
-          title: `New ${formType} enquiry: ${subjectOrTitle}`,
-          body: `${defaultName} submitted a ${formType} enquiry.`,
-          linkPath: '/admin/enquiries',
-          entityType: 'enquiry',
-          entityId: String(data.id),
-        }),
-      ),
-    );
+    if (!error && ['RECORDED', 'DUPLICATE'].includes(data?.code)) {
+      return jsonResponse({ ok: true, message: 'Your enquiry has been recorded.' },
+        data.code === 'RECORDED' ? 201 : 200, correlationId);
+    }
+  } catch {
+    // Only confirmed database outcomes can acknowledge submissions.
   }
-
-  const submittedAtIso = new Date().toISOString();
-  const emailResult =
-    formType === 'quote'
-      ? await sendQuoteEnquiry({
-          env: context.env,
-          correlationId,
-          data: {
-            fullName: defaultName,
-            email: defaultEmail,
-            companyName: companyName || undefined,
-            country: country || 'Not specified',
-            serviceRequired: serviceRequired || 'Custom Software',
-            projectTitle: subjectOrTitle,
-            projectDescription: details,
-            currency: currency || 'INR',
-            estimatedBudget: budgetRange || 'To be scoped',
-            expectedTimeline: expectedTimeline || 'To be discussed',
-            additionalRequirements: additionalRequirements || undefined,
-            submittedAtIso,
-          },
-        })
-      : await sendContactEnquiry({
-          env: context.env,
-          correlationId,
-          data: {
-            fullName: defaultName,
-            email: defaultEmail,
-            companyName: companyName || undefined,
-            subject: subjectOrTitle,
-            message: details,
-            submittedAtIso,
-          },
-        });
-
-  if (!savedEnquiry && !emailResult.sent) {
-    return errorResponse(
-      503,
-      'INTEGRATION_NOT_CONFIGURED',
-      'Neither database persistence nor Brevo email delivery is configured in this environment.',
-      correlationId,
-    );
-  }
-
-  return jsonResponse(
-    {
-      ok: true,
-      enquiry: savedEnquiry,
-      emailDispatched: emailResult.sent,
-      message: 'Your enquiry has been recorded cleanly.',
-    },
-    savedEnquiry ? 201 : 200,
-    correlationId,
-  );
+  return errorResponse(503, 'ENQUIRY_SAVE_FAILED', 'Unable to confirm your enquiry was recorded.', correlationId);
 }

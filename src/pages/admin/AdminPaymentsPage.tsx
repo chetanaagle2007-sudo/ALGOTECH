@@ -4,6 +4,9 @@ import { SeoHead } from '@/components/SeoHead';
 import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { Button } from '@/components/ui/Button';
+import { inputBaseClasses, getInputBorderClass } from '@/components/forms/formStyles';
+import { cn } from '@/lib/utils';
 import { apiFetch } from '@/lib/platformApi';
 
 interface PaymentRow {
@@ -25,6 +28,69 @@ interface EventRow {
   event_type: string;
   signature_verified: boolean;
   processed_at: string;
+}
+
+type Reservation = Pick<PaymentRow, 'id' | 'invoice_id' | 'provider_order_id' | 'amount_minor' | 'currency' | 'status'>;
+
+function ReservationQueue() {
+  const [rows, setRows] = useState<Reservation[]>([]);
+  const [offset, setOffset] = useState(0);
+  const [revision, setRevision] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [queueLoading, setQueueLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    void apiFetch<{ reservations: Reservation[] }>(`/api/admin/payments?view=unresolved&limit=20&offset=${offset}`).then((result) => {
+      if (!active) return;
+      setRows(result.data?.reservations ?? []);
+      setError(result.ok ? '' : result.message ?? 'Unable to load reservations.');
+      setQueueLoading(false);
+    });
+    return () => { active = false; };
+  }, [offset, revision]);
+
+  return (
+    <SurfaceCard className="mb-6">
+      <h2 className="font-display text-lg font-semibold">Unresolved Razorpay reservations</h2>
+      <p role="status" className="mt-2 text-sm text-slate-muted">{error || message || (queueLoading ? 'Loading reservations…' : rows.length === 0 ? 'No reservations on this page.' : '')}</p>
+      <ul className="divide-y divide-[#1E293B]">
+        {rows.map((row) => (
+          <li key={row.id} className="py-3 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge status={row.status} />
+              <span>{formatMinorCurrency(row.amount_minor, row.currency)}</span>
+              <span className="basis-full break-all font-mono text-xs text-slate-muted">A-{row.id}</span>
+            </div>
+            <form className="mt-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]" onSubmit={async (event) => {
+              event.preventDefault();
+              const input = new FormData(event.currentTarget);
+              const providerPaymentId = String(input.get('providerPaymentId') ?? '').trim();
+              setBusy(true);
+              const result = await apiFetch('/api/admin/payments', {
+                method: 'POST', body: { paymentId: row.id, orderId: String(input.get('orderId') ?? '').trim(),
+                  ...(providerPaymentId ? { providerPaymentId } : {}) },
+              });
+              setBusy(false);
+              setMessage(result.ok ? 'Provider order reconciled.' : result.message ?? 'Recovery requires review.');
+              if (result.ok) setRevision((value) => value + 1);
+            }}>
+              <label className="text-sm text-slate-muted">Provider order ID <input name="orderId" required maxLength={120}
+                defaultValue={row.provider_order_id ?? ''} className={cn(inputBaseClasses, getInputBorderClass(), 'mt-1')} /></label>
+              <label className="text-sm text-slate-muted">Provider payment ID <input name="providerPaymentId" maxLength={120}
+                className={cn(inputBaseClasses, getInputBorderClass(), 'mt-1')} /></label>
+              <Button type="submit" disabled={busy} size="sm" variant="secondary">{busy ? 'Reconciling…' : 'Reconcile test-mode order'}</Button>
+            </form>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 flex gap-3">
+        <Button variant="outline" size="sm" disabled={offset === 0 || busy} onClick={() => { setQueueLoading(true); setOffset(offset - 20); }}>Previous</Button>
+        <Button variant="outline" size="sm" disabled={rows.length < 20 || busy} onClick={() => { setQueueLoading(true); setOffset(offset + 20); }}>Next</Button>
+      </div>
+    </SurfaceCard>
+  );
 }
 
 export default function AdminPaymentsPage() {
@@ -71,6 +137,7 @@ export default function AdminPaymentsPage() {
           </SurfaceCard>
         </div>
 
+        <ReservationQueue />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <SurfaceCard>
             <h2 className="border-b border-[#1E293B] pb-3 font-display text-base font-semibold text-[#F8FAFC]">

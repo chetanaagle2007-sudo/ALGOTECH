@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { stripWrappingQuotes } from '../api/emailService.ts';
 import type { PlatformEnv } from './supabase.ts';
 
@@ -62,6 +61,8 @@ export async function createRazorpayOrder(params: {
   const authToken = btoa(`${params.keyId}:${params.keySecret}`);
   const res = await fetchFn('https://api.razorpay.com/v1/orders', {
     method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000),
     headers: {
       Authorization: `Basic ${authToken}`,
       'Content-Type': 'application/json',
@@ -78,16 +79,14 @@ export async function createRazorpayOrder(params: {
   if (!res.ok) {
     throw new Error(`Razorpay order request failed (${res.status})`);
   }
-  const parsed = (await res.json()) as { id?: string; amount?: number; currency?: string; status?: string };
-  if (!parsed.id || typeof parsed.amount !== 'number') {
-    throw new Error('Invalid Razorpay order response');
+  const parsed = (await res.json()) as { id?: string; amount?: number; currency?: string; status?: string; receipt?: string };
+  if (typeof parsed.id !== 'string' || !/^order_[A-Za-z0-9_]+$/.test(parsed.id) ||
+      !Number.isSafeInteger(parsed.amount) || parsed.amount !== params.amountMinor ||
+      parsed.currency !== params.currency.toUpperCase() || parsed.status !== 'created' ||
+      parsed.receipt !== params.receipt.slice(0, 40)) {
+    throw new Error('Invalid or mismatched Razorpay order response');
   }
-  return {
-    id: parsed.id,
-    amount: parsed.amount,
-    currency: parsed.currency || params.currency.toUpperCase(),
-    status: parsed.status || 'created',
-  };
+  return { id: parsed.id, amount: params.amountMinor, currency: parsed.currency, status: parsed.status };
 }
 
 export async function fetchRazorpayPayment(params: {
@@ -100,6 +99,8 @@ export async function fetchRazorpayPayment(params: {
   const authToken = btoa(`${params.keyId}:${params.keySecret}`);
   const res = await fetchFn(`https://api.razorpay.com/v1/payments/${encodeURIComponent(params.paymentId)}`, {
     method: 'GET',
+    redirect: 'error',
+    signal: AbortSignal.timeout(15000),
     headers: {
       Authorization: `Basic ${authToken}`,
       Accept: 'application/json',
@@ -117,62 +118,4 @@ export async function fetchRazorpayPayment(params: {
     status: string;
     method?: string;
   };
-}
-
-/**
- * Recomputes verified invoice paid/refunded totals directly from persistent payment and refund rows.
- */
-export async function syncInvoiceTotalsFromPayments(
-  adminClient: SupabaseClient,
-  invoiceId: string,
-): Promise<{ status: string; paidMinor: number; refundedMinor: number } | null> {
-  const { data: invoice } = await adminClient
-    .from('invoices')
-    .select('id, total_minor, status')
-    .eq('id', invoiceId)
-    .maybeSingle<{ id: string; total_minor: number; status: string }>();
-
-  if (!invoice) return null;
-
-  const [{ data: payments }, { data: refunds }] = await Promise.all([
-    adminClient
-      .from('payments')
-      .select('amount_minor, status')
-      .eq('invoice_id', invoiceId)
-      .in('status', ['captured', 'partially_refunded', 'refunded']),
-    adminClient
-      .from('refunds')
-      .select('amount_minor, status')
-      .eq('invoice_id', invoiceId)
-      .eq('status', 'processed'),
-  ]);
-
-  const paidMinor = (payments ?? []).reduce((sum, p) => sum + Number((p as { amount_minor: number }).amount_minor), 0);
-  const refundedMinor = (refunds ?? []).reduce((sum, r) => sum + Number((r as { amount_minor: number }).amount_minor), 0);
-  const netPaid = Math.max(0, paidMinor - refundedMinor);
-
-  let nextStatus = invoice.status;
-  if (invoice.status !== 'void') {
-    if (refundedMinor > 0 && netPaid === 0 && paidMinor > 0) {
-      nextStatus = 'refunded';
-    } else if (netPaid >= Number(invoice.total_minor) && Number(invoice.total_minor) > 0) {
-      nextStatus = 'paid';
-    } else if (netPaid > 0) {
-      nextStatus = 'partially_paid';
-    } else {
-      nextStatus = 'issued';
-    }
-  }
-
-  await adminClient
-    .from('invoices')
-    .update({
-      paid_minor: netPaid,
-      refunded_minor: refundedMinor,
-      status: nextStatus,
-      paid_at: nextStatus === 'paid' ? new Date().toISOString() : null,
-    })
-    .eq('id', invoiceId);
-
-  return { status: nextStatus, paidMinor: netPaid, refundedMinor };
 }

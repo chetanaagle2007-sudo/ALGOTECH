@@ -6,6 +6,7 @@ import {
   type ProjectStatus,
 } from '../../../../shared/platform.ts';
 import { sendProjectUpdateNotification } from '../../emailNotifications.ts';
+import { verifyDocumentBytes } from '../../../_lib/documentIntegrity.ts';
 import {
   cleanMultiLine,
   cleanSingleLine,
@@ -17,7 +18,6 @@ import {
 } from '../../../_lib/http.ts';
 import {
   createNotificationRecord,
-  recordAdminAuditLog,
   requireAuth,
   type PlatformEnv,
   type PlatformTestContext,
@@ -64,72 +64,112 @@ export async function onRequest(
   const action = cleanSingleLine(body.action, 40) || 'update_project';
   const portalBase = context.env.PUBLIC_PORTAL_URL || 'https://algotech-website.pages.dev';
 
+  if (action === 'create_document_folder' || action === 'set_document_access') {
+    const folderId = body.folderId ?? null;
+    if (folderId !== null && !isUuid(folderId)) {
+      return errorResponse(400, 'INVALID_FOLDER_ID', 'Valid folder ID is required.', correlationId);
+    }
+    if (action === 'create_document_folder') {
+      const name = cleanSingleLine(body.name, 80);
+      if (!name || typeof body.clientVisible !== 'boolean') {
+        return errorResponse(400, 'INVALID_FOLDER', 'Folder name and visibility are required.', correlationId);
+      }
+      const result = await auth.adminClient.rpc('create_document_folder', {
+        p_project_id: projectId, p_actor_id: auth.actor.userId, p_parent_id: folderId,
+        p_name: name, p_client_visible: body.clientVisible,
+      });
+      if (result.error || !isUuid(result.data)) return errorResponse(409, 'FOLDER_SAVE_FAILED', 'Unable to create folder. Check the parent and folder name.', correlationId);
+      return jsonResponse({ ok: true, folderId: result.data }, 201, correlationId);
+    }
+    if (!isUuid(body.documentId) || typeof body.accessMode !== 'string' ||
+      !['client', 'admin_only', 'restricted'].includes(body.accessMode) || typeof body.grantClient !== 'boolean') {
+      return errorResponse(400, 'INVALID_DOCUMENT_ACCESS', 'Valid document access settings are required.', correlationId);
+    }
+    const result = await auth.adminClient.rpc('set_document_workspace_access', {
+      p_project_id: projectId, p_actor_id: auth.actor.userId, p_document_id: body.documentId,
+      p_folder_id: folderId, p_access_mode: body.accessMode, p_grant_client: body.grantClient,
+    });
+    if (result.error?.message === 'Moving this document would remove inherited protection') {
+      return errorResponse(409, 'DOCUMENT_INHERITED_PROTECTION', 'This document cannot move to a folder with weaker inherited protection.', correlationId);
+    }
+    if (result.error || result.data !== true) return errorResponse(409, 'DOCUMENT_ACCESS_SAVE_FAILED', 'Unable to save document settings for this project.', correlationId);
+    return jsonResponse({ ok: true }, 200, correlationId);
+  }
+
   if (action === 'upsert_milestone') {
     const milestoneId = isUuid(body.milestoneId) ? body.milestoneId : null;
+    if (body.milestoneId != null && !milestoneId) return errorResponse(400, 'INVALID_MILESTONE_ID', 'A valid milestone ID is required.', correlationId);
+    const dueDate = body.dueDate == null || body.dueDate === '' ? null : body.dueDate;
+    if (dueDate !== null && (typeof dueDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate))) {
+      return errorResponse(400, 'INVALID_DUE_DATE', 'Valid milestone due date is required.', correlationId);
+    }
     const title = cleanSingleLine(body.title, 180);
     const status = cleanSingleLine(body.status, 30) || 'pending';
     if (!title || !['pending', 'in_progress', 'in_review', 'completed'].includes(status)) {
       return errorResponse(400, 'VALIDATION_ERROR', 'Valid milestone title and status are required.', correlationId);
     }
 
-    const payload = {
-      project_id: projectId,
-      title,
-      description: cleanMultiLine(body.description, 1000),
-      deliverable: cleanSingleLine(body.deliverable, 240),
-      status,
-      due_date: typeof body.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.dueDate) ? body.dueDate : null,
-      completed_at: status === 'completed' ? new Date().toISOString() : null,
-    };
-
-    const query = milestoneId
-      ? auth.adminClient.from('project_milestones').update(payload).eq('id', milestoneId).eq('project_id', projectId)
-      : auth.adminClient.from('project_milestones').insert(payload);
-
-    const { data: milestone, error } = await query.select('*').single();
-    if (error || !milestone) {
-      return errorResponse(500, 'MILESTONE_SAVE_FAILED', 'Unable to save milestone.', correlationId);
+    const { data: milestone, error } = await auth.adminClient.rpc('save_project_milestone', {
+      p_project_id: projectId, p_actor_id: auth.actor.userId, p_milestone_id: milestoneId,
+      p_title: title, p_description: cleanMultiLine(body.description, 1000),
+      p_deliverable: cleanSingleLine(body.deliverable, 240), p_status: status, p_due_date: dueDate,
+    });
+    if (error?.code === '22008' || error?.code === '22007') {
+      return errorResponse(400, 'INVALID_DUE_DATE', 'Valid milestone due date is required.', correlationId);
     }
-
-    await auth.adminClient.from('project_activity').insert({
-      project_id: projectId,
-      actor_id: auth.actor.userId,
-      actor_role: 'admin',
-      activity_type: status === 'completed' ? 'milestone_completed' : 'milestone_updated',
-      summary: `Milestone "${title}" marked ${status.replace('_', ' ')}.`,
-    });
-
-    await createNotificationRecord(auth.adminClient, {
-      userId: project.client_id,
-      type: 'milestone_updated',
-      title: `${project.title}: Milestone update`,
-      body: `"${title}" is now ${status.replace('_', ' ')}.`,
-      linkPath: '/client/projects',
-      entityType: 'project',
-      entityId: projectId,
-    });
-
+    if (error) return errorResponse(500, 'MILESTONE_SAVE_FAILED', 'Unable to save milestone.', correlationId);
+    if (!milestone) return errorResponse(404, 'MILESTONE_NOT_FOUND', 'Milestone not found in this project.', correlationId);
     return jsonResponse({ ok: true, milestone }, 200, correlationId);
   }
 
   if (action === 'upsert_task') {
     const taskId = isUuid(body.taskId) ? body.taskId : null;
+    if (body.taskId != null && !taskId) return errorResponse(400, 'INVALID_TASK_ID', 'A valid task ID is required.', correlationId);
     const title = cleanSingleLine(body.title, 180);
     const status = cleanSingleLine(body.status, 30) || 'todo';
+
     if (!title || !['todo', 'in_progress', 'blocked', 'done'].includes(status)) {
       return errorResponse(400, 'VALIDATION_ERROR', 'Valid task title and status are required.', correlationId);
     }
 
+    const rawMilestoneId = body.milestoneId;
+    const milestoneId = isUuid(rawMilestoneId) ? rawMilestoneId : null;
+
+    if (
+      rawMilestoneId !== undefined &&
+      rawMilestoneId !== null &&
+      rawMilestoneId !== '' &&
+      !milestoneId
+    ) {
+      return errorResponse(400, 'INVALID_MILESTONE_ID', 'A valid milestone ID is required.', correlationId);
+    }
+
+    if (milestoneId) {
+      const { data: milestone, error: milestoneError } = await auth.adminClient
+        .from('project_milestones')
+        .select('id')
+        .eq('id', milestoneId)
+        .eq('project_id', projectId)
+        .maybeSingle();
+
+      if (milestoneError) {
+        return errorResponse(500, 'MILESTONE_LOOKUP_FAILED', 'Unable to verify the selected milestone.', correlationId);
+      }
+
+      if (!milestone) {
+        return errorResponse(400, 'INVALID_MILESTONE', 'The selected milestone does not belong to this project.', correlationId);
+      }
+    }
+
     const payload = {
       project_id: projectId,
-      milestone_id: isUuid(body.milestoneId) ? body.milestoneId : null,
+      milestone_id: milestoneId,
       title,
       description: cleanMultiLine(body.description, 1000),
       status,
       client_visible: body.clientVisible !== false,
       completed_at: status === 'done' ? new Date().toISOString() : null,
     };
-
     const query = taskId
       ? auth.adminClient.from('project_tasks').update(payload).eq('id', taskId).eq('project_id', projectId)
       : auth.adminClient.from('project_tasks').insert(payload);
@@ -145,7 +185,10 @@ export async function onRequest(
   if (action === 'document_upload_url') {
     const fileName = cleanSingleLine(body.fileName, 160);
     const mimeType = cleanSingleLine(body.mimeType, 100);
-    const sizeBytes = Number(body.sizeBytes);
+    const sizeBytes = body.sizeBytes;
+    if (typeof sizeBytes !== 'number' || !Number.isSafeInteger(sizeBytes)) {
+      return errorResponse(400, 'INVALID_DOCUMENT', 'Invalid document size.', correlationId);
+    }
     const check = validateAttachmentMetadata({
       fileName,
       mimeType,
@@ -179,54 +222,148 @@ export async function onRequest(
   }
 
   if (action === 'register_document') {
+    const versionOf = body.versionOf;
+    const expectedVersion = body.expectedVersion;
+    const sha256 = body.sha256;
+    if ((sha256 !== undefined || versionOf !== undefined) && (typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256))) {
+      return errorResponse(400, 'INVALID_DOCUMENT_DIGEST', 'Valid SHA-256 document digest is required.', correlationId);
+    }
+    if ((versionOf !== undefined || expectedVersion !== undefined) &&
+        (!isUuid(versionOf) || typeof expectedVersion !== 'number' || !Number.isInteger(expectedVersion)
+          || expectedVersion < 1 || expectedVersion >= 2147483647)) {
+      return errorResponse(400, 'INVALID_VERSION', 'Valid document and expected version are required.', correlationId);
+    }
     const title = cleanSingleLine(body.title, 180);
-    const objectPath = cleanSingleLine(body.objectPath, 300);
-    const mimeType = cleanSingleLine(body.mimeType, 100);
-    const sizeBytes = Math.trunc(Number(body.sizeBytes));
+    const objectPath = typeof body.objectPath === 'string' ? body.objectPath : '';
+    const mimeType = typeof body.mimeType === 'string' ? body.mimeType.toLowerCase() : '';
+    const sizeBytes = body.sizeBytes;
     const category = cleanSingleLine(body.category, 30) || 'deliverable';
 
     if (
       !title ||
-      !objectPath.startsWith(`${project.client_id}/${projectId}/`) ||
       !['deliverable', 'specification', 'contract', 'nda', 'receipt', 'other'].includes(category)
     ) {
-      return errorResponse(400, 'VALIDATION_ERROR', 'Valid document title, path, and category are required.', correlationId);
+      return errorResponse(400, 'VALIDATION_ERROR', 'Valid document title and category are required.', correlationId);
     }
 
-    const { data: doc, error } = await auth.adminClient
-      .from('project_documents')
-      .insert({
-        project_id: projectId,
-        uploaded_by: auth.actor.userId,
-        uploader_role: 'admin',
-        category,
-        title,
-        object_path: objectPath,
-        mime_type: mimeType,
-        size_bytes: sizeBytes,
-        client_visible: body.clientVisible !== false,
-      })
-      .select('*')
-      .single();
+    if (
+      typeof sizeBytes !== 'number' ||
+      !Number.isSafeInteger(sizeBytes) ||
+      sizeBytes < 1 ||
+      sizeBytes > MAX_PROJECT_DOCUMENT_BYTES
+    ) {
+      return errorResponse(400, 'INVALID_DOCUMENT', 'Invalid document size.', correlationId);
+    }
+
+    const pathParts = objectPath.split('/');
+    const filePart = pathParts[2] ?? '';
+    const generatedNameMatch = filePart.match(
+      /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})-([A-Za-z0-9._-]{1,100})$/i,
+    );
+
+    if (
+      pathParts.length !== 3 ||
+      pathParts[0] !== project.client_id ||
+      pathParts[1] !== projectId ||
+      !generatedNameMatch
+    ) {
+      return errorResponse(400, 'INVALID_DOCUMENT_PATH', 'Document storage path is invalid.', correlationId);
+    }
+
+    const metadataCheck = validateAttachmentMetadata({
+      fileName: generatedNameMatch[2],
+      mimeType,
+      sizeBytes,
+      maxBytes: MAX_PROJECT_DOCUMENT_BYTES,
+    });
+
+    if (!metadataCheck.valid || metadataCheck.sanitizedName !== generatedNameMatch[2]) {
+      return errorResponse(400, 'INVALID_DOCUMENT', 'Invalid document metadata.', correlationId);
+    }
+
+    try {
+      const { data: storedFiles, error: storageError } = await auth.adminClient.storage
+        .from('project-documents')
+        .list(`${project.client_id}/${projectId}`, {
+          search: filePart,
+          limit: 10,
+        });
+
+      if (storageError) {
+        return errorResponse(500, 'DOCUMENT_VERIFY_FAILED', 'Unable to verify uploaded document.', correlationId);
+      }
+
+      const storedFile = storedFiles?.find(
+        (file) => file.name === filePart && typeof file.id === 'string' && file.id.length > 0,
+      );
+
+      if (!storedFile) {
+        return errorResponse(400, 'DOCUMENT_NOT_UPLOADED', 'Document upload could not be verified.', correlationId);
+      }
+
+      const rawStoredSize = storedFile.metadata?.size;
+      const storedSize = typeof rawStoredSize === 'number'
+        ? rawStoredSize
+        : typeof rawStoredSize === 'string' && /^\d+$/.test(rawStoredSize)
+          ? Number(rawStoredSize)
+          : NaN;
+
+      const storedMimeType = typeof storedFile.metadata?.mimetype === 'string'
+        ? storedFile.metadata.mimetype.toLowerCase()
+        : '';
+
+      if (
+        !Number.isSafeInteger(storedSize) ||
+        storedSize !== sizeBytes ||
+        storedMimeType !== mimeType
+      ) {
+        return errorResponse(400, 'DOCUMENT_METADATA_MISMATCH', 'Uploaded document metadata does not match the submitted file.', correlationId);
+      }
+      if (typeof sha256 === 'string') {
+        const readOptions = { signal: context.request.signal, cache: 'no-store', redirect: 'error' } satisfies RequestInit;
+        const { data: stream, error: readError } = await auth.adminClient.storage.from('project-documents')
+          .download(objectPath, {}, readOptions).asStream();
+        if (readError || !stream) return errorResponse(502, 'DOCUMENT_VERIFY_FAILED', 'Unable to verify document bytes.', correlationId);
+        if (!await verifyDocumentBytes(stream, sizeBytes, sha256)) {
+          return errorResponse(400, 'DOCUMENT_DIGEST_MISMATCH', 'Uploaded document bytes do not match the selected file.', correlationId);
+        }
+      }
+    } catch {
+      return errorResponse(500, 'DOCUMENT_VERIFY_FAILED', 'Unable to verify uploaded document.', correlationId);
+    }
+
+    if (versionOf !== undefined) {
+      const { data, error } = await auth.adminClient.rpc('append_project_document_version', {
+        p_project_id: projectId, p_document_id: versionOf, p_actor_id: auth.actor.userId,
+        p_expected_version: expectedVersion, p_object_path: objectPath, p_mime_type: mimeType, p_size_bytes: sizeBytes,
+      });
+      if (!error && data?.code === 'NOT_FOUND') return errorResponse(404, 'DOCUMENT_NOT_FOUND', 'Document not found.', correlationId);
+      if (!error && data?.code === 'STALE_VERSION') return errorResponse(409, 'STALE_VERSION', 'The document changed. Refresh before registering another version.', correlationId);
+      if (error || data?.code !== 'APPENDED') return errorResponse(500, 'DOCUMENT_REGISTER_FAILED', 'Unable to register document version.', correlationId);
+      return jsonResponse({ ok: true, document: data.document }, 201, correlationId);
+    }
+
+    const { data: doc, error } = await auth.adminClient.rpc('register_project_document', {
+      p_project_id: projectId,
+      p_actor_id: auth.actor.userId,
+      p_title: title,
+      p_category: category,
+      p_object_path: objectPath,
+      p_mime_type: mimeType,
+      p_size_bytes: sizeBytes,
+      p_client_visible: body.clientVisible !== false,
+    });
 
     if (error || !doc) {
       return errorResponse(500, 'DOCUMENT_REGISTER_FAILED', 'Unable to register document.', correlationId);
     }
-
-    await auth.adminClient.from('project_activity').insert({
-      project_id: projectId,
-      actor_id: auth.actor.userId,
-      actor_role: 'admin',
-      activity_type: 'document_uploaded',
-      summary: `Document added (${category}): ${title}`,
-    });
 
     if (body.clientVisible !== false) {
       await createNotificationRecord(auth.adminClient, {
         userId: project.client_id,
         type: 'document_uploaded',
         title: `New document on ${project.title}`,
-        body: `${title} (${category}) is available in your project workspace.`,
+        body: 'A document was shared in your project workspace.',
         linkPath: '/client/projects',
         entityType: 'project',
         entityId: projectId,
@@ -242,28 +379,19 @@ export async function onRequest(
       return errorResponse(400, 'VALIDATION_ERROR', 'Update summary cannot be empty.', correlationId);
     }
 
-    await auth.adminClient.from('project_activity').insert({
-      project_id: projectId,
-      actor_id: auth.actor.userId,
-      actor_role: 'admin',
-      activity_type: 'admin_update',
-      summary,
+    const result = await auth.adminClient.rpc('update_portal_project', {
+      p_project_id: projectId, p_actor_id: auth.actor.userId, p_expected_status: project.status,
+      p_changes: {}, p_note: summary, p_announcement: true,
     });
-
-    await createNotificationRecord(auth.adminClient, {
-      userId: project.client_id,
-      type: 'project_update',
-      title: `Update on ${project.title}`,
-      body: summary.slice(0, 140),
-      linkPath: '/client/projects',
-      entityType: 'project',
-      entityId: projectId,
-    });
+    if (result.error) return errorResponse(500, 'PROJECT_UPDATE_FAILED', 'Unable to post project update.', correlationId);
+    if (!result.data) return errorResponse(409, 'PROJECT_CHANGED', 'Refresh the project before applying this update.', correlationId);
 
     return jsonResponse({ ok: true }, 200, correlationId);
   }
 
-  // Default: project metadata & status transition update
+  if (action !== 'update_project') return errorResponse(400, 'INVALID_ACTION', 'Unsupported project action.', correlationId);
+
+  // Project metadata and status transition update.
   const updates: Record<string, unknown> = {};
   let nextStatus: ProjectStatus = project.status;
 
@@ -282,8 +410,6 @@ export async function onRequest(
     }
     nextStatus = candidate;
     updates.status = candidate;
-    if (candidate === 'Completed') updates.completed_at = new Date().toISOString();
-    if (candidate === 'Delivered') updates.delivered_at = new Date().toISOString();
   }
 
   if (typeof body.overview === 'string') updates.overview = cleanMultiLine(body.overview, 3000);
@@ -296,50 +422,15 @@ export async function onRequest(
     return errorResponse(400, 'NO_CHANGES', 'No valid project fields provided.', correlationId);
   }
 
-  const { data: updated, error: updateErr } = await auth.adminClient
-    .from('projects')
-    .update(updates)
-    .eq('id', projectId)
-    .select('*')
-    .single();
-
-  if (updateErr || !updated) {
-    return errorResponse(500, 'PROJECT_UPDATE_FAILED', 'Unable to update project.', correlationId);
-  }
-
-  const statusChanged = nextStatus !== project.status;
   const note = cleanMultiLine(body.note, 500);
-
-  await auth.adminClient.from('project_activity').insert({
-    project_id: projectId,
-    actor_id: auth.actor.userId,
-    actor_role: 'admin',
-    activity_type: statusChanged ? 'status_changed' : 'project_updated',
-    summary: statusChanged
-      ? `Status changed from "${project.status}" to "${nextStatus}".${note ? ` ${note}` : ''}`
-      : note || 'Project details updated by administrator.',
-    metadata: statusChanged ? { from: project.status, to: nextStatus } : {},
+  const { data: updated, error: updateErr } = await auth.adminClient.rpc('update_portal_project', {
+    p_project_id: projectId, p_actor_id: auth.actor.userId, p_expected_status: project.status,
+    p_changes: updates, p_note: note, p_announcement: false,
   });
+  if (updateErr) return errorResponse(500, 'PROJECT_UPDATE_FAILED', 'Unable to update project.', correlationId);
+  if (!updated) return errorResponse(409, 'PROJECT_CHANGED', 'Refresh the project before applying this update.', correlationId);
 
-  await recordAdminAuditLog(auth.adminClient, {
-    actorUserId: auth.actor.userId,
-    action: statusChanged ? 'project_status_changed' : 'project_updated',
-    targetType: 'project',
-    targetId: projectId,
-    metadata: updates,
-  });
-
-  if (statusChanged) {
-    await createNotificationRecord(auth.adminClient, {
-      userId: project.client_id,
-      type: 'project_status_changed',
-      title: `${project.title} → ${nextStatus}`,
-      body: note || `Project status moved from ${project.status} to ${nextStatus}.`,
-      linkPath: '/client/projects',
-      entityType: 'project',
-      entityId: projectId,
-    });
-
+  if (nextStatus !== project.status) {
     const { data: client } = await auth.adminClient
       .from('profiles')
       .select('email, full_name')

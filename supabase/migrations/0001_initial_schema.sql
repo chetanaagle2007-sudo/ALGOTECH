@@ -1,3 +1,5 @@
+begin;
+
 -- ALGOTECH Client-Service Platform — Initial PostgreSQL Schema
 -- P1–P6 Core Tables, Constraints, Indexes, Triggers, and Transactional RPCs
 -- Execute via Supabase CLI or Supabase SQL Editor (do NOT run automatically without owner review).
@@ -13,7 +15,7 @@ returns trigger
 language plpgsql
 as $$
 begin
-  new.updated_at := timezone('utc', now());
+  new.updated_at := now();
   return new;
 end;
 $$;
@@ -39,12 +41,13 @@ create table if not exists public.profiles (
   phone text not null default '',
   country text not null default '',
   timezone text not null default 'Asia/Kolkata',
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists idx_profiles_email on public.profiles (lower(email));
 
+drop trigger if exists trg_profiles_updated_at on public.profiles;
 create trigger trg_profiles_updated_at
   before update on public.profiles
   for each row execute function public.set_updated_at();
@@ -53,7 +56,7 @@ create table if not exists public.user_roles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   role text not null default 'client' check (role in ('client', 'admin')),
   assigned_by uuid references auth.users(id) on delete set null,
-  assigned_at timestamptz not null default timezone('utc', now())
+  assigned_at timestamptz not null default now()
 );
 
 create index if not exists idx_user_roles_role on public.user_roles (role);
@@ -65,7 +68,7 @@ create table if not exists public.admin_audit_logs (
   target_type text not null,
   target_id uuid,
   metadata jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now()
 );
 
 create index if not exists idx_admin_audit_logs_actor_created
@@ -73,6 +76,7 @@ create index if not exists idx_admin_audit_logs_actor_created
 create index if not exists idx_admin_audit_logs_target
   on public.admin_audit_logs (target_type, target_id);
 
+drop trigger if exists trg_admin_audit_logs_immutable on public.admin_audit_logs;
 create trigger trg_admin_audit_logs_immutable
   before update or delete on public.admin_audit_logs
   for each row execute function public.prevent_immutable_mutation();
@@ -98,14 +102,15 @@ create table if not exists public.enquiries (
   additional_requirements text not null default '',
   status text not null default 'new' check (status in ('new', 'under_review', 'converted', 'archived')),
   correlation_id text,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists idx_enquiries_client_created on public.enquiries (client_id, created_at desc);
 create index if not exists idx_enquiries_email on public.enquiries (lower(email));
 create index if not exists idx_enquiries_status on public.enquiries (status, created_at desc);
 
+drop trigger if exists trg_enquiries_updated_at on public.enquiries;
 create trigger trg_enquiries_updated_at
   before update on public.enquiries
   for each row execute function public.set_updated_at();
@@ -142,12 +147,13 @@ create table if not exists public.proposals (
   accepted_version integer,
   accepted_at timestamptz,
   client_feedback text not null default '',
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists idx_proposals_client_status on public.proposals (client_id, status, updated_at desc);
 
+drop trigger if exists trg_proposals_updated_at on public.proposals;
 create trigger trg_proposals_updated_at
   before update on public.proposals
   for each row execute function public.set_updated_at();
@@ -175,6 +181,7 @@ begin
 end;
 $$;
 
+drop trigger if exists trg_proposals_protect_accepted on public.proposals;
 create trigger trg_proposals_protect_accepted
   before update on public.proposals
   for each row execute function public.guard_accepted_proposal_immutable();
@@ -215,11 +222,12 @@ create table if not exists public.proposal_acceptances (
   decision text not null check (decision in ('accepted', 'rejected', 'changes_requested')),
   note text not null default '',
   snapshot jsonb not null,
-  decided_at timestamptz not null default timezone('utc', now())
+  decided_at timestamptz not null default now()
 );
 
 create index if not exists idx_proposal_acceptances_proposal on public.proposal_acceptances (proposal_id, decided_at desc);
 
+drop trigger if exists trg_proposal_acceptances_immutable on public.proposal_acceptances;
 create trigger trg_proposal_acceptances_immutable
   before update or delete on public.proposal_acceptances
   for each row execute function public.prevent_immutable_mutation();
@@ -231,6 +239,7 @@ create trigger trg_proposal_acceptances_immutable
 create table if not exists public.projects (
   id uuid primary key default gen_random_uuid(),
   client_id uuid not null references public.profiles(id) on delete restrict,
+  constraint projects_id_client_id_key unique (id, client_id),
   enquiry_id uuid references public.enquiries(id) on delete set null,
   proposal_id uuid references public.proposals(id) on delete set null,
   assigned_admin_id uuid references auth.users(id) on delete set null,
@@ -261,13 +270,14 @@ create table if not exists public.projects (
   target_end_date date,
   completed_at timestamptz,
   delivered_at timestamptz,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists idx_projects_client_status on public.projects (client_id, status, updated_at desc);
 create index if not exists idx_projects_proposal on public.projects (proposal_id);
 
+drop trigger if exists trg_projects_updated_at on public.projects;
 create trigger trg_projects_updated_at
   before update on public.projects
   for each row execute function public.set_updated_at();
@@ -275,6 +285,7 @@ create trigger trg_projects_updated_at
 create table if not exists public.project_milestones (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
+  constraint project_milestones_id_project_id_key unique (id, project_id),
   sort_order integer not null default 0,
   title text not null,
   description text not null default '',
@@ -282,12 +293,13 @@ create table if not exists public.project_milestones (
   status text not null default 'pending' check (status in ('pending', 'in_progress', 'in_review', 'completed')),
   due_date date,
   completed_at timestamptz,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists idx_project_milestones_project on public.project_milestones (project_id, sort_order);
 
+drop trigger if exists trg_project_milestones_updated_at on public.project_milestones;
 create trigger trg_project_milestones_updated_at
   before update on public.project_milestones
   for each row execute function public.set_updated_at();
@@ -295,19 +307,24 @@ create trigger trg_project_milestones_updated_at
 create table if not exists public.project_tasks (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
-  milestone_id uuid references public.project_milestones(id) on delete set null,
+  milestone_id uuid,
   title text not null,
   description text not null default '',
   status text not null default 'todo' check (status in ('todo', 'in_progress', 'blocked', 'done')),
   client_visible boolean not null default true,
   due_date date,
   completed_at timestamptz,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint project_tasks_milestone_project_fkey
+    foreign key (milestone_id, project_id)
+    references public.project_milestones(id, project_id)
+    on delete set null (milestone_id)
 );
 
 create index if not exists idx_project_tasks_project on public.project_tasks (project_id, status);
 
+drop trigger if exists trg_project_tasks_updated_at on public.project_tasks;
 create trigger trg_project_tasks_updated_at
   before update on public.project_tasks
   for each row execute function public.set_updated_at();
@@ -320,11 +337,12 @@ create table if not exists public.project_activity (
   activity_type text not null,
   summary text not null,
   metadata jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now()
 );
 
 create index if not exists idx_project_activity_project_created on public.project_activity (project_id, created_at desc);
 
+drop trigger if exists trg_project_activity_immutable on public.project_activity;
 create trigger trg_project_activity_immutable
   before update or delete on public.project_activity
   for each row execute function public.prevent_immutable_mutation();
@@ -343,19 +361,24 @@ create table if not exists public.project_documents (
   mime_type text not null,
   size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 20971520),
   client_visible boolean not null default true,
-  created_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now()
 );
 
 create index if not exists idx_project_documents_project on public.project_documents (project_id, created_at desc);
 
+
+
 create table if not exists public.project_feedback (
   id uuid primary key default gen_random_uuid(),
-  project_id uuid not null references public.projects(id) on delete cascade,
+  project_id uuid not null,
   client_id uuid not null references public.profiles(id) on delete cascade,
   comment text not null,
-  created_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  constraint project_feedback_project_client_fkey
+    foreign key (project_id, client_id)
+    references public.projects(id, client_id)
+    on delete cascade
 );
-
 create index if not exists idx_project_feedback_project on public.project_feedback (project_id, created_at desc);
 
 create table if not exists public.nda_agreements (
@@ -367,7 +390,7 @@ create table if not exists public.nda_agreements (
   signed_by_name text not null default '',
   status text not null default 'pending' check (status in ('pending', 'acknowledged')),
   acknowledged_at timestamptz,
-  created_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now()
 );
 
 create index if not exists idx_nda_agreements_client on public.nda_agreements (client_id, created_at desc);
@@ -384,16 +407,19 @@ create table if not exists public.conversations (
   status text not null default 'open' check (status in ('open', 'closed', 'archived')),
   last_message_at timestamptz,
   created_by uuid not null references auth.users(id) on delete restrict,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists idx_conversations_client_last on public.conversations (client_id, last_message_at desc);
 create index if not exists idx_conversations_project on public.conversations (project_id);
 
+drop trigger if exists trg_conversations_updated_at on public.conversations;
 create trigger trg_conversations_updated_at
   before update on public.conversations
   for each row execute function public.set_updated_at();
+
+
 
 create table if not exists public.messages (
   id uuid primary key default gen_random_uuid(),
@@ -403,14 +429,16 @@ create table if not exists public.messages (
   body text not null,
   read_at timestamptz,
   read_by uuid references auth.users(id) on delete set null,
-  created_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  constraint messages_id_conversation_id_key unique (id, conversation_id)
 );
-
 create index if not exists idx_messages_conversation_created on public.messages (conversation_id, created_at asc);
+
+
 
 create table if not exists public.message_attachments (
   id uuid primary key default gen_random_uuid(),
-  message_id uuid not null references public.messages(id) on delete cascade,
+  message_id uuid not null,
   conversation_id uuid not null references public.conversations(id) on delete cascade,
   uploader_id uuid not null references auth.users(id) on delete restrict,
   bucket_id text not null default 'message-attachments',
@@ -418,9 +446,12 @@ create table if not exists public.message_attachments (
   file_name text not null,
   mime_type text not null,
   size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 10485760),
-  created_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  constraint message_attachments_message_conversation_fkey
+    foreign key (message_id, conversation_id)
+    references public.messages(id, conversation_id)
+    on delete cascade
 );
-
 create index if not exists idx_message_attachments_msg on public.message_attachments (message_id);
 
 create table if not exists public.notifications (
@@ -433,7 +464,7 @@ create table if not exists public.notifications (
   entity_type text,
   entity_id uuid,
   read_at timestamptz,
-  created_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now()
 );
 
 create index if not exists idx_notifications_user_unread on public.notifications (user_id, read_at, created_at desc);
@@ -454,11 +485,12 @@ create table if not exists public.billing_settings (
   ip_ownership_terms text not null default 'Client receives agreed intellectual property rights upon full and final invoice settlement, excluding pre-existing open-source libraries.',
   confidentiality_terms text not null default 'Both parties keep non-public business, source code, and project specifications confidential.',
   support_email text not null default '',
-  updated_at timestamptz not null default timezone('utc', now())
+  updated_at timestamptz not null default now()
 );
 
 insert into public.billing_settings (id) values ('default') on conflict (id) do nothing;
 
+drop trigger if exists trg_billing_settings_updated_at on public.billing_settings;
 create trigger trg_billing_settings_updated_at
   before update on public.billing_settings
   for each row execute function public.set_updated_at();
@@ -485,15 +517,16 @@ create table if not exists public.invoices (
   status text not null default 'issued' check (
     status in ('draft', 'issued', 'partially_paid', 'paid', 'overdue', 'void', 'refunded')
   ),
-  issued_at timestamptz default timezone('utc', now()),
+  issued_at timestamptz default now(),
   paid_at timestamptz,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists idx_invoices_client_status on public.invoices (client_id, status, due_date);
 create index if not exists idx_invoices_project on public.invoices (project_id);
 
+drop trigger if exists trg_invoices_updated_at on public.invoices;
 create trigger trg_invoices_updated_at
   before update on public.invoices
   for each row execute function public.set_updated_at();
@@ -526,13 +559,14 @@ create table if not exists public.payments (
   receipt_number text unique,
   verified_at timestamptz,
   failure_reason text not null default '',
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists idx_payments_invoice on public.payments (invoice_id, created_at desc);
 create index if not exists idx_payments_client on public.payments (client_id, created_at desc);
 
+drop trigger if exists trg_payments_updated_at on public.payments;
 create trigger trg_payments_updated_at
   before update on public.payments
   for each row execute function public.set_updated_at();
@@ -548,11 +582,12 @@ create table if not exists public.payment_events (
   invoice_id uuid references public.invoices(id) on delete set null,
   signature_verified boolean not null default false,
   payload jsonb not null,
-  processed_at timestamptz not null default timezone('utc', now())
+  processed_at timestamptz not null default now()
 );
 
 create index if not exists idx_payment_events_payment on public.payment_events (payment_id, processed_at desc);
 
+drop trigger if exists trg_payment_events_immutable on public.payment_events;
 create trigger trg_payment_events_immutable
   before update or delete on public.payment_events
   for each row execute function public.prevent_immutable_mutation();
@@ -567,12 +602,13 @@ create table if not exists public.refunds (
   reason text not null default '',
   status text not null default 'pending' check (status in ('pending', 'processed', 'failed')),
   initiated_by uuid not null references auth.users(id) on delete restrict,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists idx_refunds_payment on public.refunds (payment_id);
 
+drop trigger if exists trg_refunds_updated_at on public.refunds;
 create trigger trg_refunds_updated_at
   before update on public.refunds
   for each row execute function public.set_updated_at();
@@ -585,7 +621,7 @@ create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = pg_catalog, public
 as $$
 begin
   insert into public.profiles (id, email, full_name)
@@ -620,7 +656,7 @@ create or replace function public.respond_to_proposal_version(
 returns public.proposals
 language plpgsql
 security definer
-set search_path = public
+set search_path = pg_catalog, public
 as $$
 declare
   v_proposal public.proposals;
@@ -649,7 +685,7 @@ begin
     raise exception 'Proposal version mismatch: expected %, found %', p_expected_version, v_proposal.current_version;
   end if;
 
-  if v_proposal.expires_at is not null and v_proposal.expires_at < timezone('utc', now()) and p_decision = 'accepted' then
+  if v_proposal.expires_at is not null and v_proposal.expires_at < now() and p_decision = 'accepted' then
     raise exception 'Proposal has expired and cannot be accepted';
   end if;
 
@@ -676,7 +712,7 @@ begin
   set
     status = v_next_status,
     accepted_version = case when p_decision = 'accepted' then v_proposal.current_version else accepted_version end,
-    accepted_at = case when p_decision = 'accepted' then timezone('utc', now()) else accepted_at end,
+    accepted_at = case when p_decision = 'accepted' then now() else accepted_at end,
     client_feedback = coalesce(nullif(p_note, ''), client_feedback)
   where id = v_proposal.id
   returning * into v_proposal;
@@ -684,3 +720,5 @@ begin
   return v_proposal;
 end;
 $$;
+
+commit;

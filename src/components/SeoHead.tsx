@@ -26,11 +26,7 @@ export function SeoHead({ title, description, path, noIndex = false, structuredD
   useEffect(() => {
     const fullTitle = title.includes(SITE_CONFIG.brandName) ? title : `${title} | ${SITE_CONFIG.brandName}`;
     const canonicalPath = path.startsWith('/') ? path : `/${path}`;
-    const origin =
-      typeof window !== 'undefined' && window.location.origin && !window.location.origin.includes('localhost')
-        ? window.location.origin
-        : SITE_CONFIG.siteUrl;
-    const canonicalUrl = `${origin}${canonicalPath}`;
+    const canonicalUrl = new URL(canonicalPath, SITE_CONFIG.siteUrl).href;
 
     document.title = fullTitle;
 
@@ -40,6 +36,10 @@ export function SeoHead({ title, description, path, noIndex = false, structuredD
     upsertMeta('meta[property="og:title"]', 'property', 'og:title', fullTitle);
     upsertMeta('meta[property="og:description"]', 'property', 'og:description', description);
     upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    const preview = new URL('/social-preview.png', SITE_CONFIG.siteUrl).href;
+    upsertMeta('meta[property="og:image"]', 'property', 'og:image', preview);
+    upsertMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', 'ALGOTECH software engineering');
+    upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', preview);
 
     upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', fullTitle);
     upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);

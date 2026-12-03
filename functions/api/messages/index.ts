@@ -1,4 +1,6 @@
 import { sendNewMessageNotification } from '../emailNotifications.ts';
+import { validateClientReference } from '../../_lib/clientReferences.ts';
+import { validateAttachmentMetadata } from '../../../shared/platform.ts';
 import {
   cleanMultiLine,
   cleanSingleLine,
@@ -10,19 +12,11 @@ import {
   parseJsonBody,
 } from '../../_lib/http.ts';
 import {
-  createNotificationRecord,
-  listAdminRecipientEmails,
   requireAuth,
   type PlatformEnv,
   type PlatformTestContext,
 } from '../../_lib/supabase.ts';
 
-interface AttachmentInput {
-  objectPath: string;
-  fileName: string;
-  mimeType: string;
-  sizeBytes: number;
-}
 
 export async function onRequest(
   context: { request: Request; env: PlatformEnv } & PlatformTestContext,
@@ -141,6 +135,8 @@ export async function onRequest(
   }
 
   let conversationId = isUuid(bodyRes.data.conversationId) ? bodyRes.data.conversationId : null;
+  let projectId: string | null = null;
+  const subject = cleanSingleLine(bodyRes.data.subject, 160) || 'Project & Service Conversation';
   let targetClientId = actor.userId;
 
   if (conversationId) {
@@ -165,96 +161,120 @@ export async function onRequest(
       targetClientId = bodyRes.data.clientId;
     }
 
-    const projectId = isUuid(bodyRes.data.projectId) ? bodyRes.data.projectId : null;
-    if (projectId) {
-      const { data: projectRow } = await adminClient
-        .from('projects')
-        .select('id, client_id')
-        .eq('id', projectId)
-        .maybeSingle<{ id: string; client_id: string }>();
-      if (!projectRow || (actor.role !== 'admin' && projectRow.client_id !== actor.userId)) {
-        return errorResponse(403, 'FORBIDDEN', 'Invalid or unauthorized project reference.', correlationId);
-      }
+    const projectRef = await validateClientReference(adminClient, 'projects', bodyRes.data.projectId, targetClientId);
+    if (!projectRef.ok) {
+      return errorResponse(
+        projectRef.status === 400 && actor.role !== 'admin' ? 403 : projectRef.status,
+        projectRef.status === 400 && actor.role !== 'admin' ? 'FORBIDDEN' : projectRef.code,
+        projectRef.message,
+        correlationId,
+      );
     }
-
-    const subject = cleanSingleLine(bodyRes.data.subject, 160) || 'Project & Service Conversation';
-    const { data: createdConv, error: createErr } = await adminClient
-      .from('conversations')
-      .insert({
-        client_id: targetClientId,
-        project_id: projectId,
-        subject,
-        status: 'open',
-        created_by: actor.userId,
-        last_message_at: new Date().toISOString(),
-      })
-      .select('id, client_id, subject')
-      .single<{ id: string; client_id: string; subject: string }>();
-
-    if (createErr || !createdConv) {
-      return errorResponse(500, 'CONVERSATION_CREATE_FAILED', 'Unable to start conversation.', correlationId);
-    }
-    conversationId = createdConv.id;
+    projectId = projectRef.id;
   }
 
-  const nowIso = new Date().toISOString();
-  const { data: insertedMessage, error: insertErr } = await adminClient
-    .from('messages')
-    .insert({
-      conversation_id: conversationId,
-      sender_id: actor.userId,
-      sender_role: actor.role,
-      body: messageBody,
-    })
-    .select('id, conversation_id, sender_id, sender_role, body, read_at, created_at')
-    .single();
+  // Validate every attachment before creating the message.
+  const validatedAttachments: Array<{
+    objectPath: string;
+    fileName: string;
+    mimeType: string;
+    sizeBytes: number;
+  }> = [];
 
-  if (insertErr || !insertedMessage) {
+  if (bodyRes.data.attachments !== undefined) {
+    if (!Array.isArray(bodyRes.data.attachments) || bodyRes.data.attachments.length > 5) {
+      return errorResponse(400, 'INVALID_ATTACHMENTS', 'A maximum of five valid attachments is allowed.', correlationId);
+    }
+
+    for (const raw of bodyRes.data.attachments) {
+      if (!raw || typeof raw !== 'object') {
+        return errorResponse(400, 'INVALID_ATTACHMENT', 'Invalid attachment metadata.', correlationId);
+      }
+
+      const att = raw as Record<string, unknown>;
+      const fileName = cleanSingleLine(att.fileName, 160);
+      const mimeType = cleanSingleLine(att.mimeType, 100);
+      const sizeBytes = att.sizeBytes;
+
+      if (typeof att.objectPath !== 'string' || typeof sizeBytes !== 'number') {
+        return errorResponse(400, 'INVALID_ATTACHMENT', 'Invalid attachment metadata.', correlationId);
+      }
+
+      const check = validateAttachmentMetadata({ fileName, mimeType, sizeBytes });
+      if (!check.valid) {
+        return errorResponse(400, 'INVALID_ATTACHMENT', check.reason, correlationId);
+      }
+
+      const objectPath = att.objectPath;
+      const pathParts = objectPath.split('/');
+      const filePart = pathParts[2] ?? '';
+      const generatedNameMatch = filePart.match(
+        /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})-(.+)$/i,
+      );
+
+      if (
+        pathParts.length !== 3 ||
+        pathParts[0] !== targetClientId ||
+        pathParts[1] !== conversationId ||
+        !generatedNameMatch ||
+        generatedNameMatch[2] !== check.sanitizedName
+      ) {
+        return errorResponse(400, 'INVALID_ATTACHMENT_PATH', 'Attachment storage path is invalid.', correlationId);
+      }
+
+      const { data: storedFiles, error: storageError } = await adminClient.storage
+        .from('message-attachments')
+        .list(`${targetClientId}/${conversationId}`, {
+          search: filePart,
+          limit: 10,
+        });
+
+      if (storageError) {
+        return errorResponse(500, 'ATTACHMENT_VERIFY_FAILED', 'Unable to verify uploaded attachment.', correlationId);
+      }
+
+      const storedFile = storedFiles?.find(
+        (file) => file.name === filePart && file.id !== null,
+      );
+
+      if (!storedFile) {
+        return errorResponse(400, 'ATTACHMENT_NOT_UPLOADED', 'Attachment upload could not be verified.', correlationId);
+      }
+
+      const storedSize = Number(storedFile.metadata?.size);
+      const storedMimeType = typeof storedFile.metadata?.mimetype === 'string'
+        ? storedFile.metadata.mimetype.toLowerCase()
+        : '';
+
+      if (
+        !Number.isFinite(storedSize) ||
+        storedSize !== sizeBytes ||
+        storedMimeType !== mimeType.toLowerCase()
+      ) {
+        return errorResponse(400, 'ATTACHMENT_METADATA_MISMATCH', 'Uploaded attachment metadata does not match the submitted file.', correlationId);
+      }
+
+      validatedAttachments.push({
+        objectPath,
+        fileName: check.sanitizedName,
+        mimeType: mimeType.toLowerCase(),
+        sizeBytes,
+      });
+    }
+  }
+
+  const { data: insertedMessage, error: insertErr } = await adminClient.rpc('deliver_portal_message', {
+    p_actor_id: actor.userId, p_client_id: targetClientId, p_conversation_id: conversationId,
+    p_project_id: projectId, p_subject: subject, p_body: messageBody, p_attachments: validatedAttachments,
+  });
+
+  if (insertErr || !isUuid(insertedMessage?.id) || !isUuid(insertedMessage.conversation_id)) {
     return errorResponse(500, 'MESSAGE_SEND_FAILED', 'Unable to deliver message.', correlationId);
   }
-
-  await adminClient.from('conversations').update({ last_message_at: nowIso }).eq('id', conversationId);
-
-  if (Array.isArray(bodyRes.data.attachments) && bodyRes.data.attachments.length > 0) {
-    const validAttachments = (bodyRes.data.attachments as AttachmentInput[])
-      .slice(0, 5)
-      .filter(
-        (att) =>
-          att &&
-          typeof att.objectPath === 'string' &&
-          att.objectPath.startsWith(`${targetClientId}/${conversationId}/`) &&
-          typeof att.fileName === 'string' &&
-          typeof att.mimeType === 'string' &&
-          typeof att.sizeBytes === 'number',
-      );
-
-    if (validAttachments.length > 0) {
-      await adminClient.from('message_attachments').insert(
-        validAttachments.map((att) => ({
-          message_id: String((insertedMessage as { id: string }).id),
-          conversation_id: conversationId,
-          uploader_id: actor.userId,
-          object_path: att.objectPath,
-          file_name: cleanSingleLine(att.fileName, 120),
-          mime_type: cleanSingleLine(att.mimeType, 100),
-          size_bytes: Math.trunc(att.sizeBytes),
-        })),
-      );
-    }
-  }
+  conversationId = insertedMessage.conversation_id;
 
   const portalBase = context.env.PUBLIC_PORTAL_URL || 'https://algotech-website.pages.dev';
   if (actor.role === 'admin') {
-    await createNotificationRecord(adminClient, {
-      userId: targetClientId,
-      type: 'new_message',
-      title: 'New message from ALGOTECH',
-      body: messageBody.slice(0, 140),
-      linkPath: `/client/messages?conversationId=${conversationId}`,
-      entityType: 'conversation',
-      entityId: conversationId,
-    });
-
     const { data: clientProfile } = await adminClient
       .from('profiles')
       .select('email, full_name')
@@ -273,21 +293,6 @@ export async function onRequest(
         correlationId,
       });
     }
-  } else {
-    const admins = await listAdminRecipientEmails(adminClient);
-    await Promise.all(
-      admins.map((admin) =>
-        createNotificationRecord(adminClient, {
-          userId: admin.userId,
-          type: 'new_message',
-          title: `New message from ${actor.fullName}`,
-          body: messageBody.slice(0, 140),
-          linkPath: `/admin/messages?conversationId=${conversationId}`,
-          entityType: 'conversation',
-          entityId: conversationId,
-        }),
-      ),
-    );
   }
 
   return jsonResponse({ ok: true, message: insertedMessage, conversationId }, 201, correlationId);

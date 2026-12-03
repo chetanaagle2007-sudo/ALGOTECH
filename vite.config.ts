@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
@@ -195,9 +197,16 @@ function attachLocalApiMiddleware(
           webResponse.headers.forEach((value, key) => {
             res.setHeader(key, value);
           });
-          const payloadBytes = Buffer.from(await webResponse.arrayBuffer());
-          res.end(payloadBytes);
+          if (webResponse.body) {
+            await pipeline(Readable.fromWeb(webResponse.body), res);
+          } else {
+            res.end();
+          }
         } catch {
+          if (res.headersSent || res.destroyed) {
+            res.destroy();
+            return;
+          }
           res.statusCode = 500;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.end(JSON.stringify({ ok: false, code: 'LOCAL_SERVER_ERROR', message: 'Local API middleware error.' }));

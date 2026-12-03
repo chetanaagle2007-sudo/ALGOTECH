@@ -5,7 +5,7 @@ import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formSt
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { apiFetch } from '@/lib/platformApi';
 import { subscribeToConversation } from '@/lib/supabaseClient';
 import { cn } from '@/lib/utils';
@@ -377,7 +377,7 @@ export function MessagesWorkspace({
                     </button>
                   )}
                   {msg.read_at && isMine && (
-                    <span className="mt-0.5 text-[10px] text-[#64748B]">Read</span>
+                    <span className="mt-0.5 text-[10px] text-slate-muted">Read</span>
                   )}
                 </div>
               );
@@ -403,7 +403,7 @@ export function MessagesWorkspace({
                 <input type="file" multiple className="sr-only" onChange={handleSelectFiles} />
               </label>
             ) : (
-              <span className="text-xs text-[#64748B]">Create thread first to attach private files.</span>
+              <span className="text-xs text-slate-muted">Create thread first to attach private files.</span>
             )}
 
             <Button type="submit" size="md" variant="primary" disabled={sending || !bodyText.trim()}>

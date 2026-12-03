@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   ArrowRight,
-  CheckCircle2,
   Compass,
   Layers,
   MessageSquare,
@@ -17,7 +16,6 @@ import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { ServiceIcon } from '@/components/ui/ServiceIcon';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { HeroNetworkVisual } from '@/components/visuals/HeroNetworkVisual';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
 import { ProjectModal } from '@/components/projects/ProjectModal';
 import { PROJECTS, type ProjectItem } from '@/data/projects';
@@ -94,62 +92,42 @@ export default function HomePage() {
         structuredData={structuredData}
       />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-[#1E293B]/70 bg-[#090B10]">
-        <div className="bg-radial-glow pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="bg-tech-grid pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
-
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/35 bg-[#10B981]/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#34D399]">
-                <span className="h-2 w-2 rounded-full bg-[#34D399]" aria-hidden="true" />
-                Software Engineering &amp; Technology Solutions
-              </div>
-
-              <h1 className="mt-6 font-display text-4xl font-bold leading-[1.08] text-[#F8FAFC] sm:text-5xl lg:text-[3.5rem]">
-                Turning Ideas Into{' '}
-                <span className="bg-gradient-to-r from-[#10B981] to-[#34D399] bg-clip-text text-transparent">
-                  Intelligent Software.
-                </span>
-              </h1>
-
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-[#94A3B8] sm:text-lg">
-                We design and develop modern digital solutions that help businesses innovate, operate smarter and grow with confidence.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <LinkButton to="/quote" size="lg" variant="primary" className="w-full sm:w-auto">
-                  Start Your Project
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </LinkButton>
-                <LinkButton to="/services" size="lg" variant="secondary" className="w-full sm:w-auto">
-                  Explore Our Services
-                </LinkButton>
-                <LinkButton to="/client/login" size="lg" variant="outline" className="w-full sm:w-auto">
-                  Client Portal
-                </LinkButton>
-              </div>
-
-              <div className="mt-10 grid grid-cols-1 gap-3 border-t border-[#1E293B] pt-6 text-xs text-[#94A3B8] sm:grid-cols-3">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
-                  <span>Full-Stack Web &amp; Mobile</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
-                  <span>Practical AI &amp; Automation</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
-                  <span>India &amp; Global Delivery</span>
-                </div>
-              </div>
+      <section className="border-b border-[#263449] bg-obsidian">
+        <div className="mx-auto grid max-w-7xl items-end gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,0.82fr)] lg:gap-12 lg:py-28">
+          <div className="min-w-0">
+            <p className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-bright">
+              <span className="h-px w-8 bg-emerald" aria-hidden="true" />
+              Software engineering for service businesses
+            </p>
+            <h1 className="max-w-[12ch] text-balance font-display text-[clamp(2.65rem,7vw,6.25rem)] font-semibold leading-[0.99] tracking-[-0.06em] text-ink">
+              Software built for the <span className="text-emerald-bright">work you do.</span>
+            </h1>
+            <p className="mt-7 max-w-xl text-base leading-relaxed text-slate-muted sm:text-lg">
+              We build websites, client portals and automations around the way your team sells, delivers and supports its services.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <LinkButton to="/quote" size="lg">Discuss your project <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></LinkButton>
+              <LinkButton to="/projects" size="lg" variant="outline">Explore our work</LinkButton>
             </div>
-
-            <div className="lg:col-span-6">
-              <HeroNetworkVisual />
-            </div>
+          </div>
+          <div className="min-w-0 border-y border-[#29384c] bg-navy px-4 py-5 sm:px-6 lg:p-8">
+            <h2 className="font-display text-xl font-semibold text-ink">From enquiry to delivery</h2>
+            <dl className="mt-6">
+              {[
+                ['Enquiries', 'Collect requests and give your team a place to review them.', Compass],
+                ['Client workspaces', 'Keep milestones, documents and decisions together.', Layers],
+                ['Handoffs', 'Connect the records your team uses to deliver the work.', Wrench],
+              ].map(([label, description, Icon]) => {
+                const WorkflowIcon = Icon as typeof Compass;
+                return (
+                  <div key={String(label)} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 border-t border-[#35465a] py-4">
+                    <WorkflowIcon className="row-span-2 mt-0.5 h-5 w-5 text-emerald-bright" aria-hidden="true" />
+                    <dt className="font-display text-base font-semibold text-ink">{String(label)}</dt>
+                    <dd className="mt-1 text-sm leading-relaxed text-slate-muted">{String(description)}</dd>
+                  </div>
+                );
+              })}
+            </dl>
           </div>
         </div>
       </section>

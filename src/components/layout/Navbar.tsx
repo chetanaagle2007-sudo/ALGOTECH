@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, X, ArrowRight, UserCheck } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { LinkButton } from '@/components/ui/Button';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { SITE_CONFIG } from '@/data/site';
 import { cn } from '@/lib/utils';
 
@@ -13,6 +13,7 @@ export function Navbar() {
   const { user, role } = useAuth();
   const currentPathKey = `${location.pathname}${location.hash}`;
   const mobileMenuOpen = openPathKey === currentPathKey;
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   const portalTarget = user ? (role === 'admin' ? '/admin/dashboard' : '/client/dashboard') : '/client/login';
   const portalLabel = user ? (role === 'admin' ? 'Admin' : 'Portal') : 'Client Login';
@@ -23,6 +24,7 @@ export function Navbar() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpenPathKey(null);
+        menuButton.current?.focus();
       }
     };
 
@@ -31,7 +33,7 @@ export function Navbar() {
   }, [mobileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#1E293B]/80 bg-[#090B10]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#263449] bg-obsidian">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-6 lg:px-8">
         <Link
           to="/"
@@ -42,7 +44,7 @@ export function Navbar() {
           <span className="sr-only">Home</span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-1 xl:flex">
           {SITE_CONFIG.navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -62,7 +64,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2.5 lg:flex">
+        <div className="hidden items-center gap-2.5 xl:flex">
           <LinkButton to={portalTarget} size="sm" variant="secondary">
             <UserCheck className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
             {portalLabel}
@@ -75,11 +77,12 @@ export function Navbar() {
 
         <button
           type="button"
+          ref={menuButton}
           onClick={() => setOpenPathKey((prev) => (prev === currentPathKey ? null : currentPathKey))}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation-drawer"
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#1E293B] bg-[#101827] text-[#F8FAFC] transition-colors hover:border-[#10B981]/50 lg:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#1E293B] bg-[#101827] text-[#F8FAFC] transition-colors hover:border-[#10B981]/50 xl:hidden"
         >
           {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
         </button>
@@ -88,7 +91,7 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div
           id="mobile-navigation-drawer"
-          className="border-t border-[#1E293B] bg-[#090B10] px-4 py-4 lg:hidden"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[#1E293B] bg-[#090B10] px-4 py-4 xl:hidden"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {SITE_CONFIG.navItems.map((item) => (

@@ -7,7 +7,7 @@ import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { LinkButton } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { apiFetch } from '@/lib/platformApi';
 
 interface DashboardProposal {
@@ -39,6 +39,7 @@ interface DashboardInvoice {
 export default function ClientDashboardPage() {
   const { profile, unreadNotifications } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [incomplete, setIncomplete] = useState(false);
   const [proposals, setProposals] = useState<DashboardProposal[]>([]);
   const [projects, setProjects] = useState<DashboardProject[]>([]);
   const [invoices, setInvoices] = useState<DashboardInvoice[]>([]);
@@ -55,6 +56,7 @@ export default function ClientDashboardPage() {
       apiFetch<{ total: number }>('/api/client/enquiries?limit=1'),
     ]).then(([propRes, projRes, invRes, msgRes, enqRes]) => {
       if (!active) return;
+      setIncomplete([propRes, projRes, invRes, msgRes, enqRes].some((response) => !response.ok));
       if (propRes.ok && propRes.data) setProposals(propRes.data.proposals);
       if (projRes.ok && projRes.data) setProjects(projRes.data.projects);
       if (invRes.ok && invRes.data) setInvoices(invRes.data.invoices);
@@ -84,27 +86,25 @@ export default function ClientDashboardPage() {
           </LinkButton>
         }
       >
-        {/* KPI Strip (Strictly real database counts) */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {incomplete && <p role="alert" className="mb-4 text-sm text-amber-300">Some workspace summaries could not be loaded. Open the relevant workspace to retry.</p>}
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#29384c] bg-[#29384c] xl:grid-cols-5">
           {[
-            { label: 'Active Projects', value: projects.length, to: '/client/projects', icon: FolderKanban },
-            { label: 'Pending Proposals', value: pendingProposals.length, to: '/client/proposals', icon: FileCheck2 },
-            { label: 'Open Invoices', value: unpaidInvoices.length, to: '/client/invoices', icon: Receipt },
-            { label: 'Conversations', value: conversationCount, to: '/client/messages', icon: MessageSquare },
+            { label: 'Recent projects', value: projects.length, to: '/client/projects', icon: FolderKanban },
+            { label: 'Recent pending proposals', value: pendingProposals.length, to: '/client/proposals', icon: FileCheck2 },
+            { label: 'Recent open invoices', value: unpaidInvoices.length, to: '/client/invoices', icon: Receipt },
+            { label: 'Recent conversations', value: conversationCount, to: '/client/messages', icon: MessageSquare },
             { label: 'Unread Alerts', value: unreadNotifications, to: '/client/notifications', icon: Bell },
           ].map((stat) => {
             const Icon = stat.icon;
             return (
-              <Link key={stat.label} to={stat.to}>
-                <SurfaceCard interactive className="p-4">
-                  <div className="flex items-center justify-between text-[#94A3B8]">
-                    <span className="text-xs font-medium">{stat.label}</span>
-                    <Icon className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
-                  </div>
-                  <p className="mt-2 font-display text-2xl font-bold text-[#F8FAFC]">
-                    {loading ? '—' : stat.value}
-                  </p>
-                </SurfaceCard>
+              <Link key={stat.label} to={stat.to} className="min-w-0 bg-navy p-3 transition-colors last:col-span-2 hover:bg-[#142238] focus-visible:outline-offset-[-2px] sm:p-5 xl:last:col-span-1">
+                <div className="flex items-start justify-between gap-2 text-slate-muted">
+                  <span className="text-xs font-medium">{stat.label}</span>
+                  <Icon className="size-4 shrink-0 text-emerald-bright" aria-hidden="true" />
+                </div>
+                <p className="mt-3 font-display text-2xl font-semibold text-ink tabular-nums">
+                  {loading || (incomplete && stat.label !== 'Unread Alerts') ? '—' : stat.value}
+                </p>
               </Link>
             );
           })}
