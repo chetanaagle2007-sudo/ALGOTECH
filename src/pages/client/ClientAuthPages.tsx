@@ -23,22 +23,22 @@ function AuthCardShell({
 }) {
   const { configured } = useAuth();
   return (
-    <main className="grid min-h-dvh place-items-center bg-obsidian px-5 py-10 sm:px-8">
-      <div className="grid w-full max-w-5xl gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:items-center md:gap-14">
-        <div className="min-w-0">
-          <Link to="/" className="rounded-xl p-1">
+    <main className="grid min-h-dvh place-items-center bg-obsidian px-4 py-6 sm:px-8 sm:py-10">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-lg border border-line md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <div className="architecture-grid min-w-0 border-b border-line p-5 sm:p-9 md:border-r md:border-b-0 md:p-12">
+          <Link to="/" className="inline-flex min-h-11 items-center rounded-md">
             <BrandLogo />
           </Link>
-          <span className="mt-7 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-bright">
+          <span className="mt-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-bright md:mt-12">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             {badge}
           </span>
-          <h1 className="mt-4 max-w-[16ch] text-balance font-display text-3xl leading-tight font-semibold text-ink sm:text-5xl">{title}</h1>
-          <p className="mt-4 max-w-sm text-base leading-relaxed text-slate-muted">{subtitle}</p>
+          <h1 className="mt-3 max-w-[16ch] text-balance font-display text-3xl leading-tight font-semibold text-ink sm:text-5xl">{title}</h1>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-muted sm:text-base">{subtitle}</p>
         </div>
 
-        <div className="min-w-0">
-        <SurfaceCard className="p-5 sm:p-8">
+        <div className="min-w-0 bg-panel p-4 sm:p-8">
+        <SurfaceCard className="border-0 bg-transparent p-0 sm:p-0">
           {!configured && (
             <div className="mb-5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs leading-relaxed text-amber-200">
               <div className="flex items-start gap-2.5">
@@ -288,6 +288,7 @@ export function ClientRegisterPage() {
               {submitting ? 'Creating account...' : 'Create Client Account'}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
+            <p className="text-sm text-slate-muted">Review our <Link to="/privacy-policy" className="text-emerald-bright underline">Privacy Policy</Link> and <Link to="/terms" className="text-emerald-bright underline">Terms &amp; Conditions</Link> before registering.</p>
           </form>
         )}
 

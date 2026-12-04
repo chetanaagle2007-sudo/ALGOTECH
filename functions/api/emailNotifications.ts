@@ -1,3 +1,4 @@
+import { outboundPaused, type OutboundEnv } from '../_lib/outbound.ts';
 import {
   createBrevoEmailProvider,
   isSafeEmailAddress,
@@ -17,7 +18,7 @@ import {
   type RenderedEmail,
 } from './emailTemplates.ts';
 
-export interface NotificationEnv {
+export interface NotificationEnv extends OutboundEnv {
   BREVO_API_KEY?: string;
   CONTACT_SENDER_EMAIL?: string;
   CONTACT_RECIPIENT_EMAIL?: string;
@@ -72,6 +73,7 @@ async function dispatchRenderedEmail(params: {
   formType?: string;
   provider?: EmailProvider;
 }): Promise<NotificationSendResult> {
+  if (outboundPaused(params.env)) return { sent: false, skipped: true };
   const cleanRecipient = stripWrappingQuotes(params.recipient.email);
   if (!cleanRecipient) {
     return { sent: false, skipped: true, configError: 'missing_config' };

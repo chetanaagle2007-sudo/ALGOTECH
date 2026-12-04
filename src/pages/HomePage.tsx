@@ -7,18 +7,19 @@ import {
   Rocket,
   Shield,
   Sparkles,
-  Wrench,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SeoHead } from '@/components/SeoHead';
 import { LinkButton } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { DeliveryBlueprint } from '@/components/visuals/DeliveryBlueprint';
 import { ServiceIcon } from '@/components/ui/ServiceIcon';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
 import { ProjectModal } from '@/components/projects/ProjectModal';
 import { PROJECTS, type ProjectItem } from '@/data/projects';
+import { PUBLIC_ORIGIN, servicePath } from '@/data/publicRoutes';
 import { SERVICES } from '@/data/services';
 import { SITE_CONFIG } from '@/data/site';
 import { TECHNOLOGY_CATEGORIES } from '@/data/technology';
@@ -80,7 +81,7 @@ export default function HomePage() {
     '@type': 'Organization',
     name: SITE_CONFIG.brandName,
     description: SITE_CONFIG.positioning,
-    url: SITE_CONFIG.siteUrl,
+    url: PUBLIC_ORIGIN,
   };
 
   return (
@@ -92,43 +93,25 @@ export default function HomePage() {
         structuredData={structuredData}
       />
 
-      <section className="border-b border-[#263449] bg-obsidian">
-        <div className="mx-auto grid max-w-7xl items-end gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,0.82fr)] lg:gap-12 lg:py-28">
+      <section className="border-b border-line bg-obsidian">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-18 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 lg:py-22">
           <div className="min-w-0">
             <p className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-bright">
               <span className="h-px w-8 bg-emerald" aria-hidden="true" />
               Software engineering for service businesses
             </p>
-            <h1 className="max-w-[12ch] text-balance font-display text-[clamp(2.65rem,7vw,6.25rem)] font-semibold leading-[0.99] tracking-[-0.06em] text-ink">
-              Software built for the <span className="text-emerald-bright">work you do.</span>
+            <h1 className="max-w-[13ch] text-balance font-display text-[clamp(2.75rem,6.8vw,6rem)] font-semibold leading-[0.99] tracking-[-0.06em] text-ink">
+              Build software that <span className="text-emerald-bright">moves the work forward.</span>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-relaxed text-slate-muted sm:text-lg">
-              We build websites, client portals and automations around the way your team sells, delivers and supports its services.
+              We design and build the tools that connect your website, client workspace and day-to-day operations.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <LinkButton to="/quote" size="lg">Discuss your project <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></LinkButton>
               <LinkButton to="/projects" size="lg" variant="outline">Explore our work</LinkButton>
             </div>
           </div>
-          <div className="min-w-0 border-y border-[#29384c] bg-navy px-4 py-5 sm:px-6 lg:p-8">
-            <h2 className="font-display text-xl font-semibold text-ink">From enquiry to delivery</h2>
-            <dl className="mt-6">
-              {[
-                ['Enquiries', 'Collect requests and give your team a place to review them.', Compass],
-                ['Client workspaces', 'Keep milestones, documents and decisions together.', Layers],
-                ['Handoffs', 'Connect the records your team uses to deliver the work.', Wrench],
-              ].map(([label, description, Icon]) => {
-                const WorkflowIcon = Icon as typeof Compass;
-                return (
-                  <div key={String(label)} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 border-t border-[#35465a] py-4">
-                    <WorkflowIcon className="row-span-2 mt-0.5 h-5 w-5 text-emerald-bright" aria-hidden="true" />
-                    <dt className="font-display text-base font-semibold text-ink">{String(label)}</dt>
-                    <dd className="mt-1 text-sm leading-relaxed text-slate-muted">{String(description)}</dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </div>
+          <DeliveryBlueprint />
         </div>
       </section>
 
@@ -191,7 +174,7 @@ export default function HomePage() {
                   <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[#94A3B8]">{service.shortSummary}</p>
                   <div className="mt-5 border-t border-[#1E293B] pt-4">
                     <Link
-                      to={`/services#${service.slug}`}
+                      to={servicePath(service.slug)}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#34D399] transition-colors hover:text-[#F8FAFC]"
                     >
                       Learn More
@@ -339,36 +322,15 @@ export default function HomePage() {
             description="Predictable software delivery comes from disciplined planning, clean engineering, rigorous QA, and dependable post-launch care."
           />
 
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-9 divide-y divide-line border-y border-line">
             {PROCESS_STEPS.map((item) => (
-              <SurfaceCard key={item.step} className="relative flex flex-col justify-between">
-                <div>
-                  <span className="font-mono text-xs font-bold tracking-widest text-[#34D399]">
-                    STEP {item.step}
-                  </span>
-                  <h3 className="mt-2 font-display text-xl font-semibold text-[#F8FAFC]">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">{item.description}</p>
-                </div>
-              </SurfaceCard>
+              <li key={item.step} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 px-1 py-4 sm:grid-cols-[3rem_minmax(8rem,1fr)_2.5fr] sm:items-baseline sm:gap-x-6 sm:py-5">
+                <span className="font-mono text-sm text-emerald-bright" aria-hidden="true">{item.step}</span>
+                <h3 className="font-display text-xl font-semibold text-ink">{item.title}</h3>
+                <p className="col-start-2 mt-1 text-sm leading-relaxed text-slate-muted sm:col-start-auto sm:mt-0">{item.description}</p>
+              </li>
             ))}
-            <SurfaceCard className="flex flex-col justify-between border-[#10B981]/35 bg-[#10B981]/8">
-              <div>
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#34D399]">
-                  <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-                  READY TO BEGIN
-                </span>
-                <h3 className="mt-2 font-display text-xl font-semibold text-[#F8FAFC]">Scope Your Roadmap</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">
-                  Share your goals, timeline, and priorities to receive a structured technical proposal.
-                </p>
-              </div>
-              <div className="mt-4">
-                <LinkButton to="/quote" size="sm" variant="primary" className="w-full">
-                  Request a Quote
-                </LinkButton>
-              </div>
-            </SurfaceCard>
-          </div>
+          </ol>
         </div>
       </section>
 
@@ -410,10 +372,27 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="border-t border-slate-800 bg-obsidian">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.5fr]">
+          <h2 className="max-w-[14ch] text-balance font-display text-4xl font-semibold leading-tight text-ink">Before you start a project</h2>
+          <div className="divide-y divide-slate-800 border-y border-slate-800">
+            {[
+              ['Can we start with a small scope?', 'Yes. Start with the workflow or release you most need to improve. The enquiry is a starting point for agreeing scope, dependencies and delivery.'],
+              ['Can you work with our existing software?', 'Include the tools you already use and how information moves between them. That helps identify what to retain, connect or replace.'],
+              ['What should I include in my brief?', 'Describe the people using the software, the problem they face today, and the outcome you want. Share a budget and timeline if you know them. Keep passwords and private customer records out of the form.'],
+            ].map(([question, answer]) => (
+              <details key={question} className="py-2">
+                <summary className="min-h-11 cursor-pointer content-center py-2 font-medium text-ink">{question}</summary>
+                <p className="max-w-xl pb-4 pl-4 text-sm leading-relaxed text-slate-muted">{answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Final CTA */}
-      <section className="relative overflow-hidden bg-[#101827]/50">
-        <div className="bg-radial-glow pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-24">
+      <section className="border-t border-line bg-panel">
+        <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-24">
           <SectionHeading
             align="center"
             eyebrow="Start Building"

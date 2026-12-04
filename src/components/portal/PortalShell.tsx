@@ -73,7 +73,16 @@ export function PortalShell({
     { label: 'Audit & Settings', to: '/admin/settings', icon: Settings },
   ];
 
-  const navItems = mode === 'admin' ? adminNav : clientNav;
+  const navGroups = mode === 'admin'
+    ? [
+      { title: 'Operations', items: adminNav.slice(0, 6) },
+      { title: 'Finance', items: adminNav.slice(6, 8) },
+      { title: 'Administration', items: adminNav.slice(8) },
+    ]
+    : [
+      { title: 'Your work', items: clientNav.slice(0, 4) },
+      { title: 'Account', items: clientNav.slice(4) },
+    ];
 
   useEffect(() => {
     const dialog = drawer.current;
@@ -95,7 +104,7 @@ export function PortalShell({
   };
 
   const sidebarContent = (
-    <div className="flex min-h-full flex-col justify-between gap-6 bg-navy px-3 py-5">
+    <div className="flex min-h-full flex-col justify-between gap-6 bg-[#0c141f] px-3 py-5">
       <div>
         <div className="flex items-center justify-between px-2">
           <Link to={mode === 'admin' ? '/admin/dashboard' : '/client/dashboard'} onClick={() => setSidebarOpen(false)}>
@@ -113,20 +122,22 @@ export function PortalShell({
           </span>
         </div>
 
-        <nav aria-label={`${mode} portal navigation`} className="mt-6 space-y-1">
-          {navItems.map((item) => {
+        <nav aria-label={`${mode} portal navigation`} className="mt-7 space-y-5">
+          {navGroups.map(({ title: group, items }) => (
+            <div key={group}>
+              <p className="mb-1 px-3 text-xs font-medium text-slate-muted">{group}</p>
+              <ul className="space-y-0.5">
+          {items.map((item) => {
             const Icon = item.icon;
             return (
+              <li key={item.to}>
               <NavLink
-                key={item.to}
                 to={item.to}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-[44px] items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'border border-[#10B981]/35 bg-[#10B981]/12 text-[#34D399]'
-                      : 'text-[#94A3B8] hover:bg-[#101827] hover:text-[#F8FAFC]',
+                    'portal-nav-link flex min-h-11 items-center justify-between gap-2.5 rounded-r-sm px-3 py-2 text-sm font-medium transition-colors',
+                    !isActive && 'text-slate-muted hover:bg-panel hover:text-ink',
                   )
                 }
               >
@@ -140,8 +151,12 @@ export function PortalShell({
                   </span>
                 )}
               </NavLink>
+              </li>
             );
           })}
+              </ul>
+            </div>
+          ))}
         </nav>
       </div>
 
@@ -195,11 +210,11 @@ export function PortalShell({
   );
 
   return (
-    <div className="min-h-screen bg-obsidian text-ink">
+    <div className="min-h-screen bg-[#0b111b] text-ink">
       <a href="#portal-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-emerald focus:px-4 focus:py-3 focus:text-obsidian">Skip to workspace</a>
       <div className="flex min-h-screen">
         {/* Desktop Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-[#1E293B] lg:block">
+        <aside className="hidden w-60 shrink-0 border-r border-line lg:block xl:w-64">
           <div className="sticky top-0 h-screen overflow-y-auto">{sidebarContent}</div>
         </aside>
 
@@ -222,8 +237,8 @@ export function PortalShell({
 
         {/* Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="border-b border-[#263449] bg-navy">
-            <div className={cn('mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-3 px-4 py-5 sm:px-6 lg:px-8',
+          <header className="border-b border-line bg-[#101927]">
+            <div className={cn('mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-4 px-4 py-5 sm:px-6 sm:py-7 lg:px-8',
               actions && 'md:grid-cols-[minmax(0,1fr)_auto_auto]')}>
               <div className="flex min-w-0 items-start gap-3">
                 <button
@@ -238,7 +253,8 @@ export function PortalShell({
                   <Menu className="h-5 w-5" aria-hidden="true" />
                 </button>
                 <div className="min-w-0">
-                  <h1 className="break-words font-display text-xl leading-tight font-semibold text-ink sm:text-3xl">{title}</h1>
+                  <p className="mb-1 text-xs font-medium text-emerald-bright">{mode === 'admin' ? 'Administration' : 'Client workspace'}</p>
+                  <h1 className="break-words font-display text-[1.35rem] leading-tight font-semibold tracking-tight text-ink sm:text-[2.15rem]">{title}</h1>
                   {subtitle && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-muted">{subtitle}</p>}
                 </div>
               </div>

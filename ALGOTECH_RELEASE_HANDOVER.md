@@ -1,6 +1,10 @@
 # ALGOTECH release handover
 
+The public archive recovery rehearsal passed on local PostgreSQL 17.12. The [commercial and legal owner review](docs/project-omega/26_COMMERCIAL_LEGAL_OWNER_REVIEW.md) lists the specific publication decisions still pending.
+
 **Release decision:** Owner-controlled preview verification only. Production launch remains gated on hosted compatibility, security and provider checks.
+
+The [Phase II owner handover](docs/project-omega/20_MANUAL_EXECUTION_HANDOVER.md) supersedes the earlier installation checkpoint and reports the latest local changes and outstanding hosted checks.
 
 ## Implemented scope
 
@@ -25,8 +29,8 @@ The browser and accessibility checks are targeted smoke tests. Production perfor
 
 | Gate | Owner-controlled acceptance |
 | --- | --- |
-| PostgreSQL 17.12 | Run the migration, rollback and concurrency harness with 17.x binaries. Check the exact hosted minor version and all required roles and extensions. |
-| Hosted upgrade | Confirm the owner-reported 0008 baseline. Run the preflight and stop if the payment ledger is populated or any existing foreign keys, policies or admin fingerprints differ from the approved baseline. |
+| PostgreSQL 17.12 | Owner verified hosted version and the 17.12 compatibility harness. |
+| Hosted schema | Owner confirmed 0001–0026 installed with matching historical checksums. Phase II adds no migration. |
 | Auth and Storage | In an isolated preview, verify invitation, confirmation, reset, sign-in and logout with synthetic accounts. Test client separation, grant revocation, historical document download, SHA-256 upload check and exact Storage cleanup. |
 | Razorpay | Use test credentials in the protected runtime. Check checkout reservation, duplicate webhook processing, accepted recovery and no replacement for unresolved orders. Reconcile amounts, receipts, invoices and outbox rows. |
 | Brevo | Use an approved test sender and recipient. Exercise one outbox job, verify provider acceptance and inbox receipt separately, and reconcile ambiguous results without automatically resending. Keep production toggles disabled. |

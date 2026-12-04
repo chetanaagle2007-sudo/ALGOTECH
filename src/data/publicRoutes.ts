@@ -1,0 +1,29 @@
+import { SERVICES } from './services.ts';
+
+export const PUBLIC_ORIGIN = 'https://algotech-website.pages.dev';
+
+export const servicePath = (slug: string) => `/services/${slug}`;
+const loadService = () => import('@/pages/ServiceDetailPage');
+
+export const publicPages: Record<string, () => Promise<{ default: React.ComponentType }>> = {
+  '/': () => import('@/pages/HomePage'),
+  '/about': () => import('@/pages/AboutPage'),
+  '/services': () => import('@/pages/ServicesPage'),
+  '/projects': () => import('@/pages/ProjectsPage'),
+  '/technology': () => import('@/pages/TechnologyPage'),
+  '/contact': () => import('@/pages/ContactPage'),
+  '/quote': () => import('@/pages/QuotePage'),
+  '/privacy-policy': () => import('@/pages/PrivacyPolicyPage'),
+  '/terms': () => import('@/pages/TermsPage'),
+  '/refund-policy': () => import('@/pages/RefundPolicyPage'),
+  '/delivery-policy': () => import('@/pages/DeliveryPolicyPage'),
+  ...Object.fromEntries(SERVICES.map(({ slug }) => [servicePath(slug), loadService])),
+};
+
+export const portalPaths = [
+  '/workspace', '/client/login', '/client/register', '/client/forgot-password', '/client/reset-password',
+  '/client/dashboard', '/client/profile', '/client/messages', '/client/proposals', '/client/projects',
+  '/client/invoices', '/client/notifications', '/client/trust',
+  '/admin', '/admin/login', '/admin/dashboard', '/admin/clients', '/admin/enquiries', '/admin/messages',
+  '/admin/proposals', '/admin/projects', '/admin/invoices', '/admin/payments', '/admin/settings', '/admin/notifications',
+] as const;

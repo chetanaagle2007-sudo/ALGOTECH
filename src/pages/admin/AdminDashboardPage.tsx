@@ -79,18 +79,20 @@ export default function AdminDashboardPage() {
       <SeoHead title="Admin Overview" description="ALGOTECH administration dashboard." path="/admin/dashboard" noIndex />
       <PortalShell mode="admin" title="Operations overview" subtitle="Review intake, active delivery, and outstanding balances">
         {error && (
-          <SurfaceCard className="mb-6 border-rose-500/35 bg-rose-500/10 p-4 text-xs text-rose-200">{error}</SurfaceCard>
+          <SurfaceCard role="alert" className="mb-6 border-rose-500/35 bg-rose-500/10 p-4 text-sm text-rose-200">{error}</SurfaceCard>
         )}
 
         {loading ? (
           <p role="status" className="py-12 text-center text-sm text-slate-muted">Loading operations overview…</p>
         ) : metrics ? (
           <>
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#29384c] bg-[#29384c] lg:grid-cols-4">
+            <section aria-labelledby="admin-work-queue">
+            <h2 id="admin-work-queue" className="mb-3 font-display text-xl font-semibold text-ink">Work queue</h2>
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
               {cards.map((c) => {
                 const Icon = c.icon;
                 return (
-                  <Link key={c.label} to={c.to} className="min-w-0 bg-navy p-3 transition-colors last:col-span-2 hover:bg-[#142238] focus-visible:outline-offset-[-2px] sm:p-5">
+                  <Link key={c.label} to={c.to} className="min-w-0 bg-panel p-4 transition-colors last:col-span-2 hover:bg-[#172e38] focus-visible:outline-offset-[-2px] sm:p-5">
                     <div className="flex items-start justify-between gap-2 text-slate-muted">
                       <span className="text-xs font-medium">{c.label}</span>
                       <Icon className="size-4 shrink-0 text-emerald-bright" aria-hidden="true" />
@@ -100,11 +102,12 @@ export default function AdminDashboardPage() {
                 );
               })}
             </div>
+            </section>
 
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <SurfaceCard>
-                <h2 className="border-b border-[#1E293B] pb-3 font-display text-base font-semibold text-[#F8FAFC]">
-                  Financial Summary (Verified Ledger)
+              <SurfaceCard className="border-t-emerald-bright">
+                <h2 className="border-b border-line pb-3 font-display text-xl font-semibold text-ink">
+                  Verified ledger
                 </h2>
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="rounded-xl border border-[#1E293B] bg-[#090B10] p-4">
@@ -137,7 +140,7 @@ export default function AdminDashboardPage() {
               <SurfaceCard>
                 <div className="flex items-center justify-between border-b border-[#1E293B] pb-3">
                   <h2 className="font-display text-base font-semibold text-[#F8FAFC]">Recent Admin Audit Logs</h2>
-                  <Link to="/admin/settings" className="text-xs font-semibold text-[#34D399]">
+                  <Link to="/admin/settings" className="inline-flex min-h-9 items-center text-xs font-semibold text-emerald-bright">
                     Full logs &rarr;
                   </Link>
                 </div>
@@ -147,7 +150,7 @@ export default function AdminDashboardPage() {
                   <ul className="mt-3 divide-y divide-[#1E293B] text-xs">
                     {auditLogs.map((log) => (
                       <li key={log.id} className="flex items-center justify-between gap-2 py-2.5">
-                        <span className="font-mono text-[#F8FAFC]">{log.action}</span>
+                        <span className="min-w-0 break-words font-mono text-ink">{log.action}</span>
                         <span className="text-[#94A3B8]">{new Date(log.created_at).toLocaleString()}</span>
                       </li>
                     ))}

@@ -1,80 +1,32 @@
-import { Link } from 'react-router-dom';
-import { SeoHead } from '@/components/SeoHead';
-import { SectionHeading } from '@/components/ui/SectionHeading';
-import { SITE_CONFIG } from '@/data/site';
+import { LegalPolicyPage } from '@/components/layout/LegalPolicyPage';
+
+const sections = [
+  [
+    "Business and website use",
+    "ALGOTECH is the working brand of an independent software development agency based in Pune, Maharashtra, India. Portfolio demonstrations are independently developed engineering work. Use the website lawfully and respect access controls and other users’ information.",
+  ],
+  [
+    "Quotes and electronic acceptance",
+    "An enquiry or estimate starts a discussion. Review the scope and commercial terms before accepting a proposal. The client workspace records a signed-in client’s decision against the exact proposal version and stores its timestamp. Any additional signature or statement of work requirement remains applicable under the engagement terms.",
+  ],
+  [
+    "Scope, milestones and client responsibilities",
+    "The accepted proposal or statement of work should identify deliverables, milestones, acceptance criteria, dependencies and responsibilities. Provide timely access, materials you may lawfully share, and feedback. Agree additional or changed work and its effect on cost and timing before proceeding.",
+  ],
+  [
+    "Payments, delays and termination",
+    "Payment amounts, currency, taxes, due dates and milestone triggers follow the engagement documents and invoices. Promptly raise discrepancies. If dependencies or delays arise, discuss revised commitments in writing. Cancellation, payment adjustments and termination follow the engagement documents and applicable rights.",
+  ],
+  [
+    "Source code, licensing and confidentiality",
+    "Ownership, handover, permitted reuse and licensing of source code, design assets and other materials follow the engagement documents. Third-party and open-source components keep their applicable licences. Handle shared confidential information under the engagement terms and any applicable NDA.",
+  ],
+  [
+    "Support, disputes and statutory rights",
+    "Maintenance, service levels and ongoing support apply as agreed for the engagement. Raise disputes through the Contact form or the channel in your agreement. Applicable law, the agreed dispute process and any mandatory statutory rights continue to apply.",
+  ],
+] as const;
 
 export default function TermsPage() {
-  return (
-    <>
-      <SeoHead
-        title="Terms & Conditions"
-        description="Read ALGOTECH's website terms and conditions, working brand name notice, and project engagement disclaimers."
-        path="/terms"
-      />
-
-      <section className="bg-[#090B10]">
-        <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <SectionHeading
-            as="h1"
-            eyebrow="Legal"
-            title="Terms &amp; Conditions"
-            description="Terms governing the use of the ALGOTECH website and online enquiry services."
-          />
-
-          <div className="mt-10 grid items-start gap-8 lg:grid-cols-[12rem_minmax(0,1fr)]">
-            <nav aria-label="Terms and conditions contents" className="border-y border-[#29384c] py-3 text-sm text-slate-muted lg:sticky lg:top-24">
-              <p className="font-semibold text-ink">On this page</p>
-              <ul className="mt-2">
-                <li><a href="#section-1" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-emerald-bright hover:underline">Brand Name Notice</a></li>
-                <li><a href="#section-2" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-emerald-bright hover:underline">Website Information &amp; Estimates</a></li>
-                <li><a href="#section-3" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-emerald-bright hover:underline">Portfolio &amp; Demonstration Projects</a></li>
-                <li><a href="#section-4" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-emerald-bright hover:underline">Acceptable Use</a></li>
-                <li><a href="#section-5" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-emerald-bright hover:underline">Questions</a></li>
-              </ul>
-            </nav>
-            <article className="min-w-0 space-y-6 text-base leading-relaxed text-slate-muted">
-            <div>
-              <h2 id="section-1" className="scroll-mt-24 border-t border-[#29384c] pt-6 font-display text-xl font-semibold text-ink">1. Brand Name Notice</h2>
-              <p className="mt-2">
-                {SITE_CONFIG.brandNotice} Nothing on this website constitutes a claim that the name &ldquo;ALGOTECH&rdquo; is legally registered, trademark-cleared, or globally exclusive across all jurisdictions.
-              </p>
-            </div>
-
-            <div>
-              <h2 id="section-2" className="scroll-mt-24 border-t border-[#29384c] pt-6 font-display text-xl font-semibold text-ink">2. Website Information &amp; Estimates</h2>
-              <p className="mt-2">
-                Descriptions of services, technologies, and project work are provided for informational purposes. Submitting a contact message or quote request does not create a binding contract until a formal written agreement or statement of work is executed by both parties.
-              </p>
-            </div>
-
-            <div>
-              <h2 id="section-3" className="scroll-mt-24 border-t border-[#29384c] pt-6 font-display text-xl font-semibold text-ink">3. Portfolio &amp; Demonstration Projects</h2>
-              <p className="mt-2">
-                Projects marked as independent, R&amp;D, or demonstration builds represent technical work created to demonstrate engineering capability and are not presented as commercial client endorsements unless explicitly verified.
-              </p>
-            </div>
-
-            <div>
-              <h2 id="section-4" className="scroll-mt-24 border-t border-[#29384c] pt-6 font-display text-xl font-semibold text-ink">4. Acceptable Use</h2>
-              <p className="mt-2">
-                You agree not to misuse this website, submit automated spam, attempt unauthorized access, or disrupt service availability.
-              </p>
-            </div>
-
-            <div>
-              <h2 id="section-5" className="scroll-mt-24 border-t border-[#29384c] pt-6 font-display text-xl font-semibold text-ink">5. Questions</h2>
-              <p className="mt-2">
-                If you have questions regarding these terms, please contact us via the{' '}
-                <Link to="/contact" className="text-[#34D399] underline hover:text-[#F8FAFC]">
-                  Contact Page
-                </Link>
-                .
-              </p>
-            </div>
-          </article>
-          </div>
-        </div>
-      </section>
-    </>
-  );
+  return <LegalPolicyPage title="Terms & Conditions" description="Terms for using the ALGOTECH website and agreeing software engagements." path="/terms" sections={sections} />;
 }

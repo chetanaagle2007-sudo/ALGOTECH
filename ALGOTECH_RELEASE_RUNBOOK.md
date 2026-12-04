@@ -2,13 +2,13 @@
 
 ## Approval and preflight
 
-Hosted migrations were last reported at 0008. Confirm the project, maintenance window and approved target with the owner. Keep checkout, payment verification, Razorpay webhooks, manual invoice writes and new portal writes isolated during the cutover. Confirm Auth test email and webhook destinations are isolated before exercising synthetic invitations, document uploads or payments.
+The Phase II owner checkpoint confirms hosted migrations 0001–0026, matching historical checksums, and PostgreSQL 17.12 with a passing 17.12 compatibility harness. The earlier 0008 checkpoint is historical. Phase II requires no schema change. The installation sequence below is retained for recovery or other approved environments. Keep provider test traffic isolated before exercising synthetic invitations, document uploads or payments.
 
 1. Record the deployment ID and commit, hosted `server_version`, applied migrations, grants, table and object counts, existing administrator and audit fingerprints, and current provider modes. Obtain authorized exports and confirm the restore path and available recovery point before writing. Auth, Storage objects and provider records need separate recovery consideration.
 2. Run the read-only `tests/paymentPreflight.sql`. Resolve duplicate unresolved Razorpay orders before 0009. Any payments, payment events, refunds or nonzero paid/refunded invoice balances block 0010 pending a reviewed historical ledger upgrade. Do not delete or release reservations to meet this check.
 3. Run the native harness on PostgreSQL 17 when available. Use `powershell.exe -NoProfile -File tests/paymentLocalConcurrency.ps1 -PostgresBin '<PostgreSQL 17 bin folder>' -ExpectedMajor 17`. The harness starts a new loopback cluster and never uses a hosted DSN.
 
-Source review found the added invoker functions and row locking use constructs documented for PostgreSQL 17. That review and the PostgreSQL 18 test run do not establish PostgreSQL 17.12 or hosted Supabase runtime compatibility. [PostgreSQL 17 function definitions](https://www.postgresql.org/docs/17/sql-createfunction.html) · [PostgreSQL 17 row locking](https://www.postgresql.org/docs/17/explicit-locking.html)
+The owner supplied the 17.12 compatibility result. Phase II introduced no SQL changes and did not rerun the owner’s harness. [PostgreSQL 17 function definitions](https://www.postgresql.org/docs/17/sql-createfunction.html) · [PostgreSQL 17 row locking](https://www.postgresql.org/docs/17/explicit-locking.html)
 
 ## Installation order
 

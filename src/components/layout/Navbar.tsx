@@ -33,7 +33,7 @@ export function Navbar() {
   }, [mobileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#263449] bg-obsidian">
+    <header className="sticky top-0 z-40 border-b border-line bg-[#0b121c]">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-6 lg:px-8">
         <Link
           to="/"
@@ -52,9 +52,9 @@ export function Navbar() {
               end={item.to === '/'}
               className={({ isActive }) =>
                 cn(
-                  'inline-flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  'inline-flex min-h-11 items-center rounded-sm border-b-2 border-transparent px-3 py-2 text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-[#10B981]/12 text-[#34D399]'
+                    ? 'border-b-emerald-bright text-ink'
                     : 'text-[#94A3B8] hover:bg-[#101827] hover:text-[#F8FAFC]',
                 )
               }
@@ -99,7 +99,7 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div
           id="mobile-navigation-drawer"
-          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[#1E293B] bg-[#090B10] px-4 py-4 xl:hidden"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-y-contain border-t border-line bg-[#0b121c] px-4 py-4 xl:hidden"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {SITE_CONFIG.navItems.map((item) => (
@@ -110,9 +110,9 @@ export function Navbar() {
                 onClick={() => setOpenPathKey(null)}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-[44px] items-center rounded-lg px-3.5 py-2.5 text-base font-medium transition-colors',
+                    'flex min-h-11 items-center border-l-2 border-transparent px-3.5 py-2.5 text-base font-medium transition-colors',
                     isActive
-                      ? 'border border-[#10B981]/30 bg-[#10B981]/12 text-[#34D399]'
+                      ? 'border-l-emerald-bright bg-[#16312e] text-emerald-bright'
                       : 'text-[#94A3B8] hover:bg-[#101827] hover:text-[#F8FAFC]',
                   )
                 }

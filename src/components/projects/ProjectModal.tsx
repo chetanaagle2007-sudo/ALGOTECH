@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowRight, CheckCircle2, ExternalLink, GitBranch, X } from 'lucide-react';
 import type { ProjectItem } from '@/data/projects';
+import { servicePath } from '@/data/publicRoutes';
 import { LinkButton } from '@/components/ui/Button';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
 
@@ -65,6 +66,17 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
         <p className="mt-5 text-sm leading-relaxed text-[#94A3B8] sm:text-base">{project.description}</p>
 
+        <div className="mt-6 grid gap-px border border-slate-800 bg-slate-800 sm:grid-cols-2">
+          <section className="bg-[#0d1522] p-4">
+            <h3 className="font-display font-semibold text-ink">Engineering problem</h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-muted">{project.challenge}</p>
+          </section>
+          <section className="bg-[#0d1522] p-4">
+            <h3 className="font-display font-semibold text-ink">Design approach</h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-muted">{project.approach}</p>
+          </section>
+        </div>
+
         <div className="mt-6">
           <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-[#F8FAFC]">
             Engineering &amp; Architecture Highlights
@@ -118,7 +130,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               <GitBranch className="h-4 w-4" aria-hidden="true" />
             </a>
           )}
-          <LinkButton to="/quote" variant="primary" size="md" className="ml-auto">
+          <LinkButton to={servicePath(project.relatedService)} variant="outline" size="md" onClick={onClose}>Related service</LinkButton>
+          <LinkButton to="/quote" variant="primary" size="md" onClick={onClose}>
             Build Something Similar
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </LinkButton>

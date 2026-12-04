@@ -138,20 +138,26 @@ function ProfileEditorForm({
 export default function ClientProfilePage() {
   const { profile, role, refreshProfile, updatePassword } = useAuth();
   const [newPassword, setNewPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
   const [pwStatus, setPwStatus] = useState<string | null>(null);
 
   const handlePasswordChange = async (e: FormEvent) => {
     e.preventDefault();
+    if (changingPassword) return;
     setPwStatus(null);
     if (newPassword.length < 8) {
       setPwStatus('Password must be at least 8 characters.');
       return;
     }
-    const res = await updatePassword(newPassword);
+    setChangingPassword(true);
+    const res = await updatePassword(newPassword, currentPassword);
+    setChangingPassword(false);
     if (res.error) {
       setPwStatus(res.error);
     } else {
       setNewPassword('');
+      setCurrentPassword('');
       setPwStatus('Password updated.');
     }
   };
@@ -178,10 +184,16 @@ export default function ClientProfilePage() {
             </p>
 
             <form onSubmit={handlePasswordChange} className="mt-5 space-y-4">
+              <FormField id="prof-current-pw" label="Current password" required>
+                <input id="prof-current-pw" type="password" autoComplete="current-password" required
+                  value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)}
+                  className={cn(inputBaseClasses, getInputBorderClass())} />
+              </FormField>
               <FormField id="prof-new-pw" label="New Password (min 8 chars)" required>
                 <input
                   id="prof-new-pw"
                   type="password"
+                  autoComplete="new-password"
                   minLength={8}
                   required
                   value={newPassword}
@@ -189,9 +201,9 @@ export default function ClientProfilePage() {
                   className={cn(inputBaseClasses, getInputBorderClass(false))}
                 />
               </FormField>
-              {pwStatus && <p className="text-xs text-[#34D399]">{pwStatus}</p>}
-              <Button type="submit" size="md" variant="secondary">
-                Update Password
+              {pwStatus && <p role="status" className="text-sm text-ink">{pwStatus}</p>}
+              <Button type="submit" size="md" variant="secondary" disabled={changingPassword}>
+                {changingPassword ? 'Updating…' : 'Update Password'}
               </Button>
             </form>
           </SurfaceCard>

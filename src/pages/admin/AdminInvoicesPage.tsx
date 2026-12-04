@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Download, Plus } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { formatMinorCurrency, SUPPORTED_CURRENCIES } from '../../../shared/platform';
@@ -9,6 +9,7 @@ import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { WorkspaceTask } from '@/components/portal/WorkspaceTask';
 import { apiFetch, downloadAuthorizedPdf } from '@/lib/platformApi';
 import { cn } from '@/lib/utils';
 
@@ -36,6 +37,8 @@ export default function AdminInvoicesPage() {
   const [invoiceKind, setInvoiceKind] = useState<'advance' | 'milestone' | 'balance' | 'full'>('advance');
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [issuing, setIssuing] = useState(false);
+  const issuingRef = useRef(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -66,6 +69,9 @@ export default function AdminInvoicesPage() {
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
+    if (issuingRef.current) return;
+    issuingRef.current = true;
+    setIssuing(true);
     setNotice(null);
     const unitAmountMinor = Math.max(0, Math.round(Number(amountMajor) * 100));
     const res = await apiFetch('/api/admin/invoices', {
@@ -79,11 +85,14 @@ export default function AdminInvoicesPage() {
       },
     });
     if (res.ok) {
-      setNotice('Invoice issued and client notified.');
+      setNotice('Invoice issued. It is available in the client workspace.');
+      setAmountMajor('');
       await load();
     } else {
       setNotice(res.message || 'Unable to issue invoice.');
     }
+    issuingRef.current = false;
+    setIssuing(false);
   };
 
   return (
@@ -92,7 +101,7 @@ export default function AdminInvoicesPage() {
       <PortalShell mode="admin" title="Invoice Management" subtitle="Issue integer-minor-unit invoices with configurable tax and PDF receipts">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <SurfaceCard className="lg:col-span-4">
-            <h2 className="font-display text-base font-semibold text-[#F8FAFC]">Issue Invoice</h2>
+            <WorkspaceTask title="Issue invoice" open={Boolean(sourceClient)}>
             <form onSubmit={handleCreate} className="mt-4 space-y-3">
               <FormField id="inv-client" label="Client" required>
                 <select
@@ -156,12 +165,13 @@ export default function AdminInvoicesPage() {
                   className={cn(inputBaseClasses, getInputBorderClass(false))}
                 />
               </FormField>
-              {notice && <p className="text-xs text-[#34D399]">{notice}</p>}
-              <Button type="submit" size="md" variant="primary" className="w-full">
+              <Button type="submit" size="md" variant="primary" className="w-full" disabled={issuing}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                Issue Invoice
+                {issuing ? 'Issuing…' : 'Issue Invoice'}
               </Button>
             </form>
+            </WorkspaceTask>
+            {notice && <p role="status" className="mt-3 text-sm text-ink">{notice}</p>}
           </SurfaceCard>
 
           <SurfaceCard className="lg:col-span-8">

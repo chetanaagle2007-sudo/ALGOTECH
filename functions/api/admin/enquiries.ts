@@ -1,3 +1,4 @@
+import { outboundPaused } from '../../_lib/outbound.ts';
 import {
   cleanSingleLine,
   errorResponse,
@@ -37,7 +38,7 @@ export async function onRequest(
     if (action !== 'dispatch-email') {
       return errorResponse(400, 'INVALID_ACTION', 'Unsupported enquiry action.', correlationId);
     }
-    if (context.env.ENQUIRY_EMAIL_DISPATCH_ENABLED !== 'true' ||
+    if (outboundPaused(context.env) || context.env.ENQUIRY_EMAIL_DISPATCH_ENABLED !== 'true' ||
         !stripWrappingQuotes(context.env.BREVO_API_KEY) || !stripWrappingQuotes(context.env.CONTACT_SENDER_EMAIL) ||
         !stripWrappingQuotes(context.env.CONTACT_RECIPIENT_EMAIL)) {
       return errorResponse(503, 'ENQUIRY_EMAIL_DISABLED', 'Enquiry email dispatch is disabled.', correlationId);
@@ -84,6 +85,7 @@ export async function onRequest(
       .from('enquiries')
       .select('*, invitation:enquiry_client_invitations(status,invited_user_id)', { count: 'exact' })
       .order('created_at', { ascending: false })
+      .order('id')
       .range(offset, offset + limit - 1);
 
     if (error) {

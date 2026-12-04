@@ -40,6 +40,7 @@ export default function ClientDashboardPage() {
   const { profile, unreadNotifications } = useAuth();
   const [loading, setLoading] = useState(true);
   const [incomplete, setIncomplete] = useState(false);
+  const [revision, setRevision] = useState(0);
   const [proposals, setProposals] = useState<DashboardProposal[]>([]);
   const [projects, setProjects] = useState<DashboardProject[]>([]);
   const [invoices, setInvoices] = useState<DashboardInvoice[]>([]);
@@ -67,7 +68,7 @@ export default function ClientDashboardPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [revision]);
 
   const pendingProposals = proposals.filter((p) => ['sent', 'viewed', 'changes_requested'].includes(p.status));
   const unpaidInvoices = invoices.filter((i) => ['issued', 'partially_paid', 'overdue'].includes(i.status));
@@ -86,8 +87,25 @@ export default function ClientDashboardPage() {
           </LinkButton>
         }
       >
-        {incomplete && <p role="alert" className="mb-4 text-sm text-amber-300">Some workspace summaries could not be loaded. Open the relevant workspace to retry.</p>}
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#29384c] bg-[#29384c] xl:grid-cols-5">
+        {incomplete && (
+          <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-x-4 rounded-lg border border-amber-400/30 px-4 py-2 text-sm text-amber-300">
+            <p>Some workspace summaries could not be loaded.</p>
+            <button type="button" className="min-h-11 underline underline-offset-4" disabled={loading}
+              onClick={() => { setLoading(true); setRevision((previous) => previous + 1); }}>
+              {loading ? 'Retrying…' : 'Retry summaries'}
+            </button>
+          </div>
+        )}
+        {!loading && (pendingProposals.length > 0 || unpaidInvoices.length > 0) && (
+          <section aria-labelledby="client-next-actions" className="mb-6 grid gap-3 rounded-lg border border-line border-l-emerald-bright bg-[#12212c] p-4 sm:grid-cols-[1fr_2fr] sm:items-center sm:p-5">
+            <h2 id="client-next-actions" className="font-display text-xl font-semibold text-ink">Needs your attention</h2>
+            <div className="flex flex-wrap gap-2">
+              {pendingProposals.length > 0 && <LinkButton to="/client/proposals" variant="secondary" size="sm">Review proposals</LinkButton>}
+              {unpaidInvoices.length > 0 && <LinkButton to="/client/invoices" variant="secondary" size="sm">View open invoices</LinkButton>}
+            </div>
+          </section>
+        )}
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line xl:grid-cols-5">
           {[
             { label: 'Recent projects', value: projects.length, to: '/client/projects', icon: FolderKanban },
             { label: 'Recent pending proposals', value: pendingProposals.length, to: '/client/proposals', icon: FileCheck2 },
@@ -97,7 +115,7 @@ export default function ClientDashboardPage() {
           ].map((stat) => {
             const Icon = stat.icon;
             return (
-              <Link key={stat.label} to={stat.to} className="min-w-0 bg-navy p-3 transition-colors last:col-span-2 hover:bg-[#142238] focus-visible:outline-offset-[-2px] sm:p-5 xl:last:col-span-1">
+              <Link key={stat.label} to={stat.to} className="min-w-0 bg-panel p-4 transition-colors last:col-span-2 hover:bg-[#172e38] focus-visible:outline-offset-[-2px] sm:p-5 xl:last:col-span-1">
                 <div className="flex items-start justify-between gap-2 text-slate-muted">
                   <span className="text-xs font-medium">{stat.label}</span>
                   <Icon className="size-4 shrink-0 text-emerald-bright" aria-hidden="true" />

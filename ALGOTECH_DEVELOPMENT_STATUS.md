@@ -89,3 +89,33 @@ Verification passed with 56 automated tests, TypeScript checks, production build
 - Portal fetches restrict bearer requests to same-origin API paths and reject redirects. The portal requires a server-verified role before rendering protected views. The Fast Refresh warning was removed by separating the hook from the provider. Migration 0026 guards NDA acknowledgement against cross-client use and records the first signature and its notification together. The interface waits for confirmed terms before allowing acknowledgement.
 - The final local suite has 56 passing tests. Build, typecheck, ESLint and both diff checks passed. Dependency audit reported zero vulnerabilities. PostgreSQL 18 applied 0001–0026 and passed concurrency, rollback, tenant isolation and signature preservation checks. PostgreSQL 17.12 runtime testing and actual Pages, Supabase Auth/Storage, Razorpay and Brevo verification remain approval gates. Hosted migrations were not applied.
 - See `ALGOTECH_RELEASE_HANDOVER.md` for the owner checklist, screenshots, staging review and post-launch backlog.
+
+## Project Omega local release pass
+
+- Baseline is `preview/algotech-platform` at `a46c52b`. Existing role-aware routing, client/admin workspaces, migrations, backups and local evidence were preserved. The staged diff was empty at entry and remains empty.
+- The build now emits nine rendered public pages with route metadata and a generated sitemap, 25 private noindex entry documents and a custom 404. Existing live React forms replace inert static markup. The local Chrome public check served the actual generated files and passed 15 routes at nine widths, including keyboard focus and portfolio dialog checks.
+- The public browser build blocks unexpected `VITE_` variables and privileged Supabase key formats. Private shell cache/noindex settings cover the two workspace entry points. Password sign-in now handles provider outages, throttling and failed credentials with user-facing messages. Direct provider behavior remains unverified.
+- 58 automated tests, build, TypeScript, ESLint, static output checks and npm audit passed. PostgreSQL 18.4 applied migrations 0001–0026 on loopback and passed the existing rollback and concurrent reservation suite and its SQL regression fixtures.
+- The signed-in Chrome fixture passed 19 entries at nine widths with no render, overflow or unexpected mock API findings. The recorded interactions cover keyboard focus, document history, proposal version submission, messaging, milestone editing, payment recovery, notifications, NDA acknowledgement, API error handling and client denial at the admin shell. This used local synthetic sessions and does not verify hosted Auth.
+- Production remains NO-GO. The current brief reports a hosted 0026 checkpoint and the older handover reports 0008. No hosted observation in this pass resolved that difference. Confirm the actual catalog and installation receipts before proposing a migration. PostgreSQL 17 runtime, Cloudflare behavior, real Auth and Storage, Brevo and Razorpay Test Mode, the full commercial lifecycle and owner launch approval remain open.
+- See [Project Omega audit](docs/project-omega/01_MASTER_AUDIT.md) and [release file manifest](docs/project-omega/16_RELEASE_FILE_MANIFEST.md) for evidence and owner-controlled release steps.
+
+## Project Omega Phase II
+
+- II-A and II-B. Decomposed the feature inventory into route/action, API, storage and authorization dependencies. Public forms now guard identical in-flight submissions, report uncertain receipt separately from failure, and reject outbound redirects and off-origin destinations. Failed or malformed profile verification clears the previous role. The 59-test suite passed, including the ambiguous-enquiry retry regression.
+- II-C. Reworked the homepage workflow figure, added project scoping FAQs and introduced nine dedicated, prerendered service pages with service-specific quote links. The portfolio dialogs now present the engineering problem, approach and related capability.
+- II-D and II-E. Client dashboard summaries can recover from an API error. The administrator enquiry view pages through the full result count, retains stable ordering and exposes actionable retry states. The existing enquiry outbox endpoint now has a read-only admin panel.
+- II-F and II-G. TypeScript, lint, build, static and Git checks passed. Chrome verified 24 public entries and 19 signed-in mock entries at nine widths. Screenshot review and caveats about browser performance and accessibility are in the Omega documents.
+- II-H. The owner confirms PostgreSQL 17.12, a passing 17.12 harness, migrations 0001–0026 installed with matching checksums, admin authentication/navigation/switching and configured Auth redirects and SMTP. This supersedes the older checkpoint above. No Phase II SQL change. Actual Auth email delivery, tenant isolation, hosted Storage, Razorpay Test Mode, Brevo inbox delivery and approval remain launch gates. See [Phase II owner handover](docs/project-omega/20_MANUAL_EXECUTION_HANDOVER.md).
+
+## Project Omega Phase III
+
+- Redesigned the shared public introduction, navigation, footer, form and workspace surfaces. Individual changes cover the homepage workflow and timeline, service catalogue and details, portfolio, engineering pages, contact/quote, authentication, legal and 404 pages.
+- Grouped workspace navigation, added client dashboard next actions, reworked admin overview hierarchy and made the conversation composer easier to identify. Phone-width invoices expose PDF and eligible checkout actions without horizontal scrolling.
+- Preserved the Phase I and II work, staged baseline and migrations 0001–0026. See the [visual transformation report](docs/project-omega/21_PHASE_III_VISUAL_TRANSFORMATION.md) for comparisons and inspection scope.
+
+## Project Omega Phase IV
+
+- Administrative workflow changes cover mobile client records, collapsed create forms, actionable retries, duplicate-invoice submission protection, payment ledger refresh after recovery and failed-read protection for billing settings.
+- Added current-password input to the signed-in profile, a Pages-only outbound pause and tests for the three dispatch flags. Supabase Auth and external hooks remain separate.
+- Owner-controlled hosted checks remain pending. See the [engineering notes](docs/project-omega/22_PHASE_IV_FINAL_ENGINEERING.md) and [authentication compatibility](docs/project-omega/24_AUTHENTICATION_COMPATIBILITY.md).

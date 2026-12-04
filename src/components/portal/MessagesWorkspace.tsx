@@ -283,7 +283,7 @@ export function MessagesWorkspace({
       </SurfaceCard>
 
       {/* Message Thread & Composer */}
-      <SurfaceCard className="flex flex-col p-4 sm:p-6 lg:col-span-8">
+      <SurfaceCard className="flex flex-col border-t-emerald-bright p-4 sm:p-6 lg:col-span-8">
         {creatingNew || (!selectedId && conversations.length === 0) ? (
           <div className="mb-4 space-y-3 border-b border-[#1E293B] pb-4">
             <h2 className="font-display text-base font-semibold text-[#F8FAFC]">Start New Conversation</h2>
@@ -309,6 +309,7 @@ export function MessagesWorkspace({
             )}
             <input
               type="text"
+              aria-label="Conversation subject"
               value={newSubject}
               onChange={(e) => setNewSubject(e.target.value)}
               placeholder="Conversation subject (e.g., Milestone 1 Architecture Questions)"
@@ -323,7 +324,7 @@ export function MessagesWorkspace({
           </div>
         )}
 
-        <div className="max-h-[420px] min-h-[240px] flex-1 space-y-3 overflow-y-auto pr-1">
+        <div className="max-h-[420px] min-h-[240px] flex-1 space-y-3 overflow-y-auto rounded-md bg-[#0c141f] p-3">
           {messages.length === 0 ? (
             <p className="py-12 text-center text-xs text-[#94A3B8]">
               No messages in this thread yet. Write your first message below.
@@ -386,8 +387,9 @@ export function MessagesWorkspace({
         </div>
 
         <form onSubmit={handleSend} className="mt-4 space-y-3 border-t border-[#1E293B] pt-4">
-          {error && <p className="text-xs text-rose-300">{error}</p>}
+          {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
           <textarea
+            aria-label="Message"
             rows={3}
             value={bodyText}
             onChange={(e) => setBodyText(e.target.value)}

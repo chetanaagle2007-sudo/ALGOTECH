@@ -46,11 +46,12 @@ export function StatusBadge({ status, className }: { status: string; className?:
   return (
     <span
       className={cn(
-        'inline-flex max-w-full shrink-0 items-center break-words rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize',
+        'inline-flex max-w-full shrink-0 items-center gap-1.5 break-words rounded-md border px-2 py-1 text-xs font-semibold capitalize',
         style,
         className,
       )}
     >
+      <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
       {label.replace(/_/g, ' ')}
     </span>
   );

@@ -23,17 +23,17 @@ export default function TechnologyPage() {
         <div className="mx-auto max-w-7xl space-y-8 px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {TECHNOLOGY_CATEGORIES.map((category) => (
-              <SurfaceCard key={category.id} className="flex h-full flex-col">
-                <div className="border-b border-[#1E293B] pb-4">
+              <SurfaceCard key={category.id} className="flex h-full flex-col border-t-emerald/75">
+                <div className="border-b border-line pb-4">
                   <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">{category.title}</h2>
                   <p className="mt-2 text-sm text-[#94A3B8]">{category.description}</p>
                 </div>
 
-                <ul className="mt-5 space-y-3.5">
+                <ul className="mt-3 divide-y divide-line">
                   {category.items.map((item) => (
                     <li
                       key={item.name}
-                      className="flex items-start gap-3 rounded-xl border border-[#1E293B]/80 bg-[#090B10]/80 p-3.5"
+                      className="flex items-start gap-3 py-3"
                     >
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
                       <div>

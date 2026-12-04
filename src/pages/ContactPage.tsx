@@ -94,61 +94,12 @@ export default function ContactPage() {
         description="Ask about a capability, timeline or potential collaboration. If you already know your scope, send a project brief."
         next={{ to: "/quote", label: "Send a project brief" }} />
 
-      <section className="bg-[#090B10]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+      <section className="bg-obsidian">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-4">
-              <SurfaceCard>
-                <div className="flex items-center gap-3 text-[#34D399]">
-                  <MessageSquare className="h-5 w-5" aria-hidden="true" />
-                  <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">General Enquiries</h2>
-                </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
-                  Use this form for general questions, partnership discussions, or technical consultations without needing an account.
-                </p>
-                {SITE_CONFIG.publicEmail && (
-                  <a
-                    href={`mailto:${SITE_CONFIG.publicEmail}`}
-                    className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#34D399] hover:text-[#F8FAFC]"
-                  >
-                    <Mail className="h-4 w-4" aria-hidden="true" />
-                    {SITE_CONFIG.publicEmail}
-                  </a>
-                )}
-              </SurfaceCard>
-
-              <SurfaceCard>
-                <div className="flex items-center gap-3 text-[#34D399]">
-                  <Clock className="h-5 w-5" aria-hidden="true" />
-                  <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">Need a Detailed Project Scope?</h2>
-                </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
-                  If you already have a project title, target budget, and expected timeline, our structured quote form helps us review your requirements faster.
-                </p>
-                <div className="mt-4">
-                  <LinkButton to="/quote" variant="secondary" size="sm" className="w-full">
-                    Go to Request a Quote
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </LinkButton>
-                </div>
-              </SurfaceCard>
-
-              <SurfaceCard className="border-[#1E293B] bg-[#090B10]">
-                <div className="flex items-start gap-2.5 text-xs text-[#94A3B8]">
-                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
-                  <p className="leading-relaxed">
-                    Your details are validated before submission and handled strictly in line with our{' '}
-                    <Link to="/privacy-policy" className="text-[#34D399] underline hover:text-[#F8FAFC]">
-                      Privacy Policy
-                    </Link>
-                    .
-                  </p>
-                </div>
-              </SurfaceCard>
-            </div>
-
             <div className="lg:col-span-8">
-              <SurfaceCard className="p-6 sm:p-8">
+              <SurfaceCard className="border-t-2 border-t-emerald-bright p-5 sm:p-8">
+                <h2 className="mb-5 border-b border-line pb-4 font-display text-2xl font-semibold text-ink">Send us a message</h2>
                 <form onSubmit={handleSubmit} noValidate className="space-y-6">
                   {/* Honeypot field for spam protection */}
                   <div className="hidden" aria-hidden="true">
@@ -266,6 +217,55 @@ export default function ContactPage() {
                 </form>
               </SurfaceCard>
             </div>
+            <aside aria-label="Other ways to get in touch" className="space-y-4 lg:col-span-4">
+              <SurfaceCard>
+                <div className="flex items-center gap-3 text-[#34D399]">
+                  <MessageSquare className="h-5 w-5" aria-hidden="true" />
+                  <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">General Enquiries</h2>
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
+                  Use this form for general questions, partnership discussions, or technical consultations without needing an account.
+                </p>
+                {SITE_CONFIG.publicEmail && (
+                  <a
+                    href={`mailto:${SITE_CONFIG.publicEmail}`}
+                    className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#34D399] hover:text-[#F8FAFC]"
+                  >
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    {SITE_CONFIG.publicEmail}
+                  </a>
+                )}
+              </SurfaceCard>
+
+              <SurfaceCard>
+                <div className="flex items-center gap-3 text-[#34D399]">
+                  <Clock className="h-5 w-5" aria-hidden="true" />
+                  <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">Need a Detailed Project Scope?</h2>
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
+                  If you already have a project title, target budget, and expected timeline, our structured quote form helps us review your requirements faster.
+                </p>
+                <div className="mt-4">
+                  <LinkButton to="/quote" variant="secondary" size="sm" className="w-full">
+                    Go to Request a Quote
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </LinkButton>
+                </div>
+              </SurfaceCard>
+
+              <SurfaceCard className="border-[#1E293B] bg-[#090B10]">
+                <div className="flex items-start gap-2.5 text-xs text-[#94A3B8]">
+                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
+                  <p className="leading-relaxed">
+                    Your details are validated before submission and handled strictly in line with our{' '}
+                    <Link to="/privacy-policy" className="text-[#34D399] underline hover:text-[#F8FAFC]">
+                      Privacy Policy
+                    </Link>
+                    .
+                  </p>
+                </div>
+              </SurfaceCard>
+            </aside>
           </div>
         </div>
       </section>

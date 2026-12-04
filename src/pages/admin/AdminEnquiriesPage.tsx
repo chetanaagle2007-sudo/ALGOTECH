@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SeoHead } from '@/components/SeoHead';
 import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formStyles';
+import { EnquiryDeliveryPanel } from '@/components/portal/EnquiryDeliveryPanel';
 import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
@@ -25,30 +26,42 @@ interface EnquiryRow {
   created_at: string;
 }
 
+const PAGE_SIZE = 50;
+
 export default function AdminEnquiriesPage() {
   const [enquiries, setEnquiries] = useState<EnquiryRow[]>([]);
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [showDelivery, setShowDelivery] = useState(false);
+  const [page, setPage] = useState(0);
+  const [revision, setRevision] = useState(0);
+  const [response, setResponse] = useState({ page: -1, revision: -1, total: 0, error: '' });
   const [updateError, setUpdateError] = useState('');
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    const res = await apiFetch<{ enquiries: EnquiryRow[] }>('/api/admin/enquiries?limit=50');
-    if (res.ok && res.data) setEnquiries(res.data.enquiries);
-    setLoading(false);
-  }, []);
 
   useEffect(() => {
     let active = true;
-    void apiFetch<{ enquiries: EnquiryRow[] }>('/api/admin/enquiries?limit=50').then((res) => {
+    void apiFetch<{ enquiries: EnquiryRow[]; total: number }>(
+      `/api/admin/enquiries?limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`,
+    ).then((res) => {
       if (!active) return;
-      if (res.ok && res.data) setEnquiries(res.data.enquiries);
-      setLoading(false);
+      if (res.ok && res.data) {
+        const lastPage = Math.max(0, Math.ceil(res.data.total / PAGE_SIZE) - 1);
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+        setEnquiries(res.data.enquiries);
+        setResponse({ page, revision, total: res.data.total, error: '' });
+      } else {
+        setResponse({ page, revision, total: 0, error: res.message || 'Unable to load enquiries.' });
+      }
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [page, revision]);
+
+  const loading = page !== response.page || revision !== response.revision;
+  const refresh = () => setRevision((previous) => previous + 1);
 
   const updateStatus = async (enquiryId: string, status: string, clientId?: string) => {
     const result = await apiFetch('/api/admin/enquiries', {
@@ -56,7 +69,7 @@ export default function AdminEnquiriesPage() {
       body: { enquiryId, status, ...(clientId ? { clientId } : {}) },
     });
     setUpdateError(result.ok ? '' : result.message ?? 'Unable to update enquiry.');
-    if (result.ok) await load();
+    if (result.ok) refresh();
   };
 
   const filtered = enquiries.filter((e) =>
@@ -67,6 +80,11 @@ export default function AdminEnquiriesPage() {
     <>
       <SeoHead title="Admin Enquiries" description="Manage incoming enquiries." path="/admin/enquiries" noIndex />
       <PortalShell mode="admin" title="Enquiries Queue" subtitle="Contact and Quote enquiries submitted across ALGOTECH">
+        <button type="button" aria-expanded={showDelivery} aria-controls="enquiry-delivery-panel"
+          onClick={() => setShowDelivery((show) => !show)} className="mb-3 min-h-11 rounded-lg border border-slate-700 px-4 text-sm text-emerald-bright">
+          {showDelivery ? 'Hide email delivery' : 'Show email delivery'}
+        </button>
+        <div id="enquiry-delivery-panel">{showDelivery && <EnquiryDeliveryPanel />}</div>
         <SurfaceCard>
           {updateError && <p role="alert" className="mb-3 text-sm text-red-300">{updateError}</p>}
           <div className="mb-4 max-w-sm">
@@ -74,13 +92,19 @@ export default function AdminEnquiriesPage() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search enquiries..."
+              aria-label="Search enquiries on this page"
+              placeholder="Search this page…"
               className={cn(inputBaseClasses, getInputBorderClass(false))}
             />
           </div>
 
           {loading ? (
             <p className="py-10 text-center text-sm text-[#94A3B8]">Loading enquiries...</p>
+          ) : response.error ? (
+            <div role="alert" className="py-6 text-sm text-red-300">
+              <p>{response.error}</p>
+              <button type="button" onClick={refresh} className="min-h-11 text-emerald-bright underline">Retry loading enquiries</button>
+            </div>
           ) : filtered.length === 0 ? (
             <p className="py-10 text-center text-sm text-[#94A3B8]">No matching enquiries recorded yet.</p>
           ) : (
@@ -146,12 +170,19 @@ export default function AdminEnquiriesPage() {
                         if (!window.confirm(`Request an account invitation for ${item.email}?`)) return;
                         const result = await apiFetch('/api/admin/enquiries?action=invite-client', { method: 'POST', body: { enquiryId: item.id } });
                         setUpdateError(result.ok ? '' : result.message ?? 'Unable to request invitation.');
-                        if (result.ok) await load();
+                        if (result.ok) refresh();
                       }}>Request client invitation</button>
                   )}
                 </div>
               ))}
             </div>
+          )}
+          {!loading && !response.error && response.total > 0 && (
+            <nav aria-label="Enquiry pages" className="mt-5 flex flex-wrap items-center gap-4 border-t border-slate-800 pt-3 text-sm">
+              <button type="button" className="min-h-11 px-2 text-emerald-bright disabled:text-slate-muted" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
+              <span aria-live="polite">{page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, response.total)} of {response.total}</span>
+              <button type="button" className="min-h-11 px-2 text-emerald-bright disabled:text-slate-muted" disabled={(page + 1) * PAGE_SIZE >= response.total} onClick={() => setPage(page + 1)}>Next</button>
+            </nav>
           )}
         </SurfaceCard>
       </PortalShell>

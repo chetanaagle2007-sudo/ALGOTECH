@@ -65,7 +65,8 @@ export default function AboutPage() {
         title="Software that fits the way your business works."
         description="We plan, design and build digital products for teams that need a clear route from an idea to a working release."
         next={{ to: "/services", label: "Explore our services" }}>
-          <p className="mt-4 max-w-3xl text-xs text-[#94A3B8]">{SITE_CONFIG.brandNotice}</p>
+          <p className="mt-6 text-sm text-slate-muted">{SITE_CONFIG.positioning}</p>
+          <p className="mt-6 max-w-3xl border-t border-line pt-3 text-xs text-slate-muted">{SITE_CONFIG.brandNotice}</p>
       </PublicIntro>
 
       {/* Who We Are */}
@@ -78,7 +79,7 @@ export default function AboutPage() {
                 Technology clarity paired with practical business thinking.
               </p>
             </div>
-            <div className="space-y-4 text-base leading-relaxed text-[#94A3B8] lg:col-span-7">
+            <div className="space-y-4 border-l border-emerald/60 pl-5 text-base leading-relaxed text-slate-muted lg:col-span-7 lg:pl-8">
               <p>
                 ALGOTECH was formed around a straightforward belief: businesses deserve software partners who listen carefully, architect cleanly, and ship real working systems rather than generic templates.
               </p>

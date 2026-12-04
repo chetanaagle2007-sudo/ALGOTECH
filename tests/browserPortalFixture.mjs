@@ -65,13 +65,25 @@ export function portalFixture(base) {
     const role = Object.keys(sessions).find((key) => request.headers.authorization === `Bearer ${sessions[key].access_token}`);
     const send = (status, payload) => { response.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(payload)); return true; };
     if (!role || (route.startsWith('/api/admin/') && role !== 'admin')) return send(403, { ok: false, message: 'Fixture access denied.' });
+    if (route === '/auth/v1/user' && request.method === 'PUT') {
+      let body = '';
+      for await (const chunk of request) body += chunk.toString();
+      const { current_password, password } = JSON.parse(body);
+      state.passwordUpdate = current_password === 'fixture-current' && password === 'fixture-replacement';
+      return state.passwordUpdate ? send(200, sessions[role].user) : send(400, { code: 'validation_failed' });
+    }
     if (route === '/auth/v1/user') return send(200, sessions[role].user);
     if (route === '/auth/v1/logout') return send(200, {});
     if (state.fail === route) return send(503, { ok: false, message: 'Fixture service temporarily unavailable.' });
+    if (route === '/api/admin/enquiries' && query.get('view') === 'email-outbox') {
+      return send(200, { deliveries: [{ enquiry_id: 'fixture-enquiry', queued_at: now, attempts: 1,
+        claimed_at: null, next_attempt_at: null, review_required: true, accepted_at: null }] });
+    }
     if (request.method !== 'GET') {
       let body = '';
       for await (const chunk of request) body += chunk.toString();
       requested.push({ route, method: request.method, body: body ? JSON.parse(body) : null });
+      if (route === '/api/admin/payments') state.reconciled = true;
       if (route.startsWith('/api/notifications/') && route.endsWith('/read')) state.notificationRead = true;
       return send(200, { ok: true, conversationId: ids.conversation });
     }
@@ -84,12 +96,14 @@ export function portalFixture(base) {
       '/api/client/nda': { agreements: [], policies: settings },
       '/api/admin/overview': overview,
       '/api/admin/clients': { clients: [{ ...client, role: 'client', created_at: now }] },
-      '/api/admin/enquiries': { enquiries: [{ id: 'fixture-enquiry', client_id: ids.client, full_name: client.full_name,
-        form_type: 'quote', email: client.email, subject_or_title: 'Fixture enquiry', details: 'Synthetic enquiry for interface QA.', status: 'converted' }] },
-      '/api/admin/settings': { settings, integrations: { brevoConfigured: false, supabaseConfigured: true } },
+      '/api/admin/enquiries': { total: 51, enquiries: [{ id: 'fixture-enquiry', client_id: ids.client, full_name: client.full_name,
+        form_type: 'quote', email: client.email, subject_or_title: query.get('offset') === '50' ? 'Fixture second page' : 'Fixture enquiry',
+        details: 'Synthetic enquiry for interface QA.', status: 'converted' }] },
+      '/api/admin/settings': { settings, integrations: { brevoConfigured: false, supabaseConfigured: true }, outboundPaused: true },
       '/api/admin/audit-logs': { logs: overview.recentAuditLogs },
-      '/api/admin/payments': { payments: [], events: [], refunds: [], razorpayConfigured: false, webhookConfigured: false,
-        reservations: [{ id: ids.reservation, invoice_id: ids.invoice, provider_order_id: null, currency: 'INR', amount_minor: 12000, status: 'pending' }] },
+      '/api/admin/payments': { payments: state.reconciled ? [{ id: 'fixture-reconciled', receipt_number: 'Fixture recovery receipt', amount_minor: 12000, currency: 'INR', status: 'captured' }] : [],
+        events: [], refunds: [], razorpayConfigured: false, webhookConfigured: false,
+        reservations: state.reconciled ? [] : [{ id: ids.reservation, invoice_id: ids.invoice, provider_order_id: null, currency: 'INR', amount_minor: 12000, status: 'pending' }] },
       '/api/invoices': { invoices: [invoice], razorpayConfigured: false },
       '/api/projects': { projects: [project], total: 1 },
       [`/api/projects/${ids.project}`]: workPlan,

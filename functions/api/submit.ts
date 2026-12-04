@@ -1,3 +1,4 @@
+import { outboundPaused, type OutboundEnv } from '../_lib/outbound.ts';
 import {
   createBrevoEmailProvider,
   isSafeEmailAddress,
@@ -19,7 +20,7 @@ export { parseSenderConfig, sanitizeProviderMessage };
  * Never returns a fake success response when delivery credentials are missing.
  */
 
-export interface Env {
+export interface Env extends OutboundEnv {
   BREVO_API_KEY?: string;
   CONTACT_RECIPIENT_EMAIL?: string;
   CONTACT_SENDER_EMAIL?: string;
@@ -189,6 +190,10 @@ export async function deliverLegacySubmission(context: {
       correlationId,
       { Allow: 'POST' },
     );
+  }
+
+  if (outboundPaused(env)) {
+    return jsonResponse({ ok: false, code: 'DELIVERY_PAUSED', message: 'Outbound delivery is paused.' }, 503, correlationId);
   }
 
   const contentType = request.headers.get('content-type') || '';

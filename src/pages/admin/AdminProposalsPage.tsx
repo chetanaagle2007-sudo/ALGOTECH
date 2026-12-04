@@ -9,6 +9,7 @@ import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { WorkspaceTask } from '@/components/portal/WorkspaceTask';
 import { apiFetch, downloadAuthorizedPdf } from '@/lib/platformApi';
 import { cn } from '@/lib/utils';
 
@@ -121,8 +122,10 @@ export default function AdminProposalsPage() {
       body: { sendNow: true, bumpVersion: false },
     });
     if (res.ok) {
-      setNotice('Proposal sent to client.');
+      setNotice('Proposal published in the client workspace.');
       await load();
+    } else {
+      setNotice(res.message || 'Unable to publish the proposal.');
     }
   };
 
@@ -132,7 +135,7 @@ export default function AdminProposalsPage() {
       <PortalShell mode="admin" title="Proposal Management" subtitle="Versioned scope, deliverables, pricing, and PDF export">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <SurfaceCard className="lg:col-span-5">
-            <h2 className="font-display text-base font-semibold text-[#F8FAFC]">Create Proposal</h2>
+            <WorkspaceTask title="Create proposal" open={Boolean(sourceClient)}>
             <form onSubmit={handleCreate} className="mt-4 space-y-3.5">
               <FormField id="prop-client" label="Client" required>
                 <select
@@ -272,13 +275,14 @@ export default function AdminProposalsPage() {
                 Send to client immediately (uncheck to save draft)
               </label>
 
-              {notice && <p className="text-xs text-[#34D399]">{notice}</p>}
 
               <Button type="submit" size="md" variant="primary" disabled={saving} className="w-full">
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 {saving ? 'Creating...' : 'Create Proposal'}
               </Button>
             </form>
+            </WorkspaceTask>
+            {notice && <p role="status" className="mt-3 text-sm text-ink">{notice}</p>}
           </SurfaceCard>
 
           <SurfaceCard className="lg:col-span-7">

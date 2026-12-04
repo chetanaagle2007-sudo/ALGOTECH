@@ -4,16 +4,9 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { AuthGuard, WorkspaceLanding } from '@/components/portal/AuthGuard';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { publicPages } from '@/data/publicRoutes';
 
-const HomePage = lazy(() => import('@/pages/HomePage'));
-const AboutPage = lazy(() => import('@/pages/AboutPage'));
-const ServicesPage = lazy(() => import('@/pages/ServicesPage'));
-const ProjectsPage = lazy(() => import('@/pages/ProjectsPage'));
-const TechnologyPage = lazy(() => import('@/pages/TechnologyPage'));
-const ContactPage = lazy(() => import('@/pages/ContactPage'));
-const QuotePage = lazy(() => import('@/pages/QuotePage'));
-const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage'));
-const TermsPage = lazy(() => import('@/pages/TermsPage'));
+const publicRoutes = Object.entries(publicPages).map(([path, load]) => ({ path, Page: lazy(load) }));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 const ClientLoginPage = lazy(() =>
@@ -67,15 +60,7 @@ export default function App() {
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               {/* Public Website Routes */}
-              <Route path="/" element={<Layout><HomePage /></Layout>} />
-              <Route path="/about" element={<Layout><AboutPage /></Layout>} />
-              <Route path="/services" element={<Layout><ServicesPage /></Layout>} />
-              <Route path="/projects" element={<Layout><ProjectsPage /></Layout>} />
-              <Route path="/technology" element={<Layout><TechnologyPage /></Layout>} />
-              <Route path="/contact" element={<Layout><ContactPage /></Layout>} />
-              <Route path="/quote" element={<Layout><QuotePage /></Layout>} />
-              <Route path="/privacy-policy" element={<Layout><PrivacyPolicyPage /></Layout>} />
-              <Route path="/terms" element={<Layout><TermsPage /></Layout>} />
+              {publicRoutes.map(({ path, Page }) => <Route key={path} path={path} element={<Layout><Page /></Layout>} />)}
 
               {/* Auth Routes */}
               <Route path="/client/login" element={<ClientLoginPage />} />

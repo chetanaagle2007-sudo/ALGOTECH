@@ -1,3 +1,4 @@
+import { outboundPaused } from './outbound.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { PlatformEnv } from './supabase.ts';
 import { errorResponse, isUuid, jsonResponse, parseJsonBody } from './http.ts';
@@ -20,7 +21,7 @@ export async function requestClientInvitation(
   correlationId: string,
 ) {
   const redirect = invitationRedirect(context.env.PUBLIC_PORTAL_URL);
-  if (context.env.CLIENT_INVITATIONS_ENABLED !== 'true' || !redirect) {
+  if (outboundPaused(context.env) || context.env.CLIENT_INVITATIONS_ENABLED !== 'true' || !redirect) {
     return errorResponse(503, 'CLIENT_INVITES_DISABLED', 'Client invitations are disabled.', correlationId);
   }
   const body = await parseJsonBody<{ enquiryId?: unknown }>(context.request, 4096);

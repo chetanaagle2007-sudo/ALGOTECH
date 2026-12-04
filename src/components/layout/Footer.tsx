@@ -1,6 +1,7 @@
 import { ArrowUpRight, Mail, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SERVICES } from '@/data/services';
+import { servicePath } from '@/data/publicRoutes';
 import { SITE_CONFIG } from '@/data/site';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 
@@ -8,16 +9,16 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-[#1E293B] bg-[#090B10]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
+    <footer className="border-t border-line bg-[#0c141f]">
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+        <div className="grid grid-cols-1 gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-6">
           <div className="lg:col-span-4">
             <Link to="/" className="inline-block rounded-lg">
-              <BrandLogo showTagline />
+              <BrandLogo />
               <span className="sr-only">Home</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#94A3B8]">
-              {SITE_CONFIG.positioning} Built for businesses in India and worldwide seeking dependable architecture and purposeful digital products.
+              {SITE_CONFIG.positioning}
             </p>
             <p className="mt-4 text-xs text-[#94A3B8]">{SITE_CONFIG.brandNotice}</p>
           </div>
@@ -26,12 +27,12 @@ export function Footer() {
             <h2 className="font-display text-sm font-semibold uppercase tracking-[0.08em] text-[#F8FAFC]">
               Navigation
             </h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-3 space-y-0.5 text-sm">
               {SITE_CONFIG.navItems.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="text-[#94A3B8] transition-colors hover:text-[#34D399]"
+                    className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
                   >
                     {item.label}
                   </Link>
@@ -40,7 +41,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/quote"
-                  className="font-medium text-[#34D399] transition-colors hover:text-[#F8FAFC]"
+                  className="inline-flex min-h-8 items-center font-medium text-emerald-bright transition-colors hover:text-ink"
                 >
                   Request a Quote
                 </Link>
@@ -52,12 +53,12 @@ export function Footer() {
             <h2 className="font-display text-sm font-semibold uppercase tracking-[0.08em] text-[#F8FAFC]">
               Services
             </h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-3 space-y-0.5 text-sm">
               {SERVICES.slice(0, 6).map((service) => (
                 <li key={service.id}>
                   <Link
-                    to={`/services#${service.slug}`}
-                    className="text-[#94A3B8] transition-colors hover:text-[#34D399]"
+                    to={servicePath(service.slug)}
+                    className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
                   >
                     {service.name}
                   </Link>
@@ -66,7 +67,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/services"
-                  className="inline-flex items-center gap-1 font-medium text-[#34D399] transition-colors hover:text-[#F8FAFC]"
+                  className="inline-flex min-h-8 items-center gap-1 font-medium text-emerald-bright transition-colors hover:text-ink"
                 >
                   View all 9 services
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -110,11 +111,10 @@ export function Footer() {
                 </Link>
               </div>
 
-              <div className="pt-2">
+              {SITE_CONFIG.socialLinks.length > 0 && <div className="pt-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#F8FAFC]">
                   Social Channels
                 </p>
-                {SITE_CONFIG.socialLinks.length > 0 ? (
                   <ul className="mt-2 flex flex-wrap gap-3">
                     {SITE_CONFIG.socialLinks.map((social) => (
                       <li key={social.label}>
@@ -130,12 +130,7 @@ export function Footer() {
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <p className="mt-1.5 text-xs text-[#94A3B8]">
-                    Official social profiles can be connected via environment configuration once published.
-                  </p>
-                )}
-              </div>
+              </div>}
             </div>
           </div>
         </div>
@@ -155,7 +150,7 @@ export function Footer() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="text-[#94A3B8] transition-colors hover:text-[#34D399]"
+                className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
               >
                 {item.label}
               </Link>

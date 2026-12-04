@@ -8,7 +8,7 @@ Production React 19 + TypeScript + Vite 8 + Tailwind CSS v4 website and two-way 
 
 ## Architecture Overview
 
-- **Public Website (`/`, `/about`, `/services`, `/projects`, `/technology`, `/contact`, `/quote`, legal routes):** Preserved SEO, responsive emerald/obsidian UI, and public Contact/Quote delivery via `/api/submit`.
+- **Public Website (`/`, `/about`, `/services`, `/projects`, `/technology`, `/contact`, `/quote`, legal routes):** Prerendered public pages, responsive UI, and durable Contact/Quote intake via `/api/enquiries`.
 - **Client Portal (`/client/*`):** Authenticated registration, email verification, password reset, workspace overview, profile management, two-way messaging with private attachments, versioned proposals + PDF download + acceptance/rejection/change requests, 15-stage project tracking with milestone-derived progress and deliverables, itemized invoices + downloadable PDFs + verified Razorpay checkout, notifications, and mutual NDA/trust workflow.
 - **Administrator Workspace (`/admin/*`):** Protected, server-verified admin workspace for enquiries queue, client directory, conversations, proposals creation/versioning, projects/milestones/deliverables management, invoice issuance, verified payments/webhook monitoring, configurable commercial/tax settings, TOTP MFA enrollment, and immutable audit logs.
 
@@ -41,17 +41,19 @@ Never prefix server secrets with `VITE_`, never place secrets inside `.env.examp
 
 | Variable | Required | Purpose |
 | :--- | :--- | :--- |
-| `VITE_SITE_URL` | Optional | Canonical URL override (`https://algotech-website.pages.dev` default) |
+| `VITE_SITE_URL` | Optional | Default site origin for client configuration. Public canonicals and sitemap use `PUBLIC_ORIGIN` in `src/data/publicRoutes.ts`. |
 | `VITE_SUPABASE_URL` | Yes for Portal/Admin UI | Supabase project HTTPS URL |
 | `VITE_SUPABASE_ANON_KEY` | Yes for Portal/Admin UI | Public Supabase `anon` key (protected by RLS) |
-| `VITE_CONTACT_ENDPOINT` / `VITE_QUOTE_ENDPOINT` | Optional | Override default `/api/submit` endpoint |
-| `VITE_PUBLIC_CONTACT_EMAIL` / `VITE_SOCIAL_*` | Optional | Public footer/contact display links |
+| `VITE_CONTACT_ENDPOINT` / `VITE_QUOTE_ENDPOINT` | Optional | Override `/api/enquiries` with an operator-approved same-origin `/api/` path. Public form requests reject redirects. |
+| `VITE_PUBLIC_CONTACT_EMAIL` / `VITE_PUBLIC_CONTACT_EMAIL_APPROVED` | Optional | Publish a business mailbox only after owner approval and setting the approval flag to `true`. |
+| `VITE_SOCIAL_*` | Optional | Approved public social links |
 
 ### Server-Side Variables (`.dev.vars.example` -> `.dev.vars` locally / Cloudflare Pages Server Secrets)
 
 | Variable | Required For | Purpose |
 | :--- | :--- | :--- |
 | `BREVO_API_KEY` | P0 Email | Brevo v3 REST transactional API key (`xkeysib-...`) |
+| `OUTBOUND_COMMUNICATIONS_PAUSED` | Server-only isolation | Set to `true` to pause Pages invitations, transactional email, outbox claims and legacy webhook delivery during verification. Supabase Auth email requires separate isolation. |
 | `CONTACT_SENDER_EMAIL` | P0 Email | Verified Brevo sender (plain email or `Display Name <email>`) |
 | `CONTACT_RECIPIENT_EMAIL` | P0 Email | Destination inbox for Contact & Quote form enquiries |
 | `CONTACT_WEBHOOK_URL` / `CONTACT_WEBHOOK_SECRET` | Optional fallback | Generic webhook delivery when Brevo is unset |
@@ -137,4 +139,4 @@ Public administrator registration does not exist, and clients cannot modify `use
   - [ ] Verify the complete `0001`–`0006` chain and document release checks in disposable Supabase before enabling document traffic.
   - [ ] Run `supabase/bootstrap_first_admin.sql` for owner admin account and enable MFA.
   - [ ] Configure `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY` in Cloudflare build settings and server secrets (`BREVO_API_KEY`, `CONTACT_SENDER_EMAIL`, `CONTACT_RECIPIENT_EMAIL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, etc.) in Cloudflare Pages environment variables.
-  - [ ] Deploy, verify live `/api/submit` with one authorized Brevo email test, verify `/client/login` & `/admin/login`, and test Razorpay sandbox credentials before enabling any live payment keys.
+  - [ ] After deployment approval, verify `/api/enquiries` and separately verify authorized outbox delivery through Brevo. Check `/client/login` and `/admin/login`, then verify Razorpay Test Mode before considering live credentials.

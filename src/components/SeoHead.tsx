@@ -1,13 +1,5 @@
-import { useEffect } from 'react';
-import { SITE_CONFIG } from '@/data/site';
-
-interface SeoHeadProps {
-  title: string;
-  description: string;
-  path: string;
-  noIndex?: boolean;
-  structuredData?: Record<string, unknown>;
-}
+import { useContext, useEffect } from 'react';
+import { getSeoTags, SeoCollector, type SeoMetadata } from './seoMetadata';
 
 function upsertMeta(selector: string, attrName: 'name' | 'property', attrValue: string, content: string) {
   let tag = document.head.querySelector<HTMLMetaElement>(selector);
@@ -19,30 +11,15 @@ function upsertMeta(selector: string, attrName: 'name' | 'property', attrValue: 
   tag.setAttribute('content', content);
 }
 
-/**
- * Synchronizes route-specific metadata, canonical links, Open Graph tags, and JSON-LD schema.
- */
-export function SeoHead({ title, description, path, noIndex = false, structuredData }: SeoHeadProps) {
+export function SeoHead(metadata: SeoMetadata) {
+  const collect = useContext(SeoCollector);
+  if (collect) collect(metadata);
+  const { title, description, path, noIndex, structuredData } = metadata;
+
   useEffect(() => {
-    const fullTitle = title.includes(SITE_CONFIG.brandName) ? title : `${title} | ${SITE_CONFIG.brandName}`;
-    const canonicalPath = path.startsWith('/') ? path : `/${path}`;
-    const canonicalUrl = new URL(canonicalPath, SITE_CONFIG.siteUrl).href;
-
+    const { title: fullTitle, canonical: canonicalUrl, tags } = getSeoTags({ title, description, path, noIndex, structuredData });
     document.title = fullTitle;
-
-    upsertMeta('meta[name="description"]', 'name', 'description', description);
-    upsertMeta('meta[name="robots"]', 'name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
-
-    upsertMeta('meta[property="og:title"]', 'property', 'og:title', fullTitle);
-    upsertMeta('meta[property="og:description"]', 'property', 'og:description', description);
-    upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
-    const preview = new URL('/social-preview.png', SITE_CONFIG.siteUrl).href;
-    upsertMeta('meta[property="og:image"]', 'property', 'og:image', preview);
-    upsertMeta('meta[property="og:image:alt"]', 'property', 'og:image:alt', 'ALGOTECH software engineering');
-    upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', preview);
-
-    upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', fullTitle);
-    upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+    for (const { attr, key, value } of tags) upsertMeta(`meta[${attr}="${key}"]`, attr, key, value);
 
     let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonicalLink) {

@@ -1,0 +1,5 @@
+# Backup and recovery
+
+Before authorized writes, verify the backup capabilities available in the account. Record the recovery point and owner-approved scope. Export the application schema, grants and relevant data with an approved least-privilege procedure. Keep encrypted copies and checksums in a restricted owner location. Record Auth/administrator fingerprints without exporting credentials. Inventory and securely preserve exact Storage keys and bytes separately. Record provider reconciliation state and the last known compatible application deployment.
+
+A database transaction can unwind rolled-back SQL. It cannot recall a sent email, provider payment action or Storage HTTP object. For an ambiguous payment, keep the reservation held and reconcile provider evidence. For outbox ambiguity, reconcile with provider logs before any manual resend. For fixture objects use the exact manifest, pause writers, wait out upload capabilities, recheck references and use the supported Storage API. Preserve the existing administrator and ledger. Production recovery and a restore drill remain BLOCKED until owner authorization and an agreed destination.

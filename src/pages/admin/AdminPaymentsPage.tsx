@@ -32,7 +32,7 @@ interface EventRow {
 
 type Reservation = Pick<PaymentRow, 'id' | 'invoice_id' | 'provider_order_id' | 'amount_minor' | 'currency' | 'status'>;
 
-function ReservationQueue() {
+function ReservationQueue({ onRecovered }: { onRecovered: () => void }) {
   const [rows, setRows] = useState<Reservation[]>([]);
   const [offset, setOffset] = useState(0);
   const [revision, setRevision] = useState(0);
@@ -74,7 +74,11 @@ function ReservationQueue() {
               });
               setBusy(false);
               setMessage(result.ok ? 'Provider order reconciled.' : result.message ?? 'Recovery requires review.');
-              if (result.ok) setRevision((value) => value + 1);
+              if (result.ok) {
+                setQueueLoading(true);
+                setRevision((value) => value + 1);
+                onRecovered();
+              }
             }}>
               <label className="text-sm text-slate-muted">Provider order ID <input name="orderId" required maxLength={120}
                 defaultValue={row.provider_order_id ?? ''} className={cn(inputBaseClasses, getInputBorderClass(), 'mt-1')} /></label>
@@ -98,14 +102,20 @@ export default function AdminPaymentsPage() {
   const [events, setEvents] = useState<EventRow[]>([]);
   const [flags, setFlags] = useState({ razorpayConfigured: false, webhookConfigured: false });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [revision, setRevision] = useState(0);
+  const refresh = () => { setLoading(true); setRevision((value) => value + 1); };
 
   useEffect(() => {
+    let active = true;
     void apiFetch<{
       payments: PaymentRow[];
       events: EventRow[];
       razorpayConfigured: boolean;
       webhookConfigured: boolean;
     }>('/api/admin/payments').then((res) => {
+      if (!active) return;
+      setError(res.ok ? '' : res.message || 'Unable to load payment records.');
       if (res.ok && res.data) {
         setPayments(res.data.payments);
         setEvents(res.data.events);
@@ -116,13 +126,18 @@ export default function AdminPaymentsPage() {
       }
       setLoading(false);
     });
-  }, []);
+    return () => { active = false; };
+  }, [revision]);
 
   return (
     <>
       <SeoHead title="Admin Payments" description="Verified payments and webhooks." path="/admin/payments" noIndex />
       <PortalShell mode="admin" title="Payments & Webhook Events" subtitle="Verified provider transactions, deduplicated webhooks, and receipts">
-        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {error && <div className="mb-5 rounded-lg border border-rose-400/50 p-4">
+          <p role="alert" className="mb-2 text-sm text-rose-200">{error}</p>
+          <Button size="sm" variant="outline" onClick={refresh}>Retry payment records</Button>
+        </div>}
+        {!error && !loading && <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SurfaceCard className="p-4">
             <p className="text-xs text-[#94A3B8]">Razorpay Checkout API</p>
             <p className="mt-1 font-mono text-sm font-semibold text-[#F8FAFC]">
@@ -132,13 +147,13 @@ export default function AdminPaymentsPage() {
           <SurfaceCard className="p-4">
             <p className="text-xs text-[#94A3B8]">Webhook HMAC Verification</p>
             <p className="mt-1 font-mono text-sm font-semibold text-[#F8FAFC]">
-              {flags.webhookConfigured ? 'Configured' : 'Disabled (RAZORPAY_WEBHOOK_SECRET missing)'}
+              {flags.webhookConfigured ? 'Configured' : 'Webhook secret missing'}
             </p>
           </SurfaceCard>
-        </div>
+        </div>}
 
-        <ReservationQueue />
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <ReservationQueue onRecovered={refresh} />
+        {!error && <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <SurfaceCard>
             <h2 className="border-b border-[#1E293B] pb-3 font-display text-base font-semibold text-[#F8FAFC]">
               Payment Records
@@ -170,7 +185,7 @@ export default function AdminPaymentsPage() {
             <h2 className="border-b border-[#1E293B] pb-3 font-display text-base font-semibold text-[#F8FAFC]">
               Immutable Webhook / Verification Log
             </h2>
-            {events.length === 0 ? (
+            {loading ? <p role="status" className="py-8 text-sm text-slate-muted">Loading webhook events…</p> : events.length === 0 ? (
               <p className="py-8 text-center text-xs text-[#94A3B8]">No webhook events processed yet.</p>
             ) : (
               <ul className="mt-3 divide-y divide-[#1E293B] text-xs">
@@ -186,7 +201,7 @@ export default function AdminPaymentsPage() {
               </ul>
             )}
           </SurfaceCard>
-        </div>
+        </div>}
       </PortalShell>
     </>
   );

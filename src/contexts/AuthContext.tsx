@@ -27,10 +27,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!configured || !active) return;
     const res = await apiFetch<{ profile: UserProfile; role: PortalRole }>('/api/client/profile');
     if (sessionRef.current?.user.id !== active.user.id || sessionRef.current.access_token !== active.access_token) return;
-    if (res.ok && res.data?.profile.id === active.user.id) {
+    if (res.ok && res.data?.profile?.id === active.user.id &&
+        (res.data.role === 'admin' || res.data.role === 'client')) {
       setProfile(res.data.profile);
       setRole(res.data.role);
-    } else if (res.status === 401 || res.status === 403) {
+    } else {
       setProfile(null);
       setRole(null);
     }
@@ -87,8 +88,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!client) {
       return { error: 'Supabase authentication is not configured yet in this environment.' };
     }
-    const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
-    return { error: error ? error.message : null };
+    try {
+      const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
+      if (!error) return { error: null };
+      if (error.status === 429) return { error: 'Too many sign-in attempts. Wait a moment and try again.' };
+      if (!error.status || error.status >= 500) return { error: 'Sign-in is temporarily unavailable. Try again shortly.' };
+      return { error: 'Unable to sign in. Check your email and password or reset your password.' };
+    } catch {
+      return { error: 'Sign-in is temporarily unavailable. Try again shortly.' };
+    }
   }, []);
 
   const signUp = useCallback(
@@ -151,13 +159,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error ? error.message : null };
   }, []);
 
-  const updatePassword = useCallback(async (newPassword: string) => {
+  const updatePassword = useCallback(async (newPassword: string, currentPassword?: string) => {
     const client = getSupabaseClient();
     if (!client) {
       return { error: 'Supabase authentication is not configured yet.' };
     }
-    const { error } = await client.auth.updateUser({ password: newPassword });
-    return { error: error ? error.message : null };
+    if (newPassword.length < 8) return { error: 'Use at least eight characters for the new password.' };
+    try {
+      const { error } = await client.auth.updateUser({
+        password: newPassword,
+        ...(currentPassword === undefined ? {} : { current_password: currentPassword }),
+      });
+      if (!error) return { error: null };
+      if (error.code === 'reauthentication_needed') {
+        return { error: 'Sign in again before changing your password.' };
+      }
+      return { error: 'The password change was rejected. Check your current password and the new password requirements, or request a recovery link.' };
+    } catch {
+      return { error: 'The password change could not be confirmed. Sign in again before trying another change.' };
+    }
   }, []);
 
   const value = useMemo<AuthContextValue>(

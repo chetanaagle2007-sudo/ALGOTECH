@@ -171,7 +171,7 @@ export default function ClientProjectsPage() {
             )}
           </SurfaceCard>
 
-          <SurfaceCard className="lg:col-span-8">
+          <SurfaceCard className="border-t-emerald-bright lg:col-span-8">
             {!detail ? (
               <p className="py-12 text-center text-sm text-[#94A3B8]">Select a project to inspect milestones and deliverables.</p>
             ) : (

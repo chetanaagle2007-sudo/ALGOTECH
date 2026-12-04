@@ -5,12 +5,14 @@ export interface SubmissionResult {
   ok: boolean;
   unconfigured?: boolean;
   duplicateBlocked?: boolean;
+  confirmationUnknown?: boolean;
   correlationId?: string;
   message: string;
 }
 
 const DUPLICATE_COOLDOWN_MS = 30_000;
 const recentSubmissions = new Map<string, number>();
+const inFlight = new Set<string>();
 
 export function resetDuplicateGuardForTesting(): void {
   recentSubmissions.clear();
@@ -43,6 +45,9 @@ async function postSubmission(
   payload: Record<string, unknown>,
 ): Promise<SubmissionResult> {
   const fingerprint = buildFingerprint(payload);
+  if (inFlight.has(fingerprint)) {
+    return { ok: false, duplicateBlocked: true, message: 'This enquiry is already being submitted.' };
+  }
   const now = Date.now();
   const previousSuccessAt = recentSubmissions.get(fingerprint);
   if (previousSuccessAt && now - previousSuccessAt < DUPLICATE_COOLDOWN_MS) {
@@ -54,6 +59,10 @@ async function postSubmission(
     };
   }
 
+  if (!endpoint.startsWith('/api/') || !new URL(endpoint, 'https://portal.invalid').pathname.startsWith('/api/')) {
+    return { ok: false, unconfigured: true, message: 'Enquiry recording is unavailable in this environment.' };
+  }
+  inFlight.add(fingerprint);
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15_000);
 
@@ -66,6 +75,7 @@ async function postSubmission(
       },
       body: JSON.stringify(payload),
       signal: controller.signal,
+      redirect: 'error',
     });
 
     const contentType = response.headers.get('content-type') || '';
@@ -95,7 +105,7 @@ async function postSubmission(
       };
     }
 
-    if (response.status === 503 || data.code === 'INTEGRATION_NOT_CONFIGURED') {
+    if (data.code === 'INTEGRATION_NOT_CONFIGURED') {
       return {
         ok: false,
         unconfigured: true,
@@ -104,6 +114,10 @@ async function postSubmission(
           data.message ||
           'Enquiry recording is temporarily unavailable.',
       };
+    }
+    if (data.code === 'ENQUIRY_SAVE_FAILED' || response.status >= 500) {
+      return { ok: false, confirmationUnknown: true, correlationId: data.correlationId,
+        message: 'We could not confirm the record. If you retry now, keep the same details.' };
     }
 
     return {
@@ -115,15 +129,18 @@ async function postSubmission(
     if (err instanceof DOMException && err.name === 'AbortError') {
       return {
         ok: false,
-        message: 'Request timed out while waiting for the server. Please check your connection and try again.',
+        confirmationUnknown: true,
+        message: 'Request timed out before confirmation. If you retry now, keep the same details.',
       };
     }
     return {
       ok: false,
-      message: 'Network error while attempting to reach the submission endpoint.',
+      confirmationUnknown: true,
+      message: 'Network error before confirmation. If you retry now, keep the same details.',
     };
   } finally {
     clearTimeout(timeoutId);
+    inFlight.delete(fingerprint);
   }
 }
 

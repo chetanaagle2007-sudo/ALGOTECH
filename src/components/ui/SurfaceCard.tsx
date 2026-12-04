@@ -10,9 +10,9 @@ export function SurfaceCard({ interactive = false, className, children, ...props
   return (
     <div
       className={cn(
-        'relative min-w-0 rounded-xl border border-[#29384c] bg-navy p-4 sm:p-6',
+        'relative min-w-0 rounded-lg border border-line bg-panel p-4 sm:p-6',
         interactive &&
-          'transition-colors duration-200 hover:border-emerald/65 hover:bg-[#142033]',
+          'transition-colors duration-200 hover:border-emerald/75 focus-within:border-emerald/75 hover:bg-[#142033]',
         className,
       )}
       {...props}

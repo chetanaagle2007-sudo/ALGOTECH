@@ -12,7 +12,7 @@ export default function NotFoundPage() {
         noIndex
       />
 
-      <section className="flex min-h-[65vh] items-center border-b border-[#29384c] bg-obsidian">
+      <section className="intro-frame flex min-h-[65vh] items-center">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-5 py-16 sm:px-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div>
             <div className="flex h-14 w-14 items-center justify-center border-b border-emerald text-emerald-bright">
@@ -40,7 +40,7 @@ export default function NotFoundPage() {
               </LinkButton>
             </div>
           </div>
-          <div className="hidden border-y border-[#29384c] bg-navy p-8 font-display text-[clamp(5rem,13vw,12rem)] leading-none text-emerald-bright md:block" aria-hidden="true">
+          <div className="architecture-grid hidden rounded-lg border border-line p-8 text-center font-display text-[clamp(5rem,13vw,12rem)] leading-none text-emerald-bright md:block" aria-hidden="true">
             404
           </div>
         </div>

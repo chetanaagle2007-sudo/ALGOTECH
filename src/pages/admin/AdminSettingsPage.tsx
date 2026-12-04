@@ -21,6 +21,9 @@ export default function AdminSettingsPage() {
   const [integrations, setIntegrations] = useState<Record<string, boolean>>({});
   const [auditLogs, setAuditLogs] = useState<Array<{ id: string; action: string; target_type: string; created_at: string }>>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [billingReady, setBillingReady] = useState(false);
+  const [readError, setReadError] = useState('');
+  const [outboundPaused, setOutboundPaused] = useState<boolean | null>(null);
   const [mfaQr, setMfaQr] = useState<string | null>(null);
   const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState('');
@@ -38,14 +41,18 @@ export default function AdminSettingsPage() {
           ip_ownership_terms?: string;
         } | null;
         integrations: Record<string, boolean>;
+        outboundPaused?: boolean;
       }>('/api/admin/settings'),
       apiFetch<{ logs: Array<{ id: string; action: string; target_type: string; created_at: string }> }>(
         '/api/admin/audit-logs?limit=25',
       ),
     ]);
 
+    setBillingReady(Boolean(setRes.ok && setRes.data?.settings));
+    setReadError(!setRes.ok || !setRes.data?.settings ? 'Billing settings are unavailable.' : !logRes.ok ? 'Audit records could not be loaded.' : '');
     if (setRes.ok && setRes.data) {
       setIntegrations(setRes.data.integrations);
+      setOutboundPaused(setRes.data.outboundPaused ?? null);
       const s = setRes.data.settings;
       if (s) {
         setBusinessDisplayName(s.business_display_name || 'ALGOTECH');
@@ -76,14 +83,18 @@ export default function AdminSettingsPage() {
           ip_ownership_terms?: string;
         } | null;
         integrations: Record<string, boolean>;
+          outboundPaused?: boolean;
       }>('/api/admin/settings'),
       apiFetch<{ logs: Array<{ id: string; action: string; target_type: string; created_at: string }> }>(
         '/api/admin/audit-logs?limit=25',
       ),
     ]).then(([setRes, logRes]) => {
       if (!active) return;
+      setBillingReady(Boolean(setRes.ok && setRes.data?.settings));
+      setReadError(!setRes.ok || !setRes.data?.settings ? 'Billing settings are unavailable.' : !logRes.ok ? 'Audit records could not be loaded.' : '');
       if (setRes.ok && setRes.data) {
         setIntegrations(setRes.data.integrations);
+        setOutboundPaused(setRes.data.outboundPaused ?? null);
         const s = setRes.data.settings;
         if (s) {
           setBusinessDisplayName(s.business_display_name || 'ALGOTECH');
@@ -106,6 +117,7 @@ export default function AdminSettingsPage() {
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
+    if (!billingReady) return;
     setNotice(null);
     const res = await apiFetch('/api/admin/settings', {
       method: 'PATCH',
@@ -162,7 +174,15 @@ export default function AdminSettingsPage() {
     <>
       <SeoHead title="Admin Settings & Audit" description="Platform settings and audit trail." path="/admin/settings" noIndex />
       <PortalShell mode="admin" title="Settings, Security & Audit Logs" subtitle="Configurable invoice/tax terms, administrator MFA, and immutable audit history">
+        {readError && <div className="mb-5 rounded-md border border-rose-400/45 p-4">
+          <p role="alert" className="text-sm text-rose-200">{readError}</p>
+          <Button variant="outline" size="sm" className="mt-2" onClick={() => void load()}>Reload settings and audit</Button>
+        </div>}
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-4">
+          {outboundPaused !== null && <SurfaceCard className="p-4">
+            <p className="text-sm text-slate-muted">Pages outbound delivery</p>
+            <p className="mt-1 text-sm font-semibold text-ink">{outboundPaused ? 'Paused' : 'Pause inactive'}</p>
+          </SurfaceCard>}
           {Object.entries(integrations).map(([key, enabled]) => (
             <SurfaceCard key={key} className="p-4">
               <p className="font-mono text-[11px] uppercase text-[#94A3B8]">{key}</p>
@@ -177,6 +197,7 @@ export default function AdminSettingsPage() {
           <SurfaceCard className="lg:col-span-6">
             <h2 className="font-display text-base font-semibold text-[#F8FAFC]">Configurable Billing &amp; Commercial Policies</h2>
             <form onSubmit={handleSave} className="mt-4 space-y-3">
+              <fieldset disabled={!billingReady} className="min-w-0 space-y-3">
               <FormField id="set-biz" label="Issuer Display Name">
                 <input
                   id="set-biz"
@@ -248,6 +269,7 @@ export default function AdminSettingsPage() {
               </FormField>
               {notice && <p className="text-xs text-[#34D399]">{notice}</p>}
               <Button type="submit" size="md" variant="primary">Save Settings</Button>
+              </fieldset>
             </form>
           </SurfaceCard>
 

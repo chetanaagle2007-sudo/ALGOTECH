@@ -7,6 +7,12 @@ BREVO_API_KEY=
 CONTACT_SENDER_EMAIL=
 CONTACT_RECIPIENT_EMAIL=
 
+# Isolate local and Preview runs. Supabase Auth email, hooks and database webhooks are separate.
+OUTBOUND_COMMUNICATIONS_PAUSED=true
+CLIENT_INVITATIONS_ENABLED=false
+PAYMENT_EMAIL_DISPATCH_ENABLED=false
+ENQUIRY_EMAIL_DISPATCH_ENABLED=false
+
 # 2. Optional Generic Webhook Fallback (when Brevo variables are unset)
 CONTACT_WEBHOOK_URL=
 CONTACT_WEBHOOK_SECRET=

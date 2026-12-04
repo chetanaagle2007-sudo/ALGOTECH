@@ -68,7 +68,10 @@ export default function ClientNotificationsPage({ mode = 'client' }: { mode?: 'c
         }
       >
         <SurfaceCard>
-          {error && <p role="alert" className="mb-4 text-sm text-rose-300">{error}</p>}
+          {error && <div className="mb-4 rounded-md border border-rose-400/45 p-3">
+            <p role="alert" className="text-sm text-rose-200">{error}</p>
+            <button type="button" className="min-h-11 text-sm text-emerald-bright underline" onClick={() => void load()}>Reload notifications</button>
+          </div>}
           {loading ? (
             <p className="py-10 text-center text-sm text-[#94A3B8]">Loading notifications...</p>
           ) : items.length === 0 && !error ? (

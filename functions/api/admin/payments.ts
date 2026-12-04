@@ -1,3 +1,4 @@
+import { outboundPaused } from '../../_lib/outbound.ts';
 import { stripWrappingQuotes } from '../emailService.ts';
 import {
   errorResponse,
@@ -32,7 +33,7 @@ export async function onRequest(
 
   if (context.request.method === 'POST') {
     if (new URL(context.request.url).searchParams.get('action') === 'dispatch-email') {
-      if (context.env.PAYMENT_EMAIL_DISPATCH_ENABLED !== 'true' ||
+      if (outboundPaused(context.env) || context.env.PAYMENT_EMAIL_DISPATCH_ENABLED !== 'true' ||
           !stripWrappingQuotes(context.env.BREVO_API_KEY) || !stripWrappingQuotes(context.env.CONTACT_SENDER_EMAIL)) {
         return errorResponse(503, 'PAYMENT_EMAIL_DISABLED', 'Payment email dispatch is disabled.', correlationId);
       }

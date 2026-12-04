@@ -186,10 +186,10 @@ export default function QuotePage() {
         next={{ to: "/contact", label: "Ask a general question" }} />
 
       <section className="bg-[#090B10]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-8">
-              <SurfaceCard className="p-6 sm:p-8">
+              <SurfaceCard className="border-t-2 border-t-emerald-bright p-5 sm:p-8">
                 <form onSubmit={handleSubmit} noValidate className="space-y-8">
                   {/* Honeypot field */}
                   <div className="hidden" aria-hidden="true">
@@ -206,10 +206,10 @@ export default function QuotePage() {
                   </div>
 
                   {/* Section 1: Personal Information */}
-                  <div>
-                    <div className="border-b border-[#1E293B] pb-3">
-                      <h2 className="mt-1 font-display text-xl font-bold text-[#F8FAFC]">
-                        Personal &amp; Organization Information
+                  <section aria-labelledby="quote-contact-heading">
+                    <div className="border-b border-line pb-3">
+                      <h2 id="quote-contact-heading" className="font-display text-2xl font-semibold text-ink">
+                        Contact details
                       </h2>
                     </div>
 
@@ -275,13 +275,13 @@ export default function QuotePage() {
                         />
                       </FormField>
                     </div>
-                  </div>
+                  </section>
 
                   {/* Section 2: Project Information */}
                   <div>
-                    <div className="border-b border-[#1E293B] pb-3">
-                      <h2 className="mt-1 font-display text-xl font-bold text-[#F8FAFC]">
-                        Project Specifications
+                    <div className="border-b border-line pb-3">
+                      <h2 className="font-display text-2xl font-semibold text-ink">
+                        Project requirements
                       </h2>
                     </div>
 
@@ -467,8 +467,8 @@ export default function QuotePage() {
               </SurfaceCard>
             </div>
 
-            <div className="space-y-6 lg:col-span-4">
-              <SurfaceCard className="border-[#10B981]/30">
+            <aside aria-label="About the quote process" className="space-y-4 lg:col-span-4">
+              <SurfaceCard className="border-l-2 border-l-emerald-bright">
                 <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">What Happens Next</h2>
                 <ul className="mt-4 space-y-3 text-sm text-[#94A3B8]">
                   <li className="flex items-start gap-2.5">
@@ -495,7 +495,7 @@ export default function QuotePage() {
                   Do not include sensitive passwords, private API tokens, or confidential production datasets in your initial enquiry. Only share high-level project context.
                 </p>
               </SurfaceCard>
-            </div>
+            </aside>
           </div>
         </div>
       </section>

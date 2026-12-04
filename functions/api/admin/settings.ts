@@ -1,4 +1,5 @@
 import { isSafeEmailAddress, stripWrappingQuotes } from '../emailService.ts';
+import { outboundPaused } from '../../_lib/outbound.ts';
 import {
   cleanMultiLine,
   cleanSingleLine,
@@ -44,6 +45,7 @@ export async function onRequest(
       {
         ok: true,
         settings: settings ?? null,
+        outboundPaused: outboundPaused(context.env),
         integrations: {
           brevoConfigured: Boolean(
             stripWrappingQuotes(context.env.BREVO_API_KEY) &&

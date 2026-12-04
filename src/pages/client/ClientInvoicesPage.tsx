@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CreditCard, Download, Receipt } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { formatMinorCurrency } from '../../../shared/platform';
 import { SeoHead } from '@/components/SeoHead';
 import { PortalShell } from '@/components/portal/PortalShell';
@@ -159,18 +160,32 @@ export default function ClientInvoicesPage() {
     instance.open();
   };
 
+  const renderInvoiceActions = (invoice: InvoiceRow, remaining: number) => (
+    <div className="flex flex-wrap gap-2">
+      <Button size="sm" variant="secondary" aria-label={`Download PDF for ${invoice.invoice_number}`}
+        onClick={() => void downloadAuthorizedPdf(`/api/invoices/${invoice.id}/pdf`, `${invoice.invoice_number}.pdf`)}>
+        <Download className="size-4 shrink-0" aria-hidden="true" />
+        PDF
+      </Button>
+      {remaining > 0 && ['issued', 'partially_paid', 'overdue'].includes(invoice.status) && razorpayConfigured && (
+        <Button size="sm" variant="primary" disabled={payingId === invoice.id} onClick={() => void handlePayInvoice(invoice)}>
+          <CreditCard className="size-4 shrink-0" aria-hidden="true" />
+          {payingId === invoice.id ? 'Processing...' : 'Pay Now'}
+        </Button>
+      )}
+    </div>
+  );
+
   return (
     <>
       <SeoHead title="Invoices & Payments" description="View ALGOTECH invoices and payment receipts." path="/client/invoices" noIndex />
       <PortalShell mode="client" title="Invoices & Payments" subtitle="Downloadable invoices, verified payment receipts, and server-verified checkout">
+        <p className="mb-4 text-sm text-slate-muted">For cancellation, duplicate charges or refund requests, read the <Link to="/refund-policy" className="text-emerald-bright underline">Cancellation &amp; Refund Policy</Link>.</p>
         {!razorpayConfigured && !loading && (
           <SurfaceCard className="mb-6 border-amber-500/35 bg-amber-500/10 p-4">
             <div className="flex items-start gap-3 text-xs text-amber-200">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-              <span>
-                Online Razorpay checkout is currently disabled because merchant credentials (
-                <code className="text-[#34D399]">RAZORPAY_KEY_ID</code> / <code className="text-[#34D399]">RAZORPAY_KEY_SECRET</code>) are not configured on this server. Invoices and PDF statements remain active.
-              </span>
+              <span>Online checkout is unavailable. You can still download invoices as PDFs.</span>
             </div>
           </SurfaceCard>
         )}
@@ -190,7 +205,28 @@ export default function ClientInvoicesPage() {
               <p className="mt-3 text-sm text-[#94A3B8]">No invoices have been issued to your account yet.</p>
             </div>
           ) : (
-            <ScrollableTable label="Client invoices and actions">
+            <>
+            <ul aria-label="Client invoices" className="divide-y divide-line md:hidden">
+              {invoices.map((invoice) => {
+                const remaining = Math.max(0, invoice.total_minor - invoice.paid_minor);
+                return (
+                  <li key={invoice.id} className="space-y-3 py-4 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <h2 className="min-w-0 break-words font-display font-semibold text-ink">{invoice.invoice_number}</h2>
+                      <StatusBadge status={invoice.status} />
+                    </div>
+                    <dl className="grid grid-cols-2 gap-3 text-sm">
+                      <div><dt className="text-slate-muted">Balance due</dt><dd className="mt-1 font-mono text-emerald-bright">{formatMinorCurrency(remaining, invoice.currency)}</dd></div>
+                      <div><dt className="text-slate-muted">Invoice total</dt><dd className="mt-1 font-mono text-ink">{formatMinorCurrency(invoice.total_minor, invoice.currency)}</dd></div>
+                      <div><dt className="text-slate-muted">Due date</dt><dd>{invoice.due_date || 'None set'}</dd></div>
+                      <div><dt className="text-slate-muted">Type</dt><dd className="capitalize">{invoice.invoice_kind.replace(/_/g, ' ')}</dd></div>
+                    </dl>
+                    {renderInvoiceActions(invoice, remaining)}
+                  </li>
+                );
+              })}
+            </ul>
+            <ScrollableTable label="Client invoices and actions" className="hidden md:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-[#1E293B] text-xs uppercase text-[#94A3B8]">
                   <tr>
@@ -205,7 +241,6 @@ export default function ClientInvoicesPage() {
                 <tbody className="divide-y divide-[#1E293B]">
                   {invoices.map((inv) => {
                     const remaining = Math.max(0, inv.total_minor - inv.paid_minor);
-                    const payable = remaining > 0 && ['issued', 'partially_paid', 'overdue'].includes(inv.status);
                     return (
                       <tr key={inv.id}>
                         <td className="py-4 pr-4 font-mono text-xs font-semibold text-[#F8FAFC]">
@@ -223,32 +258,7 @@ export default function ClientInvoicesPage() {
                           <StatusBadge status={inv.status} />
                         </td>
                         <td className="py-4 text-right">
-                          <div className="inline-flex flex-wrap justify-end gap-2">
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              onClick={() =>
-                                void downloadAuthorizedPdf(
-                                  `/api/invoices/${inv.id}/pdf`,
-                                  `${inv.invoice_number}.pdf`,
-                                )
-                              }
-                            >
-                              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                              PDF
-                            </Button>
-                            {payable && (
-                              <Button
-                                size="sm"
-                                variant="primary"
-                                disabled={!razorpayConfigured || payingId === inv.id}
-                                onClick={() => void handlePayInvoice(inv)}
-                              >
-                                <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-                                {payingId === inv.id ? 'Processing...' : razorpayConfigured ? 'Pay Now' : 'Checkout Disabled'}
-                              </Button>
-                            )}
-                          </div>
+                          {renderInvoiceActions(inv, remaining)}
                         </td>
                       </tr>
                     );
@@ -256,6 +266,7 @@ export default function ClientInvoicesPage() {
                 </tbody>
               </table>
             </ScrollableTable>
+            </>
           )}
         </SurfaceCard>
       </PortalShell>

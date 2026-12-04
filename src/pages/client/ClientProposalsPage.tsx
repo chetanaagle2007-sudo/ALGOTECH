@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CheckCircle2, Download, FileCheck2, MessageSquareWarning, XCircle } from 'lucide-react';
 import { formatMinorCurrency } from '../../../shared/platform';
 import { SeoHead } from '@/components/SeoHead';
@@ -271,6 +272,7 @@ export default function ClientProposalsPage() {
                     <h3 className="font-display text-sm font-semibold text-[#F8FAFC]">
                       Respond to Proposal v{detail.proposal.current_version}
                     </h3>
+                    <p className="text-sm text-slate-muted">Review the proposal and the <Link to="/terms" className="text-emerald-bright underline">terms</Link> and <Link to="/delivery-policy" className="text-emerald-bright underline">delivery policy</Link> before responding.</p>
                     <textarea
                       rows={2}
                       value={note}

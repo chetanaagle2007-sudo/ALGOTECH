@@ -10,6 +10,7 @@ import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { WorkspaceTask } from '@/components/portal/WorkspaceTask';
 import { apiFetch } from '@/lib/platformApi';
 import { cn } from '@/lib/utils';
 
@@ -161,7 +162,9 @@ export default function AdminProjectsPage() {
     });
     if (res.ok) {
       setUpdateSummary('');
-      setNotice('Activity update posted to client.');
+      setNotice('Activity update published in the client workspace.');
+    } else {
+      setNotice(res.message || 'Unable to post the project update.');
     }
   };
 
@@ -249,14 +252,14 @@ export default function AdminProjectsPage() {
       <SeoHead title="Admin Projects" description="Manage client projects and 15 lifecycle states." path="/admin/projects" noIndex />
       <PortalShell mode="admin" title="Projects & Delivery" subtitle="Manage all 15 project statuses, milestones, updates, and deliverables">
         {notice && (
-          <SurfaceCard className="mb-6 border-[#10B981]/40 bg-[#10B981]/10 p-3.5 text-xs text-[#34D399]">
+          <SurfaceCard role="status" className="mb-6 border-line p-3.5 text-sm text-ink">
             {notice}
           </SurfaceCard>
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <SurfaceCard className="lg:col-span-4">
-            <h2 className="font-display text-base font-semibold text-[#F8FAFC]">New Project</h2>
+            <WorkspaceTask title="New project" open={Boolean(sourceClient)}>
             <form onSubmit={handleCreateProject} className="mt-4 space-y-3">
               <FormField id="proj-client" label="Client" required>
                 <select
@@ -296,6 +299,7 @@ export default function AdminProjectsPage() {
                 Create Project
               </Button>
             </form>
+            </WorkspaceTask>
 
             <h3 className="mt-6 border-t border-[#1E293B] pt-4 text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
               Active Workspaces

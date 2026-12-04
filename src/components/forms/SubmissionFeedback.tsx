@@ -36,7 +36,7 @@ export function SubmissionFeedback({ result, formattedSummary }: SubmissionFeedb
         <div className="flex items-start gap-3">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#34D399]" aria-hidden="true" />
           <div>
-            <p className="font-semibold text-[#34D399]">Submission Delivered</p>
+            <p className="font-semibold text-[#34D399]">Enquiry received</p>
             <p className="mt-1 text-[#F8FAFC]/90">{result.message}</p>
           </div>
         </div>
@@ -58,7 +58,7 @@ export function SubmissionFeedback({ result, formattedSummary }: SubmissionFeedb
               ? 'Delivery Endpoint Not Configured'
               : result.duplicateBlocked
                 ? 'Duplicate Submission Prevented'
-                : 'Submission Not Delivered'}
+                : result.confirmationUnknown ? 'Enquiry confirmation unavailable' : 'Enquiry could not be submitted'}
           </p>
           <p className="mt-1 leading-relaxed text-[#F8FAFC]/90">{result.message}</p>
           {result.correlationId && (
@@ -86,7 +86,7 @@ export function SubmissionFeedback({ result, formattedSummary }: SubmissionFeedb
               )}
             </button>
 
-            {SITE_CONFIG.publicEmail && (
+            {SITE_CONFIG.publicEmail && !result.confirmationUnknown && !result.duplicateBlocked && (
               <a
                 href={`mailto:${SITE_CONFIG.publicEmail}?body=${encodeURIComponent(formattedSummary)}`}
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#10B981]/40 bg-[#10B981]/15 px-3 py-1.5 text-xs font-medium text-[#34D399] transition-colors hover:bg-[#10B981]/25"

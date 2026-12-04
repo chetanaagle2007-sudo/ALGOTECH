@@ -5,7 +5,8 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { assertPublicBuildEnv } from './scripts/publicBuildEnv.ts';
 import type { PlatformEnv } from './functions/_lib/supabase.ts';
 import { onRequest as adminAuditLogsHandler } from './functions/api/admin/audit-logs.ts';
 import { onRequest as adminClientsHandler } from './functions/api/admin/clients.ts';
@@ -229,7 +230,9 @@ function localPagesFunctionsPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ command, mode }) => {
+  if (command === 'build') assertPublicBuildEnv(loadEnv(mode, import.meta.dirname, 'VITE_'), mode === 'test');
+  return {
   plugins: [react(), tailwindcss(), localPagesFunctionsPlugin()],
   resolve: {
     alias: {
@@ -258,4 +261,5 @@ export default defineConfig({
       },
     },
   },
+  };
 });
