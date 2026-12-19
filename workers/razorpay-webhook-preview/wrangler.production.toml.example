@@ -1,0 +1,13 @@
+# Copy to a separate private config file before the approved Production Worker setup.
+# Resolve "main" relative to this example directory when copying.
+name = "algotech-razorpay-webhook-production"
+main = "index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+SUPABASE_URL = "https://REPLACE_WITH_PRODUCTION_PROJECT_REF.supabase.co"
+
+# Production Worker secret bindings: SUPABASE_SERVICE_ROLE_KEY, RAZORPAY_WEBHOOK_SECRET.
+# Use distinct Production values. Checkout credentials belong in Pages Production.

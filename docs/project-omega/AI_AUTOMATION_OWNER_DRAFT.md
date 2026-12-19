@@ -1,5 +1,7 @@
 # AI agents and business process automation
 
+Provider for the draft offer is ALGOTECH Technologies, owned by Chetan Aagle in Pune, Maharashtra, India. Customer support is chetanaagle2007@gmail.com. The owner still needs to approve the AI service scope, processing disclosures, human approval points, retention and contract terms for each engagement.
+
 Owner review draft · 6 December 2026 · Proposed website copy
 
 ## Candidate service copy

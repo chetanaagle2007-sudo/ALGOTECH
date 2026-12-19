@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { SeoHead } from '@/components/SeoHead';
+import { SITE_CONFIG } from '@/data/site';
 import { PublicIntro } from '@/components/layout/PublicIntro';
 
 export function LegalPolicyPage({ title, description, path, sections }: {
@@ -26,7 +27,17 @@ export function LegalPolicyPage({ title, description, path, sections }: {
             <h2 id={`section-${index + 1}`} className="font-display text-xl font-semibold text-ink">{heading}</h2>
             <p className="mt-2">{copy}</p>
           </section>)}
-          <Link to="/contact" className="inline-flex min-h-11 items-center text-emerald-bright underline">Contact ALGOTECH</Link>
+          <address className="not-italic">
+            <p>{SITE_CONFIG.businessName} · Pune, Maharashtra, India</p>
+            {SITE_CONFIG.publicEmail && (
+              <a href={`mailto:${SITE_CONFIG.publicEmail}`} className="inline-flex min-h-11 items-center break-all text-emerald-bright underline">
+                {SITE_CONFIG.publicEmail}
+              </a>
+            )}
+            <div>
+              <Link to="/contact" className="inline-flex min-h-11 items-center text-emerald-bright underline">Contact form</Link>
+            </div>
+          </address>
         </article>
       </div>
     </>

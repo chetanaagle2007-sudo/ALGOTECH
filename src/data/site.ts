@@ -5,6 +5,7 @@ export interface NavItem {
 
 export const SITE_CONFIG = {
   brandName: 'ALGOTECH',
+  businessName: 'ALGOTECH Technologies',
   tagline: 'Turning Ideas Into Intelligent Software.',
   positioning:
     'ALGOTECH is an independent software development agency based in Pune, Maharashtra, India.',
@@ -15,7 +16,9 @@ export const SITE_CONFIG = {
   siteUrl: (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, '') || 'https://algotech-website.pages.dev',
   publicEmail: import.meta.env.VITE_PUBLIC_CONTACT_EMAIL_APPROVED === 'true'
     ? (import.meta.env.VITE_PUBLIC_CONTACT_EMAIL as string | undefined)?.trim() || ''
-    : '',
+    : import.meta.env.VITE_PUBLIC_CONTACT_EMAIL_APPROVED === 'false'
+      ? ''
+      : 'chetanaagle2007@gmail.com',
   socialLinks: [
     {
       label: 'GitHub',
@@ -31,7 +34,7 @@ export const SITE_CONFIG = {
     },
   ].filter((item) => item.url.startsWith('https://') || item.url.startsWith('http://')),
   brandNotice:
-    'ALGOTECH is the selected working brand name for this software engineering practice.',
+    'ALGOTECH Technologies is an independent software development business founded and owned by Chetan Aagle in Pune, Maharashtra, India.',
   navItems: [
     { label: 'Home', to: '/' },
     { label: 'About Us', to: '/about' },

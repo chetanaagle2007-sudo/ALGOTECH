@@ -16,7 +16,7 @@
 | **Gate 3** | Password policy (`6 → 8`), controlled Brevo API + Supabase Auth recovery emails, template/error audit | **PASS** | Minimum password length updated `6 → 8`; **2/2** approved test emails delivered `<1s` (`requests: 2, delivered: 2, hardBounces: 0, error: 0`); `8/8` mocked error/XSS/CRLF checks passed; quote outbox `ec66910a` untouched; outbound pause flags intact. |
 | **Gate 4** | Razorpay Test-Mode checkout, capture, live webhooks, replay, PDF guards & refund | **PARTIAL PASS** *(External Razorpay Refund Blocked)* | **Actual Provider Verified:** `order_UDw38IFbcLBhY0`, captured `pay_UDwYEpkohXXvNC` (`INR 100.00`, Visa Test Card `1007`), receipt `RCPT-48ac684f-0280-414e-bdb1-1a2da9045e04`, all 3 live webhooks (`payment.authorized`, `payment.captured`, `order.paid`) to isolated Worker `algotech-razorpay-webhook-preview` (`UDvWQF0J8A6KwC`), paid-invoice `409`, PDF `200`/`403`, replay `deduplicated: true`.<br>**Actual Provider Blocked:** Full `INR 100.00` refund rejected by **both** API (`400 BAD_REQUEST_ERROR: "invalid request sent"`) and official Test-Mode Dashboard (`"invalid request sent"`, instant refund disabled due to insufficient balance, `settlements: 0`).<br>**Simulated/Isolated Verified (non-provider):** `tests/razorpayRefundWebhook.test.ts` (`8/8 PASS`) + local rolled-back PostgreSQL `reconcile_razorpay_event` (`11/11 PASS`). |
 | **Gate 5** | Production isolation design, env inventory, migration/backup plan, Auth/webhook/CSP/email/legal specs, Live recovery guard, free-tier analysis, owner checklist | **IN PROGRESS** *(Engineering Prep Complete / Owner Config Pending)* | Full blueprint in [29_GATE5_PRODUCTION_PREPARATION.md](docs/project-omega/29_GATE5_PRODUCTION_PREPARATION.md); explicitly controlled Live Mode recovery guard (`RAZORPAY_LIVE_RECOVERY_ENABLED=false` default) in `functions/_lib/razorpay.ts` & `functions/api/admin/payments.ts`; clickable safe HTTPS CTA & portal footer in `functions/api/emailTemplates.ts`; `.dev.vars.example` synced; Supabase 2/2 active Free slots documented. |
-| **Gate 6** | Production PR merge (`preview/algotech-platform` → `main`), cutover smoke tests, explicit commercial launch GO | **BLOCKED — NO-GO** | Requires Gate 4 external refund closure, Gate 5 owner items #2–#10 complete, and explicit owner GO approval. Rollback anchor retained: `0b191f9` / `9735fdcd-828a-40e1-8ae0-b78b97b5a3d4`. |
+| **Gate 6** | Production PR merge (`preview/algotech-platform` → `main`), cutover smoke tests, explicit commercial launch GO | **BLOCKED — NO-GO** | Requires Gate 4 external refund closure, Gate 5 Production and owner dependencies complete, and explicit owner GO approval. Rollback anchor retained: `0b191f9` / `9735fdcd-828a-40e1-8ae0-b78b97b5a3d4`. |
 
 ---
 
@@ -56,11 +56,29 @@
 - **Dependency Audit:** `npm audit --omit=dev` & `npm audit` → **`0` vulnerabilities** across all severities.
 - **Secret Hygiene:** `.gitignore` excludes `.dev.vars`, `.env.local`, `.env`; tracked-file scan found `0` real secrets (test fixtures only).
 - **Security Headers Gap on Legacy Production:** Current live Production (`0b191f9`) returns `200` with **missing HSTS and CSP**. Promoting `preview/algotech-platform` resolves both via [public/\_headers](public/_headers). `lumberjack.razorpay.com` remains deliberately blocked in `connect-src`.
-- **Supabase Free-Tier Constraint:** Active account already uses **2/2 active Free slots** (`Notesopedia` `txuyyazekegdiityhcwi` + ALGOTECH Preview `xmcakbwypqgccwrghjqd`), plus 2 inactive projects. Production requires **either** a separate Free-tier Supabase account (`$0/mo`, retains auto-pause & no auto-backups) **or** upgrading org `pipbxaxsdpbhuhdfesdd` to Supabase **Pro** (`$25/mo` + compute, removes auto-pause, adds daily backups & leaked-password protection). Never repurpose `Notesopedia` or share `xmcakbwypqgccwrghjqd`.
+- **Supabase Free-Tier Constraint:** The prior inventory reports both Free slots occupied. The scoped connector confirms Preview is active and does not establish account-wide quota. No verified spare eligible capacity is available for this release. Confirm authorized capacity or approve an isolated paid project. [Supabase billing FAQ](https://supabase.com/docs/guides/platform/billing-faq).
 - **Brevo & Cloudflare & Razorpay:** All remain within Free-tier / \$0 fixed-fee limits (custom domain ~\$10–\$15/yr if not already owned).
 
 ---
 
 ## Next Actions
 
-See the **Consolidated Owner Action Checklist** in [29_GATE5_PRODUCTION_PREPARATION.md](docs/project-omega/29_GATE5_PRODUCTION_PREPARATION.md#12-consolidated-owner-action-checklist-single-master-reference) for exact dashboard locations, required settings, dependencies, expected evidence, free-tier limitations, and potential costs requiring explicit approval.
+See the [final owner checklist](docs/project-omega/MANUAL_OWNER_ACTIONS.md) for exact dashboard locations, required settings, dependencies, expected evidence, free-tier limitations, and potential costs requiring explicit approval.
+
+## Candidate recheck
+
+Remote Git confirms Preview at `0342cdfdfece8bf247fdd41c1734e2512a88d4dd` and main at `0b191f9`. Local automated tests passed 77/77, ESLint and the TypeScript production build passed, static verification passed for 20 public routes and 25 private shells, and npm audit reported zero vulnerabilities. The branch URL returned 302 to Cloudflare Access. The legacy Production homepage returned 200 without CSP or HSTS on the checked response.
+
+Hosted Preview migration history contains all 27 versions. The security advisor returned no errors, two warnings and six informational RLS findings. The signed-in `is_admin(uuid)` warning matches the intentional RLS helper grant. Migration 0003 checks only `auth.uid()`. The other warning is disabled leaked-password protection. The performance advisor includes informational missing foreign-key indexes. Production advisors, isolation, access checks and restore evidence require the dedicated Production target. Prior authenticated workflow, mobile/desktop, CI and provider results retain their original evidence scope. They were not independently rerun here.
+
+[Consolidated owner actions](docs/project-omega/MANUAL_OWNER_ACTIONS.md) · [Production release and rollback](docs/project-omega/PRODUCTION_RELEASE_PLAN.md).
+
+## Owner information update
+
+ALGOTECH Technologies is owned by Chetan Aagle in Pune, Maharashtra, India. Razorpay classification is Individual and GST registration has not been obtained. The public support email is chetanaagle2007@gmail.com and the approved website is https://algotech-website.pages.dev. The owner requires zero upfront infrastructure expenditure and no domain purchase. Razorpay KYC approval is confirmed per the independent evidence reported by the owner. Ticket #22458275 is active and a follow-up has been submitted for limited account access and the Test Mode refund. The expected provider response is 22 December 2026 at 1:28 PM IST. Merchant access, website clearance where required, and actual refund reconciliation remain open. See the [owner action matrix](docs/project-omega/MANUAL_OWNER_ACTIONS.md).
+
+The owner-information build passed 77 automated tests, ESLint, TypeScript, and static verification of 20 public pages and 25 private shells. Generated contact and all four policy pages expose the approved support mailbox. The Razorpay read-only connector could not locate the known Test Mode payment and exposes no merchant activation status. Final provider evidence must come from the authorized dashboard or provider response.
+
+## Database recovery and parity
+
+The verified Gate 1 snapshot passed an age encryption round trip and restored into a fresh isolated local database. Actual off-device placement and retrieval, and a fresh post-refund archive, remain prerequisites before any allocation change. A separate fresh Production-parity database passed all 27 migrations and three SQL checks with verified business billing settings and no Preview data. [Backup, parity and allocation procedure](docs/project-omega/11_BACKUP_AND_RECOVERY.md).

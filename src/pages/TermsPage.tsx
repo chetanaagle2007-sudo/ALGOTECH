@@ -3,7 +3,7 @@ import { LegalPolicyPage } from '@/components/layout/LegalPolicyPage';
 const sections = [
   [
     "Business and website use",
-    "ALGOTECH is the working brand of an independent software development agency based in Pune, Maharashtra, India. Portfolio demonstrations are independently developed engineering work. Use the website lawfully and respect access controls and other users’ information.",
+    "ALGOTECH Technologies is an independent software development business owned by Chetan Aagle and based in Pune, Maharashtra, India. Portfolio demonstrations are independently developed engineering work. Use the website lawfully and respect access controls and other users’ information.",
   ],
   [
     "Quotes and electronic acceptance",
@@ -15,7 +15,7 @@ const sections = [
   ],
   [
     "Payments, delays and termination",
-    "Payment amounts, currency, taxes, due dates and milestone triggers follow the engagement documents and invoices. Promptly raise discrepancies. If dependencies or delays arise, discuss revised commitments in writing. Cancellation, payment adjustments and termination follow the engagement documents and applicable rights.",
+    "Payment amounts, currency, due dates and milestone triggers follow the engagement documents and invoices. ALGOTECH Technologies is not registered for GST and does not charge GST. Promptly raise discrepancies. If dependencies or delays arise, discuss revised commitments in writing. Cancellation, payment adjustments and termination follow the engagement documents and applicable rights.",
   ],
   [
     "Source code, licensing and confidentiality",
@@ -23,7 +23,7 @@ const sections = [
   ],
   [
     "Support, disputes and statutory rights",
-    "Maintenance, service levels and ongoing support apply as agreed for the engagement. Raise disputes through the Contact form or the channel in your agreement. Applicable law, the agreed dispute process and any mandatory statutory rights continue to apply.",
+    "Maintenance, service levels and ongoing support apply as agreed for the engagement. Raise disputes through the support email, Contact form or channel in your agreement. Applicable law, the agreed dispute process and any mandatory statutory rights continue to apply.",
   ],
 ] as const;
 

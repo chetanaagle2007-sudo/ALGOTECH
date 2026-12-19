@@ -1,20 +1,13 @@
-# Remaining owner actions (consolidated reference)
+# Final owner checklist
 
-**Updated:** 19 December 2026. All independent engineering tasks for Gates 1–3 and Gate 5 preparation are complete. Gate 4 remains **PARTIAL PASS** (external Razorpay Test-Mode refund blocked). Production remains **NO-GO**.
+Razorpay KYC is confirmed. Ticket **#22458275** is active after follow-up on limited account access and the Test Mode refund failure. Expected response is **22 December 2026 at 1:28 PM IST**. Gate 4 remains partial, Gate 5 awaits Production verification, and commercial launch is NO-GO.
 
-For the full master checklist with **exact dashboard locations, required settings, dependencies, verification evidence, free-tier limitations, and potential costs requiring explicit approval**, see:
-- [29_GATE5_PRODUCTION_PREPARATION.md — Section 12: Consolidated Owner Action Checklist](29_GATE5_PRODUCTION_PREPARATION.md#12-consolidated-owner-action-checklist-single-master-reference)
-- [PROJECT_OMEGA_LAUNCH_READINESS_REPORT.md](../../PROJECT_OMEGA_LAUNCH_READINESS_REPORT.md)
+| Decision or dependency | Where and exact action | Cost and evidence |
+| --- | --- | --- |
+| Resolve Razorpay access and actual refund | [Razorpay Dashboard](https://dashboard.razorpay.com/) → Support → case **#22458275**. Obtain the provider resolution for limited account access and refund eligibility for order `order_UDw38IFbcLBhY0`, captured payment `pay_UDwYEpkohXXvNC`, INR 100.00. Once the provider clears the failure, authorize one controlled full Test Mode refund on that payment and confirm approved website/API access where required. | Free Test Mode. Record the provider response, real refund ID, signed events and reconciled invoice/refund state. KYC requires no repeat submission. |
+| Approve backup custody and compliant capacity | Supply an approved private off-device destination and separate passphrase custody. After refund verification, capture and retrieve a fresh authenticated copy. [Supabase Dashboard](https://supabase.com/dashboard/new) → confirm eligible spare Free capacity for a dedicated empty Production project. Any allocation change requires individual approval after evidence review. | Zero upfront. Need returned ciphertext digest, restore and scope evidence, and a verified Free Production slot that preserves Notesopedia and Preview. |
+| Approve publication and contractual details | Complete the [legal and tax decisions](26_COMMERCIAL_LEGAL_OWNER_REVIEW.md#decisions-still-requiring-confirmation) and [AI offer review](AI_AUTOMATION_OWNER_DRAFT.md). Approve business/correspondence address, exact contractual and invoice identity, grievance responsibilities, policy dates, cancellation/refund terms, data retention and AI disclosures. | Written approval. Professional fees require separate authorization. Keep existing Pages hostname and confirmed support mailbox. |
+| Provide scoped Production access and approve test recipients | [Cloudflare](https://dash.cloudflare.com/) → Workers & Pages → algotech-website → Production settings, [Brevo](https://app.brevo.com/) → Senders, and Supabase Production → Authentication. Approve a verified no-cost sender and controlled inboxes. Use [Production templates](29_GATE5_PRODUCTION_PREPARATION.md#production-template-entry-points), distinct project and Worker bindings, and secure entry for secrets. | Free within approved quotas. Engineering records migrations, tenant/Storage checks, Auth delivery, isolated bindings, and rollback target. Keep outbound paused and Live recovery false. |
+| Authorize publication and feature enablement | Approve the verified source SHA for the [release procedure](PRODUCTION_RELEASE_PLAN.md) only after Gates 4 and 5 close. Explicitly approve any later outbound activation or Live checkout enablement after post-deployment verification. | No upfront resource spend. Written GO, deployed SHA, successful smoke results, and release sign-off. No real-money smoke transactions. |
 
-Quick summary of remaining owner-only items:
-1. **P0 — Gate 4:** Submit the drafted Razorpay support ticket for Test-Mode refund failure on `pay_UDwYEpkohXXvNC` (`order_UDw38IFbcLBhY0`); once resolved, trigger 1 full `INR 100.00` refund to close Gate 4.
-2. **P0 — Gate 5:** Confirm/register custom domain (DNS on Cloudflare free plan; ~\$10–\$15/yr if not already owned).
-3. **P0 — Gate 5:** Authenticate custom domain in Brevo (SPF, DKIM, DMARC) and create sender `no-reply@<domain>`.
-4. **P0 — Gate 5:** Provision **dedicated Production Supabase project** (separate Free account **\$0/mo** *or* Pro **\$25+/mo** on `pipbxaxsdpbhuhdfesdd`; current account's 2/2 active Free slots are full with `Notesopedia` + `xmcakbwypqgccwrghjqd`).
-5. **P0 — Gate 5:** Configure Production Supabase Auth URLs, `min_password_length=8`, `mailer_autoconfirm=false`, TOTP MFA, and Brevo SMTP (plus leaked-password protection if Pro).
-6. **P1 — Gate 5:** Complete Razorpay KYC, merchant activation, website approval, and generate Live Mode keys + separate Production webhook after Gate 4 passes.
-7. **P1 — Gate 5:** Written sign-off on [26_COMMERCIAL_LEGAL_OWNER_REVIEW.md](26_COMMERCIAL_LEGAL_OWNER_REVIEW.md) & [AI_AUTOMATION_OWNER_DRAFT.md](AI_AUTOMATION_OWNER_DRAFT.md) (entity, address, contact/grievance mailbox, GST/tax, policy dates, DPDP legal review).
-8. **P1 — Hygiene:** Delete the earlier ineffective Preview Access Bypass app in Cloudflare Zero Trust Dashboard (keep built-in Preview Access ON).
-9. **P1 — DR:** Save an encrypted off-device copy of the Gate 1 backup (and repeat after Production `0001–0027`).
-10. **P1 — Gate 5:** Configure Production Cloudflare Pages env vars (keep outbound paused and `RAZORPAY_LIVE_RECOVERY_ENABLED=false` until Gate 6 smoke checks).
-11. **P2 — Gate 6:** Issue explicit **GO** approval before merging `preview/algotech-platform` → `main` (rollback anchor: `0b191f9` / `9735fdcd-828a-40e1-8ae0-b78b97b5a3d4`).
+The current Production deployment, protected Preview and its database, Notesopedia, and the captured Razorpay payment remain the preservation baseline.

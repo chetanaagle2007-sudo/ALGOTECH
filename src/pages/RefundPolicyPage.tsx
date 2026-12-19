@@ -15,7 +15,7 @@ const sections = [
   ],
   [
     "Requests and approved refunds",
-    "Submit a request through the Contact form or agreed project channel, with the invoice reference and reason. Do not send card numbers, passwords or OTPs. We confirm the decision, amount and expected processing window for approved refunds. Refunds require review and do not start automatically from this website. Provider and bank timelines vary.",
+    "Submit a request by support email, through the Contact form or through the agreed project channel, with the invoice reference and reason. Do not send card numbers, passwords or OTPs. We confirm the decision, amount and expected processing window for approved refunds. Refunds require review and do not start automatically from this website. Provider and bank timelines vary.",
   ],
 ] as const;
 

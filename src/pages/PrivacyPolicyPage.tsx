@@ -27,7 +27,7 @@ const sections = [
   ],
   [
     "Requests and grievances",
-    "Use the Contact form to request access, correction or deletion, raise a privacy concern or withdraw consent where processing relies on it. We may ask for information needed to verify the request. Available rights and exceptions depend on applicable law. Keep passwords, payment credentials and sensitive files out of the form.",
+    "Contact ALGOTECH Technologies by support email or through the Contact form to request access, correction or deletion, raise a privacy concern or withdraw consent where processing relies on it. We may ask for information needed to verify the request. Available rights and exceptions depend on applicable law. Keep passwords, payment credentials and sensitive files out of the form.",
   ],
 ] as const;
 
