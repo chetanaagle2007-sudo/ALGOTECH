@@ -1,10 +1,18 @@
-# Release file manifest (19 December 2026 — Project Omega Next-Level Upgrade)
+# Release file manifest (19 December 2026 — Connected Provider Audit & `0027`)
 
-Selectively staged candidate files for `preview/algotech-platform` (zero secrets, zero backups, zero `.env*`/`.dev.vars`, zero `.bak`, zero `ALGOTECH_PHASE3_*.txt`, zero `ALGOTECH_RELEASE_EVIDENCE/`, zero `supabase/.temp/`, zero `.wrangler/`, zero `dist/`):
+Selectively staged candidate files for `preview/algotech-platform` (zero secrets, zero backups, zero `.env*`/`.dev.vars`, zero `.bak`, zero `ALGOTECH_PHASE3*`, zero `ALGOTECH_RELEASE_EVIDENCE/`, zero `supabase/.temp/`, zero `.wrangler/`, zero `dist/`):
 
-- **CI workflow:** `.github/workflows/ci.yml`
-- **Shared utilities & tests:** `shared/csvExport.ts`, `src/lib/csvExport.ts`, `tests/upgradeUtilities.test.ts`
-- **Design system & reusable UI:** `src/index.css`, `src/components/ui/SurfaceCard.tsx`, `src/components/ui/Button.tsx`, `src/components/ui/WorkspacePrimitives.tsx`, `src/components/visuals/DeliveryBlueprint.tsx`, `src/components/portal/PortalShell.tsx`
-- **Public website & services:** `src/data/services.ts`, `src/pages/HomePage.tsx`, `src/pages/ServicesPage.tsx`, `src/pages/ServiceDetailPage.tsx`, `src/pages/ProjectsPage.tsx`, `src/pages/QuotePage.tsx`
-- **Client & admin workspaces:** `src/pages/client/ClientDashboardPage.tsx`, `src/pages/client/ClientProjectsPage.tsx`, `src/pages/admin/AdminDashboardPage.tsx`, `src/pages/admin/AdminEnquiriesPage.tsx`, `src/pages/admin/AdminSettingsPage.tsx`
-- **Documentation:** updated `docs/project-omega/*.md`
+- **Forward-only SQL migration (verified locally, NOT auto-applied to hosted DB):**
+  - `supabase/migrations/0027_linter_hardening_and_rls_initplan.sql`
+- **Verification & regression tests:**
+  - `tests/hostedMigrationReconciliation.sql`
+  - `tests/linterHardening.sql`
+  - `tests/upgradeUtilities.test.ts`
+- **Updated Project Omega documentation:**
+  - `docs/project-omega/28_HOSTED_MIGRATION_RECONCILIATION.md`
+  - `docs/project-omega/11_BACKUP_AND_RECOVERY.md`
+  - `docs/project-omega/14_REMAINING_BLOCKERS.md`
+  - `docs/project-omega/16_RELEASE_FILE_MANIFEST.md`
+  - `docs/project-omega/LAUNCH_READINESS_TRACKER.md`
+  - `docs/project-omega/MANUAL_OWNER_ACTIONS.md`
+  - `docs/project-omega/SECURITY_VERIFICATION_REPORT.md`
