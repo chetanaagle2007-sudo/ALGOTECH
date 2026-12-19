@@ -47,13 +47,15 @@ export function DeliveryBlueprint() {
   const ActiveIcon = active.icon;
 
   return (
-    <figure className="studio-surface min-w-0 overflow-hidden rounded-xl border border-line bg-[#0c131e]">
-      <figcaption className="flex items-center justify-between gap-3 border-b border-line bg-[#0e1623] px-4 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink sm:px-5">
+    <figure className="studio-surface-elevated min-w-0 overflow-hidden rounded-2xl bg-[#0b121c]">
+      <figcaption className="flex items-center justify-between gap-3 border-b border-line bg-[#0d1522] px-4 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-ink sm:px-5">
         <span className="flex items-center gap-2.5">
           <span className="size-2 shrink-0 rounded-full bg-emerald-bright" aria-hidden="true" />
           Delivery system blueprint
         </span>
-        <span className="font-mono text-[11px] font-medium text-slate-muted">Stage {active.step} / 04</span>
+        <span className="shrink-0 whitespace-nowrap rounded border border-line bg-[#090B10] px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-bright tabular-nums">
+          Stage {active.step} / 04
+        </span>
       </figcaption>
 
       <div className="architecture-grid p-4 sm:p-5">

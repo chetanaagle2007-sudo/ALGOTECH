@@ -2,19 +2,20 @@
 
 @theme {
   --color-obsidian: #090B10;
-  --color-canvas: #0B111B;
+  --color-canvas: #0B1018;
   --color-navy: #101827;
-  --color-panel: #111B29;
-  --color-panel-elevated: #152234;
+  --color-panel: #0F1724;
+  --color-panel-elevated: #141F30;
   --color-emerald: #10B981;
   --color-emerald-bright: #34D399;
   --color-ink: #F8FAFC;
   --color-slate-muted: #94A3B8;
-  --color-line: #243244;
-  --color-line-strong: #334358;
+  --color-line: #1E2B3C;
+  --color-line-strong: #2E4057;
 
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -75,22 +76,41 @@
 }
 
 .architecture-grid {
-  background-color: #0c1420;
+  background-color: #0b121d;
   background-image:
-    linear-gradient(#34465b33 1px, transparent 1px),
-    linear-gradient(90deg, #34465b33 1px, transparent 1px);
+    linear-gradient(rgba(52, 70, 91, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52, 70, 91, 0.2) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
 .intro-frame {
   border-block-end: 1px solid var(--color-line);
-  background-color: #0d1522;
+  background:
+    radial-gradient(ellipse 70% 80% at 12% 0%, rgba(16, 185, 129, 0.075), transparent 62%),
+    #0b111b;
+}
+
+.hero-backdrop {
+  background:
+    radial-gradient(ellipse 65% 60% at 78% 18%, rgba(16, 185, 129, 0.085), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 12% 0%, rgba(16, 24, 39, 0.9), transparent 60%),
+    var(--color-obsidian);
 }
 
 .studio-surface {
   background-color: var(--color-panel);
   border: 1px solid var(--color-line);
-  box-shadow: 0 1px 0 0 rgba(248, 250, 252, 0.03) inset;
+  box-shadow:
+    0 1px 0 0 rgba(248, 250, 252, 0.045) inset,
+    0 14px 32px -24px rgba(0, 0, 0, 0.72);
+}
+
+.studio-surface-elevated {
+  background-color: var(--color-panel-elevated);
+  border: 1px solid var(--color-line-strong);
+  box-shadow:
+    0 1px 0 0 rgba(248, 250, 252, 0.06) inset,
+    0 20px 44px -24px rgba(0, 0, 0, 0.8);
 }
 
 .studio-top-accent {

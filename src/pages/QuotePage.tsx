@@ -68,6 +68,15 @@ const TIMELINE_OPTIONS = [
   'Flexible / Discovery first',
 ];
 
+const PLATFORM_OPTIONS = [
+  'Web',
+  'Mobile (iOS / Android)',
+  'Desktop',
+  'Cloud / API',
+  'AI / Automation',
+  'Data / Analytics',
+] as const;
+
 export default function QuotePage() {
   const [searchParams] = useSearchParams();
   const initialServiceParam = searchParams.get('service') || '';
@@ -90,9 +99,29 @@ export default function QuotePage() {
     websiteHp: '',
   });
   const [errors, setErrors] = useState<QuoteFormErrors>({});
+  const [phoneOrMethod, setPhoneOrMethod] = useState('');
+  const [businessProblem, setBusinessProblem] = useState('');
+  const [preferredPlatforms, setPreferredPlatforms] = useState<string[]>([]);
+  const [consentChecked, setConsentChecked] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const loadedAtRef = useRef<number | null>(null);
+
+  const togglePlatform = (platform: string) => {
+    setPreferredPlatforms((prev) =>
+      prev.includes(platform) ? prev.filter((item) => item !== platform) : [...prev, platform],
+    );
+  };
+
+  const composedAdditionalRequirements = useMemo(() => {
+    const parts: string[] = [];
+    if (phoneOrMethod.trim()) parts.push(`Preferred Contact / Phone: ${phoneOrMethod.trim()}`);
+    if (preferredPlatforms.length > 0) parts.push(`Preferred Platforms: ${preferredPlatforms.join(', ')}`);
+    if (businessProblem.trim()) parts.push(`Business Problem: ${businessProblem.trim()}`);
+    if (values.additionalRequirements.trim()) parts.push(`Additional Notes: ${values.additionalRequirements.trim()}`);
+    return parts.join('\n');
+  }, [phoneOrMethod, preferredPlatforms, businessProblem, values.additionalRequirements]);
 
   useEffect(() => {
     loadedAtRef.current = Date.now();
@@ -129,7 +158,7 @@ export default function QuotePage() {
     '',
     'Project Description:',
     values.projectDescription,
-    values.additionalRequirements ? `\nAdditional Requirements:\n${values.additionalRequirements}` : null,
+    composedAdditionalRequirements ? `\nAdditional Context:\n${composedAdditionalRequirements}` : null,
   ]
     .filter(Boolean)
     .join('\n');
@@ -139,7 +168,14 @@ export default function QuotePage() {
     if (isSubmitting) return;
 
     const validationErrors = validateQuoteForm(values);
-    if (Object.keys(validationErrors).length > 0) {
+    let hasConsentError = false;
+    if (!consentChecked) {
+      setConsentError('Please confirm consent to process this project enquiry under our Privacy Policy.');
+      hasConsentError = true;
+    } else {
+      setConsentError(null);
+    }
+    if (Object.keys(validationErrors).length > 0 || hasConsentError) {
       setErrors(validationErrors);
       return;
     }
@@ -148,7 +184,10 @@ export default function QuotePage() {
     setResult(null);
 
     const elapsedMs = loadedAtRef.current ? Date.now() - loadedAtRef.current : 3000;
-    const submissionResult = await submitQuoteEnquiry(values, elapsedMs);
+    const submissionResult = await submitQuoteEnquiry(
+      { ...values, additionalRequirements: composedAdditionalRequirements },
+      elapsedMs,
+    );
 
     setIsSubmitting(false);
     setResult(submissionResult);
@@ -168,6 +207,11 @@ export default function QuotePage() {
         additionalRequirements: '',
         websiteHp: '',
       });
+      setPhoneOrMethod('');
+      setBusinessProblem('');
+      setPreferredPlatforms([]);
+      setConsentChecked(false);
+      setConsentError(null);
       setErrors({});
       loadedAtRef.current = Date.now();
     }
@@ -275,6 +319,19 @@ export default function QuotePage() {
                           className={cn(inputBaseClasses, getInputBorderClass(Boolean(errors.country)))}
                         />
                       </FormField>
+
+                      <FormField id="quote-phoneOrMethod" label="Phone / Preferred Contact" optional>
+                        <input
+                          id="quote-phoneOrMethod"
+                          name="phoneOrMethod"
+                          type="text"
+                          autoComplete="tel"
+                          placeholder="e.g., Email, phone, or WhatsApp"
+                          value={phoneOrMethod}
+                          onChange={(e) => setPhoneOrMethod(e.target.value)}
+                          className={cn(inputBaseClasses, getInputBorderClass(false))}
+                        />
+                      </FormField>
                     </div>
                   </section>
 
@@ -324,6 +381,47 @@ export default function QuotePage() {
                           value={values.projectTitle}
                           onChange={(e) => handleChange('projectTitle', e.target.value)}
                           className={cn(inputBaseClasses, getInputBorderClass(Boolean(errors.projectTitle)))}
+                        />
+                      </FormField>
+                    </div>
+
+                    <div className="mt-5">
+                      <p className="mb-2 text-sm font-medium text-ink">
+                        Preferred Platforms <span className="font-normal text-slate-muted">(optional)</span>
+                      </p>
+                      <div role="group" aria-label="Preferred platforms" className="flex flex-wrap gap-2">
+                        {PLATFORM_OPTIONS.map((platform) => {
+                          const selected = preferredPlatforms.includes(platform);
+                          return (
+                            <button
+                              key={platform}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => togglePlatform(platform)}
+                              className={cn(
+                                'inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors',
+                                selected
+                                  ? 'border-emerald/70 bg-emerald/15 text-emerald-bright'
+                                  : 'border-line bg-[#0b111b] text-slate-muted hover:border-line-strong hover:text-ink',
+                              )}
+                            >
+                              {platform}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="mt-5">
+                      <FormField id="quote-businessProblem" label="Business Problem / Goal" optional>
+                        <input
+                          id="quote-businessProblem"
+                          name="businessProblem"
+                          type="text"
+                          placeholder="What manual process, bottleneck, or product goal should this solve?"
+                          value={businessProblem}
+                          onChange={(e) => setBusinessProblem(e.target.value)}
+                          className={cn(inputBaseClasses, getInputBorderClass(false))}
                         />
                       </FormField>
                     </div>
@@ -442,15 +540,36 @@ export default function QuotePage() {
 
                   <SubmissionFeedback result={result} formattedSummary={formattedSummary} />
 
-                  <div className="flex flex-col items-start justify-between gap-4 border-t border-[#1E293B] pt-5 sm:flex-row sm:items-center">
-                    <p className="text-xs text-[#94A3B8]">
-                      By submitting, you agree to our{' '}
-                      <Link to="/privacy-policy" className="text-[#34D399] underline hover:text-[#F8FAFC]">
-                        Privacy Policy
-                      </Link>
-                      .
-                    </p>
-                    <Button type="submit" size="lg" variant="primary" disabled={isSubmitting} className="w-full sm:w-auto">
+                  <div className="flex flex-col items-start justify-between gap-4 border-t border-line pt-5 sm:flex-row sm:items-center">
+                    <div className="space-y-1.5">
+                      <label htmlFor="quote-consent" className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-slate-muted">
+                        <input
+                          id="quote-consent"
+                          type="checkbox"
+                          checked={consentChecked}
+                          aria-invalid={Boolean(consentError)}
+                          aria-describedby={consentError ? 'quote-consent-error' : undefined}
+                          onChange={(e) => {
+                            setConsentChecked(e.target.checked);
+                            if (consentError) setConsentError(null);
+                          }}
+                          className="mt-0.5 h-4 w-4 shrink-0 rounded border-line bg-[#0b111b] accent-emerald"
+                        />
+                        <span>
+                          I consent to ALGOTECH Technologies reviewing this brief under the{' '}
+                          <Link to="/privacy-policy" className="text-emerald-bright underline hover:text-ink">
+                            Privacy Policy
+                          </Link>
+                          .
+                        </span>
+                      </label>
+                      {consentError && (
+                        <p id="quote-consent-error" role="alert" className="text-xs font-medium text-rose-400">
+                          {consentError}
+                        </p>
+                      )}
+                    </div>
+                    <Button type="submit" size="lg" variant="primary" disabled={isSubmitting} className="w-full shrink-0 sm:w-auto">
                       {isSubmitting ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

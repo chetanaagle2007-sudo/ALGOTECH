@@ -210,7 +210,7 @@ export function PortalShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#0b111b] text-ink">
+    <div className="min-h-screen bg-[#090B10] text-ink">
       <a href="#portal-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-emerald focus:px-4 focus:py-3 focus:text-obsidian">Skip to workspace</a>
       <div className="flex min-h-screen">
         {/* Desktop Sidebar */}
@@ -221,13 +221,13 @@ export function PortalShell({
         {/* Mobile Drawer */}
         <dialog ref={drawer} id="portal-drawer" aria-label="Portal navigation"
           onClose={() => { setSidebarOpen(false); drawerButton.current?.focus(); }}
-          className="m-0 h-dvh max-h-none w-72 max-w-[90vw] overflow-y-auto border-r border-[#263449] bg-navy p-0 text-ink backdrop:bg-obsidian/75">
+          className="m-0 h-dvh max-h-none w-72 max-w-[90vw] overflow-y-auto border-r border-line-strong bg-[#0a1019] p-0 text-ink backdrop:bg-obsidian/80">
             <div className="min-h-full pt-12">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
                 aria-label="Close portal navigation"
-                className="absolute top-3 right-3 flex h-11 w-11 items-center justify-center rounded-lg border border-[#1E293B] bg-[#101827] text-[#F8FAFC]"
+                className="absolute top-3 right-3 flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-navy text-ink hover:border-emerald/50"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -237,7 +237,7 @@ export function PortalShell({
 
         {/* Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="border-b border-line bg-[#101927]">
+          <header className="border-b border-line bg-[#0d1420] shadow-[0_1px_0_0_rgba(248,250,252,0.035)_inset]">
             <div className={cn('mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-4 px-4 py-5 sm:px-6 sm:py-7 lg:px-8',
               actions && 'md:grid-cols-[minmax(0,1fr)_auto_auto]')}>
               <div className="flex min-w-0 items-start gap-3">
@@ -248,18 +248,18 @@ export function PortalShell({
                   aria-label="Open portal navigation"
                   aria-controls="portal-drawer"
                   aria-expanded={sidebarOpen}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#1E293B] bg-[#101827] text-[#F8FAFC] lg:hidden"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-navy text-ink lg:hidden"
                 >
                   <Menu className="h-5 w-5" aria-hidden="true" />
                 </button>
                 <div className="min-w-0">
-                  <p className="mb-1 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-muted">
+                  <p className="mb-1 flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-slate-muted">
                     <span className="text-emerald-bright">{mode === 'admin' ? 'Administration' : 'Client workspace'}</span>
                     <span aria-hidden="true">/</span>
-                    <span className="truncate">{title}</span>
+                    <span className="truncate normal-case tracking-normal">{title}</span>
                   </p>
-                  <h1 className="break-words font-display text-[1.35rem] leading-tight font-semibold tracking-tight text-ink sm:text-[2rem]">{title}</h1>
-                  {subtitle && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-muted">{subtitle}</p>}
+                  <h1 className="break-words font-display text-[1.4rem] leading-tight font-semibold tracking-[-0.025em] text-ink sm:text-[2rem]">{title}</h1>
+                  {subtitle && <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-muted">{subtitle}</p>}
                 </div>
               </div>
 
@@ -268,11 +268,11 @@ export function PortalShell({
                 <Link
                   to={`/${mode}/notifications`}
                   aria-label="Notifications"
-                  className="relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#1E293B] bg-[#101827] text-[#94A3B8] transition-colors hover:border-[#10B981]/50 hover:text-[#34D399]"
+                  className="relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-navy text-slate-muted transition-colors hover:border-emerald/55 hover:text-emerald-bright"
                 >
                   <Bell className="h-4 w-4" aria-hidden="true" />
                   {unreadNotifications > 0 && (
-                    <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[#34D399]" />
+                    <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-emerald-bright" />
                   )}
                 </Link>
               </div>

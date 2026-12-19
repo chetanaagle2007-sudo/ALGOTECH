@@ -7,11 +7,11 @@ type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-emerald text-[#05130E] font-semibold hover:bg-emerald-bright border border-emerald shadow-[0_1px_0_0_rgba(255,255,255,0.18)_inset]',
+    'bg-emerald text-[#04140E] font-semibold hover:bg-emerald-bright border border-emerald shadow-[0_1px_0_0_rgba(255,255,255,0.22)_inset,0_10px_24px_-14px_rgba(16,185,129,0.55)]',
   secondary:
-    'bg-navy text-ink font-medium border border-line hover:border-emerald/60 hover:bg-[#152033]',
+    'bg-navy text-ink font-medium border border-line hover:border-emerald/60 hover:bg-[#152236] shadow-[0_1px_0_0_rgba(248,250,252,0.04)_inset]',
   outline:
-    'bg-transparent text-ink font-medium border border-line-strong hover:border-emerald-bright hover:text-emerald-bright',
+    'bg-transparent text-ink font-medium border border-line-strong hover:border-emerald-bright hover:text-emerald-bright hover:bg-emerald/[0.04]',
   ghost:
     'bg-transparent text-slate-muted font-medium hover:text-ink hover:bg-navy/80',
 };

@@ -94,39 +94,39 @@ export default function HomePage() {
         structuredData={structuredData}
       />
 
-      <section className="border-b border-line bg-obsidian">
-        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+      <section className="hero-backdrop border-b border-line">
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14">
             <div className="min-w-0">
-              <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-bright">
+              <p className="mb-5 flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-bright">
                 <span className="h-px w-8 bg-emerald" aria-hidden="true" />
-                Software engineering studio · Pune, India
+                ALGOTECH Technologies · Pune, India
               </p>
-              <h1 className="max-w-[13ch] text-balance font-display text-[clamp(2.6rem,6.2vw,5.4rem)] font-semibold leading-[1.0] tracking-[-0.055em] text-ink">
-                Build software that <span className="text-emerald-bright">moves the work forward.</span>
+              <h1 className="max-w-[14ch] text-balance font-display text-[clamp(2.5rem,5.9vw,5.15rem)] font-semibold leading-[1.0] tracking-[-0.048em] text-ink">
+                Engineering software built for <span className="text-emerald-bright">real operations.</span>
               </h1>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-muted sm:text-lg">
-                We engineer fast public websites, custom operational tools, practical AI workflows, and private client workspaces—scoped clearly and built to last.
+                An independent technology development business designing custom web, mobile, desktop, cloud, data, and AI-assisted systems—engineered with strict security boundaries and clear client accountability.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <LinkButton to="/quote" size="lg" className="w-full sm:w-auto">
-                  Discuss your project <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Request a Quote <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </LinkButton>
                 <LinkButton to="/projects" size="lg" variant="outline" className="w-full sm:w-auto">
-                  Explore our work
+                  Explore Our Work
                 </LinkButton>
               </div>
-              <dl className="mt-9 grid grid-cols-3 gap-4 border-t border-line pt-6 text-xs sm:max-w-lg sm:gap-6">
+              <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-line pt-6 text-xs sm:max-w-lg sm:gap-6">
                 <div>
-                  <dt className="text-slate-muted">Scope</dt>
-                  <dd className="mt-1 font-display text-sm font-semibold text-ink sm:text-base">9 Services</dd>
+                  <dt className="font-mono text-[11px] uppercase tracking-wider text-slate-muted">Capabilities</dt>
+                  <dd className="mt-1 font-display text-sm font-semibold text-ink sm:text-base">9 Service Lines</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-muted">Delivery</dt>
+                  <dt className="font-mono text-[11px] uppercase tracking-wider text-slate-muted">Delivery</dt>
                   <dd className="mt-1 font-display text-sm font-semibold text-ink sm:text-base">7-Stage QA</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-muted">Portal</dt>
+                  <dt className="font-mono text-[11px] uppercase tracking-wider text-slate-muted">Workspace</dt>
                   <dd className="mt-1 font-display text-sm font-semibold text-ink sm:text-base">Role-Isolated</dd>
                 </div>
               </dl>
@@ -136,13 +136,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <nav aria-label="Core capability shortcuts" className="border-b border-line bg-[#0c131e]">
+      <nav aria-label="Core capability shortcuts" className="border-b border-line bg-[#0b111b]">
         <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
           {[
-            { label: 'Web & SaaS Apps', sub: 'React, TypeScript & APIs', to: '/services/web-application-development' },
-            { label: 'AI & Automation', sub: 'Agents & approval workflows', to: '/services/ai-automation' },
-            { label: 'Custom Software', sub: 'Internal ops & tooling', to: '/services/custom-software-development' },
-            { label: 'Cloud & Databases', sub: 'PostgreSQL, RLS & edge', to: '/services/cloud-database-solutions' },
+            { label: 'Web, Mobile & SaaS', sub: 'React, TypeScript & mobile apps', to: '/services/web-application-development' },
+            { label: 'AI & Automation', sub: 'ML workflows & human review gates', to: '/services/ai-automation' },
+            { label: 'Custom & Desktop', sub: 'Internal ops, APIs & enterprise tools', to: '/services/custom-software-development' },
+            { label: 'Cloud, Data & Security', sub: 'PostgreSQL, RLS & analytics', to: '/services/cloud-database-solutions' },
           ].map((cap) => (
             <Link
               key={cap.to}
@@ -413,6 +413,54 @@ export default function HomePage() {
                 </SurfaceCard>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Business Solution Scenarios */}
+      <section className="border-b border-line bg-[#0b111b]">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <SectionHeading
+            eyebrow="Business Solutions"
+            title="Tailored architecture for practical operational challenges."
+            description="Illustrative engagement patterns across industries—always scoped against real feasibility, data ownership, and clear deliverables."
+          />
+          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {[
+              {
+                tag: 'Operations & SaaS',
+                title: 'Unified client & internal portals',
+                desc: 'Replace fragmented spreadsheets and email threads with role-based dashboards, document vaults, approvals, and auditable billing.',
+                stack: ['React', 'PostgreSQL RLS', 'REST APIs'],
+              },
+              {
+                tag: 'AI & Automation',
+                title: 'Human-reviewed workflow automation',
+                desc: 'Connect CRM, intake forms, and documents with structured extraction, classification, and explicit human approval gates before updates commit.',
+                stack: ['Python / Node.js', 'Webhooks', 'Approval Queues'],
+              },
+              {
+                tag: 'Security & Systems',
+                title: 'Bespoke analysis & desktop tooling',
+                desc: 'Build reliable internal CLI, desktop, and API tools focused on deterministic parsing, validation, logging, and least-privilege access.',
+                stack: ['TypeScript', 'Static Analysis', 'Docker'],
+              },
+            ].map((item) => (
+              <SurfaceCard key={item.title} className="studio-top-accent flex h-full flex-col">
+                <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-emerald-bright">
+                  {item.tag}
+                </span>
+                <h3 className="mt-3 font-display text-xl font-semibold text-ink">{item.title}</h3>
+                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-muted">{item.desc}</p>
+                <div className="mt-5 flex flex-wrap gap-1.5 border-t border-line pt-4">
+                  {item.stack.map((tech) => (
+                    <span key={tech} className="rounded-md border border-line bg-[#090B10] px-2.5 py-1 font-mono text-[11px] text-slate-muted">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </SurfaceCard>
+            ))}
           </div>
         </div>
       </section>

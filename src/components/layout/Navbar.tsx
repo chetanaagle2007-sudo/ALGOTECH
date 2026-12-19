@@ -33,8 +33,8 @@ export function Navbar() {
   }, [mobileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-[#0b121c]">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-line/90 bg-[#090B10]/92 backdrop-blur-md supports-[backdrop-filter]:bg-[#090B10]/82">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
         <Link
           to="/"
           onClick={() => setOpenPathKey(null)}
