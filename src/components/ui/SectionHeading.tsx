@@ -31,16 +31,16 @@ export function SectionHeading({
       {eyebrow && (
         <div
           className={cn(
-            'mb-3 inline-flex items-center gap-2 rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#34D399]',
+            'mb-4 inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-bright',
           )}
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" aria-hidden="true" />
+          <span className="h-px w-6 bg-emerald" aria-hidden="true" />
           {eyebrow}
         </div>
       )}
       <HeadingTag
         className={cn(
-          'font-display font-bold text-[#F8FAFC]',
+          'text-balance font-display font-semibold text-ink',
           as === 'h1'
             ? 'text-3xl leading-[1.12] sm:text-4xl lg:text-5xl'
             : 'text-2xl leading-[1.18] sm:text-3xl lg:text-4xl',

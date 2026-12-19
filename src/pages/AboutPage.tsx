@@ -1,5 +1,6 @@
 import { ArrowRight, CheckCircle2, Compass, Eye, HeartHandshake, Layers, Target } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
+import { PublicIntro } from '@/components/layout/PublicIntro';
 import { LinkButton } from '@/components/ui/Button';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
@@ -60,17 +61,13 @@ export default function AboutPage() {
         path="/about"
       />
 
-      <section className="border-b border-[#1E293B]/70 bg-[#090B10]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <SectionHeading
-            as="h1"
-            eyebrow="About ALGOTECH"
-            title="Focused software engineering for businesses building what comes next."
-            description="ALGOTECH is a dedicated software development and technology solutions practice partnering with businesses in India and internationally to turn ideas into dependable digital products."
-          />
-          <p className="mt-4 max-w-3xl text-xs text-[#94A3B8]">{SITE_CONFIG.brandNotice}</p>
-        </div>
-      </section>
+      <PublicIntro eyebrow="Engineering services"
+        title="Software that fits the way your business works."
+        description="We plan, design and build digital products for teams that need a clear route from an idea to a working release."
+        next={{ to: "/services", label: "Explore our services" }}>
+          <p className="mt-6 text-sm text-slate-muted">{SITE_CONFIG.positioning}</p>
+          <p className="mt-6 max-w-3xl border-t border-line pt-3 text-xs text-slate-muted">{SITE_CONFIG.brandNotice}</p>
+      </PublicIntro>
 
       {/* Who We Are */}
       <section className="border-b border-[#1E293B]/70 bg-[#101827]/35">
@@ -82,7 +79,7 @@ export default function AboutPage() {
                 Technology clarity paired with practical business thinking.
               </p>
             </div>
-            <div className="space-y-4 text-base leading-relaxed text-[#94A3B8] lg:col-span-7">
+            <div className="space-y-4 border-l border-emerald/60 pl-5 text-base leading-relaxed text-slate-muted lg:col-span-7 lg:pl-8">
               <p>
                 ALGOTECH was formed around a straightforward belief: businesses deserve software partners who listen carefully, architect cleanly, and ship real working systems rather than generic templates.
               </p>

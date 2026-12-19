@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
+import { PublicIntro } from '@/components/layout/PublicIntro';
 import { LinkButton } from '@/components/ui/Button';
-import { SectionHeading } from '@/components/ui/SectionHeading';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { TECHNOLOGY_CATEGORIES } from '@/data/technology';
 
@@ -14,32 +14,26 @@ export default function TechnologyPage() {
         path="/technology"
       />
 
-      <section className="border-b border-[#1E293B]/70 bg-[#090B10]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <SectionHeading
-            as="h1"
-            eyebrow="Our Technology"
-            title="Pragmatic tools chosen for stability, speed, and long-term maintainability."
-            description="We do not list technologies for decoration. Every stack item below represents engineering capabilities we actively deploy across web, mobile, backend, AI, and cloud systems."
-          />
-        </div>
-      </section>
+      <PublicIntro eyebrow="Technology"
+        title="Choose the right tools for the job."
+        description="We select frameworks, databases and infrastructure based on the people, workflows and constraints each project needs to serve."
+        next={{ to: "/projects", label: "Explore technical demonstrations" }} />
 
       <section className="bg-[#090B10]">
         <div className="mx-auto max-w-7xl space-y-8 px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {TECHNOLOGY_CATEGORIES.map((category) => (
-              <SurfaceCard key={category.id} className="flex h-full flex-col">
-                <div className="border-b border-[#1E293B] pb-4">
+              <SurfaceCard key={category.id} className="flex h-full flex-col border-t-emerald/75">
+                <div className="border-b border-line pb-4">
                   <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">{category.title}</h2>
                   <p className="mt-2 text-sm text-[#94A3B8]">{category.description}</p>
                 </div>
 
-                <ul className="mt-5 space-y-3.5">
+                <ul className="mt-3 divide-y divide-line">
                   {category.items.map((item) => (
                     <li
                       key={item.name}
-                      className="flex items-start gap-3 rounded-xl border border-[#1E293B]/80 bg-[#090B10]/80 p-3.5"
+                      className="flex items-start gap-3 py-3"
                     >
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
                       <div>

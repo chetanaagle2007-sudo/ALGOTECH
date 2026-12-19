@@ -1,8 +1,10 @@
-import { useEffect } from 'react';
-import { ArrowRight, CheckCircle2, ExternalLink, GitBranch, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { ArrowRight, CheckCircle2, X } from 'lucide-react';
 import type { ProjectItem } from '@/data/projects';
+import { servicePath } from '@/data/publicRoutes';
 import { LinkButton } from '@/components/ui/Button';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
+import { ProjectLinks } from '@/components/projects/ProjectLinks';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -13,33 +15,27 @@ interface ProjectModalProps {
  * Accessible dialog presenting detailed verified specifications for a selected portfolio project.
  */
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!project) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
+    const panel = dialog.current;
+    if (!project || !panel) return;
+    const opener = document.activeElement;
+    if (!panel.open) panel.showModal();
+    return () => {
+      if (panel.open) panel.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [project, onClose]);
+  }, [project]);
 
   if (!project) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#090B10]/80 p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
+    <dialog ref={dialog}
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl border border-[#3b4c65] bg-navy text-ink backdrop:bg-obsidian/80"
       aria-labelledby="project-modal-title"
-      onClick={onClose}
+      onClose={onClose}
     >
-      <div
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#1E293B] bg-[#101827] p-6 shadow-2xl sm:p-8"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="p-5 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -57,19 +53,30 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => dialog.current?.close()}
             aria-label="Close project details"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#1E293B] bg-[#090B10] text-[#94A3B8] transition-colors hover:border-[#10B981]/50 hover:text-[#F8FAFC]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#1E293B] bg-[#090B10] text-[#94A3B8] transition-colors hover:border-[#10B981]/50 hover:text-[#F8FAFC]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         <div className="mt-5">
-          <ProjectPreviewGraphic project={project} />
+          <ProjectPreviewGraphic project={project} gallery />
         </div>
 
         <p className="mt-5 text-sm leading-relaxed text-[#94A3B8] sm:text-base">{project.description}</p>
+
+        <div className="mt-6 grid gap-px border border-slate-800 bg-slate-800 sm:grid-cols-2">
+          <section className="bg-[#0d1522] p-4">
+            <h3 className="font-display font-semibold text-ink">Engineering problem</h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-muted">{project.challenge}</p>
+          </section>
+          <section className="bg-[#0d1522] p-4">
+            <h3 className="font-display font-semibold text-ink">Design approach</h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-muted">{project.approach}</p>
+          </section>
+        </div>
 
         <div className="mt-6">
           <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-[#F8FAFC]">
@@ -102,34 +109,14 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#1E293B] pt-5">
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#10B981]/40 bg-[#10B981]/10 px-4 py-2 text-sm font-medium text-[#34D399] transition-colors hover:bg-[#10B981]/20"
-            >
-              Live Demo
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-          )}
-          {project.repoUrl && (
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#1E293B] bg-[#090B10] px-4 py-2 text-sm font-medium text-[#F8FAFC] transition-colors hover:border-[#10B981]/50"
-            >
-              Source Repository
-              <GitBranch className="h-4 w-4" aria-hidden="true" />
-            </a>
-          )}
-          <LinkButton to="/quote" variant="primary" size="md" className="ml-auto">
+          <ProjectLinks project={project} />
+          <LinkButton to={servicePath(project.relatedService)} variant="outline" size="md" onClick={onClose}>Related service</LinkButton>
+          <LinkButton to="/quote" variant="primary" size="md" onClick={onClose}>
             Build Something Similar
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </LinkButton>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

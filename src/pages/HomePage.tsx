@@ -1,26 +1,26 @@
 import { useState } from 'react';
 import {
   ArrowRight,
-  CheckCircle2,
   Compass,
   Layers,
   MessageSquare,
   Rocket,
   Shield,
   Sparkles,
-  Wrench,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SeoHead } from '@/components/SeoHead';
 import { LinkButton } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { DeliveryBlueprint } from '@/components/visuals/DeliveryBlueprint';
 import { ServiceIcon } from '@/components/ui/ServiceIcon';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { HeroNetworkVisual } from '@/components/visuals/HeroNetworkVisual';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
+import { ProjectLinks } from '@/components/projects/ProjectLinks';
 import { ProjectModal } from '@/components/projects/ProjectModal';
 import { PROJECTS, type ProjectItem } from '@/data/projects';
+import { PUBLIC_ORIGIN, servicePath } from '@/data/publicRoutes';
 import { SERVICES } from '@/data/services';
 import { SITE_CONFIG } from '@/data/site';
 import { TECHNOLOGY_CATEGORIES } from '@/data/technology';
@@ -82,7 +82,7 @@ export default function HomePage() {
     '@type': 'Organization',
     name: SITE_CONFIG.brandName,
     description: SITE_CONFIG.positioning,
-    url: SITE_CONFIG.siteUrl,
+    url: PUBLIC_ORIGIN,
   };
 
   return (
@@ -94,62 +94,66 @@ export default function HomePage() {
         structuredData={structuredData}
       />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-[#1E293B]/70 bg-[#090B10]">
-        <div className="bg-radial-glow pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="bg-tech-grid pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
-
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/35 bg-[#10B981]/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#34D399]">
-                <span className="h-2 w-2 rounded-full bg-[#34D399]" aria-hidden="true" />
-                Software Engineering &amp; Technology Solutions
-              </div>
-
-              <h1 className="mt-6 font-display text-4xl font-bold leading-[1.08] text-[#F8FAFC] sm:text-5xl lg:text-[3.5rem]">
-                Turning Ideas Into{' '}
-                <span className="bg-gradient-to-r from-[#10B981] to-[#34D399] bg-clip-text text-transparent">
-                  Intelligent Software.
-                </span>
-              </h1>
-
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-[#94A3B8] sm:text-lg">
-                We design and develop modern digital solutions that help businesses innovate, operate smarter and grow with confidence.
+      <section className="border-b border-line bg-obsidian">
+        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14">
+            <div className="min-w-0">
+              <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-bright">
+                <span className="h-px w-8 bg-emerald" aria-hidden="true" />
+                Software engineering studio · Pune, India
               </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <LinkButton to="/quote" size="lg" variant="primary" className="w-full sm:w-auto">
-                  Start Your Project
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <h1 className="max-w-[13ch] text-balance font-display text-[clamp(2.6rem,6.2vw,5.4rem)] font-semibold leading-[1.0] tracking-[-0.055em] text-ink">
+                Build software that <span className="text-emerald-bright">moves the work forward.</span>
+              </h1>
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-muted sm:text-lg">
+                We engineer fast public websites, custom operational tools, practical AI workflows, and custom business software—scoped clearly and built to last.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <LinkButton to="/quote" size="lg" className="w-full sm:w-auto">
+                  Discuss your project <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </LinkButton>
-                <LinkButton to="/services" size="lg" variant="secondary" className="w-full sm:w-auto">
-                  Explore Our Services
+                <LinkButton to="/projects" size="lg" variant="outline" className="w-full sm:w-auto">
+                  Explore our work
                 </LinkButton>
               </div>
-
-              <div className="mt-10 grid grid-cols-1 gap-3 border-t border-[#1E293B] pt-6 text-xs text-[#94A3B8] sm:grid-cols-3">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
-                  <span>Full-Stack Web &amp; Mobile</span>
+              <dl className="mt-9 grid grid-cols-3 gap-4 border-t border-line pt-6 text-xs sm:max-w-lg sm:gap-6">
+                <div>
+                  <dt className="text-slate-muted">Scope</dt>
+                  <dd className="mt-1 font-display text-sm font-semibold text-ink sm:text-base">9 Services</dd>
                 </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
-                  <span>Practical AI &amp; Automation</span>
+                <div>
+                  <dt className="text-slate-muted">Delivery</dt>
+                  <dd className="mt-1 font-display text-sm font-semibold text-ink sm:text-base">7-Stage QA</dd>
                 </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
-                  <span>India &amp; Global Delivery</span>
-                </div>
-              </div>
+              </dl>
             </div>
-
-            <div className="lg:col-span-6">
-              <HeroNetworkVisual />
-            </div>
+            <DeliveryBlueprint />
           </div>
         </div>
       </section>
+
+      <nav aria-label="Core capability shortcuts" className="border-b border-line bg-[#0c131e]">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
+          {[
+            { label: 'Web & SaaS Apps', sub: 'React, TypeScript & APIs', to: '/services/web-application-development' },
+            { label: 'AI & Automation', sub: 'Agents & approval workflows', to: '/services/ai-automation' },
+            { label: 'Custom Software', sub: 'Internal ops & tooling', to: '/services/custom-software-development' },
+            { label: 'Cloud & Databases', sub: 'PostgreSQL, RLS & edge', to: '/services/cloud-database-solutions' },
+          ].map((cap) => (
+            <Link
+              key={cap.to}
+              to={cap.to}
+              className="group flex min-h-[68px] flex-col justify-center px-4 py-3.5 transition-colors hover:bg-[#132030] sm:px-6"
+            >
+              <span className="flex items-center justify-between gap-2 font-display text-sm font-semibold text-ink group-hover:text-emerald-bright">
+                {cap.label}
+                <ArrowRight className="size-3.5 shrink-0 text-slate-muted transition-colors group-hover:text-emerald-bright" aria-hidden="true" />
+              </span>
+              <span className="mt-0.5 text-xs text-slate-muted">{cap.sub}</span>
+            </Link>
+          ))}
+        </div>
+      </nav>
 
       {/* Trust & Introduction */}
       <section className="border-b border-[#1E293B]/70 bg-[#101827]/35">
@@ -210,7 +214,7 @@ export default function HomePage() {
                   <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[#94A3B8]">{service.shortSummary}</p>
                   <div className="mt-5 border-t border-[#1E293B] pt-4">
                     <Link
-                      to={`/services#${service.slug}`}
+                      to={servicePath(service.slug)}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#34D399] transition-colors hover:text-[#F8FAFC]"
                     >
                       Learn More
@@ -305,6 +309,7 @@ export default function HomePage() {
                       View Technical Details
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </button>
+                    <ProjectLinks project={project} />
                   </div>
                 </SurfaceCard>
               </Reveal>
@@ -358,43 +363,40 @@ export default function HomePage() {
             description="Predictable software delivery comes from disciplined planning, clean engineering, rigorous QA, and dependable post-launch care."
           />
 
-          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-9 divide-y divide-line border-y border-line">
             {PROCESS_STEPS.map((item) => (
-              <SurfaceCard key={item.step} className="relative flex flex-col justify-between">
-                <div>
-                  <span className="font-mono text-xs font-bold tracking-widest text-[#34D399]">
-                    STEP {item.step}
-                  </span>
-                  <h3 className="mt-2 font-display text-xl font-semibold text-[#F8FAFC]">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">{item.description}</p>
-                </div>
-              </SurfaceCard>
+              <li key={item.step} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 px-1 py-4 sm:grid-cols-[3rem_minmax(8rem,1fr)_2.5fr] sm:items-baseline sm:gap-x-6 sm:py-5">
+                <span className="font-mono text-sm text-emerald-bright" aria-hidden="true">{item.step}</span>
+                <h3 className="font-display text-xl font-semibold text-ink">{item.title}</h3>
+                <p className="col-start-2 mt-1 text-sm leading-relaxed text-slate-muted sm:col-start-auto sm:mt-0">{item.description}</p>
+              </li>
             ))}
-            <SurfaceCard className="flex flex-col justify-between border-[#10B981]/35 bg-[#10B981]/8">
-              <div>
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#34D399]">
-                  <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-                  READY TO BEGIN
-                </span>
-                <h3 className="mt-2 font-display text-xl font-semibold text-[#F8FAFC]">Scope Your Roadmap</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">
-                  Share your goals, timeline, and priorities to receive a structured technical proposal.
-                </p>
-              </div>
-              <div className="mt-4">
-                <LinkButton to="/quote" size="sm" variant="primary" className="w-full">
-                  Request a Quote
-                </LinkButton>
-              </div>
-            </SurfaceCard>
+          </ol>
+        </div>
+      </section>
+
+
+      <section className="border-t border-slate-800 bg-obsidian">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_1.5fr]">
+          <h2 className="max-w-[14ch] text-balance font-display text-4xl font-semibold leading-tight text-ink">Before you start a project</h2>
+          <div className="divide-y divide-slate-800 border-y border-slate-800">
+            {[
+              ['Can we start with a small scope?', 'Yes. Start with the workflow or release you most need to improve. The enquiry is a starting point for agreeing scope, dependencies and delivery.'],
+              ['Can you work with our existing software?', 'Include the tools you already use and how information moves between them. That helps identify what to retain, connect or replace.'],
+              ['What should I include in my brief?', 'Describe the people using the software, the problem they face today, and the outcome you want. Share a budget and timeline if you know them. Keep passwords and private customer records out of the form.'],
+            ].map(([question, answer]) => (
+              <details key={question} className="py-2">
+                <summary className="min-h-11 cursor-pointer content-center py-2 font-medium text-ink">{question}</summary>
+                <p className="max-w-xl pb-4 pl-4 text-sm leading-relaxed text-slate-muted">{answer}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Final CTA */}
-      <section className="relative overflow-hidden bg-[#101827]/50">
-        <div className="bg-radial-glow pointer-events-none absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-24">
+      <section className="border-t border-line bg-panel">
+        <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-24">
           <SectionHeading
             align="center"
             eyebrow="Start Building"
