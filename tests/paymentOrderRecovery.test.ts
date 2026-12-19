@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { verifyRecoveryOrder } from '../functions/_lib/paymentOrderRecovery.ts';
 import { paymentEmailOutcome } from '../functions/_lib/paymentEmailOutbox.ts';
 import { parseJsonBody } from '../functions/_lib/http.ts';
+import { resolveRazorpayRecoveryCredentials } from '../functions/_lib/razorpay.ts';
 
 const payment = { id: 'reservation', invoice_id: 'invoice', client_id: 'client', amount_minor: 1000, currency: 'INR' };
 const credentials = { keyId: 'rzp_test_fixture', keySecret: 'fixture-secret' };
@@ -66,4 +67,64 @@ test('recovery rejects unrelated, attempted, paid and unverifiable orders', asyn
   assert.equal(await verifyRecoveryOrder(payment, 'order_../other', credentials, async () => {
     assert.fail('Invalid order ID must stop before provider lookup');
   }), false);
+});
+
+test('recovery credential guard allows Test Mode and requires explicit opt-in plus production HTTPS origin for Live Mode', () => {
+  // Test Mode allowed by default
+  const testRes = resolveRazorpayRecoveryCredentials({
+    RAZORPAY_KEY_ID: 'rzp_test_fixture123',
+    RAZORPAY_KEY_SECRET: 'fixture-secret',
+  });
+  assert.equal(testRes.allowed, true);
+  if (testRes.allowed) assert.equal(testRes.mode, 'test');
+
+  // Missing or unknown prefix rejected
+  assert.equal(resolveRazorpayRecoveryCredentials({}).allowed, false);
+  assert.equal(
+    resolveRazorpayRecoveryCredentials({ RAZORPAY_KEY_ID: 'rzp_unknown_123', RAZORPAY_KEY_SECRET: 'sec' }).allowed,
+    false,
+  );
+
+  // Live Mode denied unless explicitly enabled
+  const liveBase = { RAZORPAY_KEY_ID: 'rzp_live_fixture123', RAZORPAY_KEY_SECRET: 'fixture-secret' };
+  assert.equal(resolveRazorpayRecoveryCredentials({ ...liveBase, PUBLIC_PORTAL_URL: 'https://algotech-website.pages.dev' }).allowed, false);
+  assert.equal(
+    resolveRazorpayRecoveryCredentials({
+      ...liveBase,
+      RAZORPAY_LIVE_RECOVERY_ENABLED: 'false',
+      PUBLIC_PORTAL_URL: 'https://algotech-website.pages.dev',
+    }).allowed,
+    false,
+  );
+
+  // Live Mode denied on missing, non-HTTPS, local, invalid, or Preview origins
+  for (const badUrl of [
+    '',
+    'http://algotech-website.pages.dev',
+    'https://localhost:8788',
+    'https://127.0.0.1:8788',
+    'https://algotech.invalid',
+    'https://preview-algotech-platform.algotech-website.pages.dev',
+    'https://user:pass@algotech-website.pages.dev',
+    'https://algotech-website.pages.dev/client',
+  ]) {
+    assert.equal(
+      resolveRazorpayRecoveryCredentials({
+        ...liveBase,
+        RAZORPAY_LIVE_RECOVERY_ENABLED: 'true',
+        PUBLIC_PORTAL_URL: badUrl,
+      }).allowed,
+      false,
+      `Expected live recovery denied for URL: ${badUrl}`,
+    );
+  }
+
+  // Live Mode allowed only with explicit opt-in and clean production HTTPS origin
+  const liveOk = resolveRazorpayRecoveryCredentials({
+    ...liveBase,
+    RAZORPAY_LIVE_RECOVERY_ENABLED: 'true',
+    PUBLIC_PORTAL_URL: 'https://algotech-website.pages.dev',
+  });
+  assert.equal(liveOk.allowed, true);
+  if (liveOk.allowed) assert.equal(liveOk.mode, 'live');
 });

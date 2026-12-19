@@ -5,6 +5,52 @@ export function hasRazorpayCheckoutConfig(env: PlatformEnv): boolean {
   return Boolean(stripWrappingQuotes(env.RAZORPAY_KEY_ID) && stripWrappingQuotes(env.RAZORPAY_KEY_SECRET));
 }
 
+/**
+ * Resolves Razorpay credentials for admin manual payment recovery.
+ * Test Mode keys (`rzp_test_`) are allowed by default; Live Mode keys (`rzp_live_`)
+ * require both `RAZORPAY_LIVE_RECOVERY_ENABLED=true` and a non-preview HTTPS `PUBLIC_PORTAL_URL`.
+ */
+export function resolveRazorpayRecoveryCredentials(env: PlatformEnv):
+  | { allowed: true; mode: 'test' | 'live'; keyId: string; keySecret: string }
+  | { allowed: false; mode: 'none' } {
+  const keyId = stripWrappingQuotes(env.RAZORPAY_KEY_ID);
+  const keySecret = stripWrappingQuotes(env.RAZORPAY_KEY_SECRET);
+  if (!keyId || !keySecret) return { allowed: false, mode: 'none' };
+
+  if (keyId.startsWith('rzp_test_')) {
+    return { allowed: true, mode: 'test', keyId, keySecret };
+  }
+
+  if (keyId.startsWith('rzp_live_')) {
+    const liveEnabled = stripWrappingQuotes(env.RAZORPAY_LIVE_RECOVERY_ENABLED) === 'true';
+    const rawPortalUrl = stripWrappingQuotes(env.PUBLIC_PORTAL_URL);
+    if (!liveEnabled || !rawPortalUrl) return { allowed: false, mode: 'none' };
+    try {
+      const parsed = new URL(rawPortalUrl);
+      const host = parsed.hostname.toLowerCase();
+      if (
+        parsed.protocol !== 'https:' ||
+        parsed.username ||
+        parsed.password ||
+        parsed.search ||
+        parsed.hash ||
+        (parsed.pathname !== '/' && parsed.pathname !== '') ||
+        host === 'localhost' ||
+        host === '127.0.0.1' ||
+        host.endsWith('.invalid') ||
+        host.startsWith('preview-')
+      ) {
+        return { allowed: false, mode: 'none' };
+      }
+      return { allowed: true, mode: 'live', keyId, keySecret };
+    } catch {
+      return { allowed: false, mode: 'none' };
+    }
+  }
+
+  return { allowed: false, mode: 'none' };
+}
+
 export async function hmacSha256Hex(secret: string, message: string): Promise<string> {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(

@@ -13,7 +13,7 @@ import {
   resetRateLimiterForTesting,
   type Env,
 } from '../functions/api/submit.ts';
-import { escapeHtml, buildContactEmail, buildQuoteEmail } from '../functions/api/emailTemplates.ts';
+import { escapeHtml, buildContactEmail, buildQuoteEmail, buildTransactionalNotificationEmail } from '../functions/api/emailTemplates.ts';
 import { validateContactForm, validateQuoteForm } from '../src/lib/validation.ts';
 import {
   submitContactEnquiry,
@@ -872,5 +872,36 @@ describe('ALGOTECH P0 Brevo Email Service & Submission Suite', () => {
       env: configuredEnv,
     });
     assert.equal(quoteRes.status, 200);
+  });
+
+  it('19. renders clickable safe HTTPS CTA and portal footer in transactional emails while neutralizing unsafe URLs', () => {
+    const safeRendered = buildTransactionalNotificationEmail({
+      subject: 'Invoice Paid',
+      badge: 'Payment Receipt',
+      heading: 'Payment Confirmed',
+      intro: 'Your invoice payment was received.',
+      rows: [{ label: 'Invoice', value: 'ALG-001' }],
+      actionUrl: 'https://algotech-website.pages.dev/client/invoices',
+      actionLabel: 'View Invoice',
+      timestampIso: '2026-12-19T15:00:00Z',
+    });
+    assert.ok(safeRendered.html.includes('href="https://algotech-website.pages.dev/client/invoices"'));
+    assert.ok(safeRendered.html.includes('rel="noopener noreferrer"'));
+    assert.ok(safeRendered.html.includes('Sent via ALGOTECH Client Portal notification service.'));
+    assert.equal(safeRendered.html.includes('Sent via website enquiry pipeline.'), false);
+
+    for (const unsafeUrl of ['javascript:alert(1)', 'http://example.com/client', 'data:text/html,<script>x</script>']) {
+      const unsafeRendered = buildTransactionalNotificationEmail({
+        subject: 'Alert',
+        badge: 'Notice',
+        heading: 'Check Link',
+        intro: 'Testing unsafe action URL handling.',
+        rows: [{ label: 'Ref', value: '123' }],
+        actionUrl: unsafeUrl,
+        actionLabel: 'Open',
+        timestampIso: '2026-12-19T15:00:00Z',
+      });
+      assert.equal(unsafeRendered.html.includes('href='), false, `Expected no href for ${unsafeUrl}`);
+    }
   });
 });

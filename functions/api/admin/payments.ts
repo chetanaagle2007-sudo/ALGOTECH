@@ -11,7 +11,7 @@ import {
 import { verifyRecoveryOrder } from '../../_lib/paymentOrderRecovery.ts';
 import { providerId } from '../../_lib/paymentReconciliation.ts';
 import { dispatchPaymentEmail } from '../../_lib/paymentEmailOutbox.ts';
-import { fetchRazorpayPayment, hasRazorpayCheckoutConfig } from '../../_lib/razorpay.ts';
+import { fetchRazorpayPayment, hasRazorpayCheckoutConfig, resolveRazorpayRecoveryCredentials } from '../../_lib/razorpay.ts';
 import {
   requireAuth,
   type PlatformEnv,
@@ -51,11 +51,11 @@ export async function onRequest(
         (providerPaymentId !== undefined && !providerId(providerPaymentId, 'pay'))) {
       return errorResponse(400, 'INVALID_RECOVERY_REFERENCE', 'Valid payment and provider order IDs are required.', correlationId);
     }
-    const keyId = stripWrappingQuotes(context.env.RAZORPAY_KEY_ID);
-    const keySecret = stripWrappingQuotes(context.env.RAZORPAY_KEY_SECRET);
+    const creds = resolveRazorpayRecoveryCredentials(context.env);
     const unresolved = () => errorResponse(409, 'PAYMENT_RECOVERY_UNRESOLVED',
       'The reservation could not be safely linked. Review the existing order and attempts.', correlationId);
-    if (!keyId || !keySecret || !keyId.startsWith('rzp_test_')) return unresolved();
+    if (!creds.allowed) return unresolved();
+    const { keyId, keySecret } = creds;
     try {
       const { data: payment, error: loadError } = await auth.adminClient.from('payments')
         .select('id,invoice_id,client_id,amount_minor,currency,status,provider_order_id')

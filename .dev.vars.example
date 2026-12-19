@@ -6,6 +6,7 @@
 BREVO_API_KEY=
 CONTACT_SENDER_EMAIL=
 CONTACT_RECIPIENT_EMAIL=
+ENQUIRY_RATE_LIMIT_SECRET=
 
 # Isolate local and Preview runs. Supabase Auth email, hooks and database webhooks are separate.
 OUTBOUND_COMMUNICATIONS_PAUSED=true
@@ -27,3 +28,5 @@ PUBLIC_PORTAL_URL=https://algotech-website.pages.dev
 RAZORPAY_KEY_ID=
 RAZORPAY_KEY_SECRET=
 RAZORPAY_WEBHOOK_SECRET=
+# Explicit safety gate for Live Mode admin payment recovery (keep false outside approved Production)
+RAZORPAY_LIVE_RECOVERY_ENABLED=false

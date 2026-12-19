@@ -1,0 +1,66 @@
+# ALGOTECH Project Omega — Launch Readiness Report
+
+**Report Date:** 19 December 2026  
+**Preview Branch:** `preview/algotech-platform` (protected by Cloudflare Access)  
+**Production Branch (`main`):** **UNTOUCHED** at commit `0b191f9741b85388d5ac8b4232ade9176a76ddd6` (Cloudflare Pages deploy `9735fdcd-828a-40e1-8ae0-b78b97b5a3d4`)  
+**Commercial Launch Decision:** **`NO-GO`** *(Pending Gate 4 external Razorpay refund verification, Gate 5 owner configuration, and explicit Gate 6 owner approval)*
+
+---
+
+## Executive Gate Summary (All 6 Gates)
+
+| Gate | Scope | Status | Key Evidence |
+| --- | --- | --- | --- |
+| **Gate 1** | Backup, restore drill, migration ledger repair (`0001–0026`), migration `0027`, RLS & advisors | **PASS** | ACL-restricted backup (`hosted-xmcakbwypqgccwrghjqd-gate1-20261219-182018`) + scratch restore drill passed; `27/27` migrations synced on `xmcakbwypqgccwrghjqd`; advisors dropped `32 → 2` (`0` errors); `0` catalog diffs across 348 columns / 191 constraints / 100 indexes / 53 functions / 41 triggers / 36 policies. |
+| **Gate 2** | Hosted Auth/URLs, Preview Access isolation, synthetic 2-client + admin HTTPS E2E | **PASS** | `site_url`, exact redirects, `mailer_autoconfirm=false`, TOTP MFA, Brevo SMTP verified; all Preview routes `302` → Cloudflare Access; **12/12** hosted HTTPS E2E checks passed; storage cleaned (`0` objects). |
+| **Gate 3** | Password policy (`6 → 8`), controlled Brevo API + Supabase Auth recovery emails, template/error audit | **PASS** | Minimum password length updated `6 → 8`; **2/2** approved test emails delivered `<1s` (`requests: 2, delivered: 2, hardBounces: 0, error: 0`); `8/8` mocked error/XSS/CRLF checks passed; quote outbox `ec66910a` untouched; outbound pause flags intact. |
+| **Gate 4** | Razorpay Test-Mode checkout, capture, live webhooks, replay, PDF guards & refund | **PARTIAL PASS** *(External Razorpay Refund Blocked)* | **Actual Provider Verified:** `order_UDw38IFbcLBhY0`, captured `pay_UDwYEpkohXXvNC` (`INR 100.00`, Visa Test Card `1007`), receipt `RCPT-48ac684f-0280-414e-bdb1-1a2da9045e04`, all 3 live webhooks (`payment.authorized`, `payment.captured`, `order.paid`) to isolated Worker `algotech-razorpay-webhook-preview` (`UDvWQF0J8A6KwC`), paid-invoice `409`, PDF `200`/`403`, replay `deduplicated: true`.<br>**Actual Provider Blocked:** Full `INR 100.00` refund rejected by **both** API (`400 BAD_REQUEST_ERROR: "invalid request sent"`) and official Test-Mode Dashboard (`"invalid request sent"`, instant refund disabled due to insufficient balance, `settlements: 0`).<br>**Simulated/Isolated Verified (non-provider):** `tests/razorpayRefundWebhook.test.ts` (`8/8 PASS`) + local rolled-back PostgreSQL `reconcile_razorpay_event` (`11/11 PASS`). |
+| **Gate 5** | Production isolation design, env inventory, migration/backup plan, Auth/webhook/CSP/email/legal specs, Live recovery guard, free-tier analysis, owner checklist | **IN PROGRESS** *(Engineering Prep Complete / Owner Config Pending)* | Full blueprint in [29_GATE5_PRODUCTION_PREPARATION.md](docs/project-omega/29_GATE5_PRODUCTION_PREPARATION.md); explicitly controlled Live Mode recovery guard (`RAZORPAY_LIVE_RECOVERY_ENABLED=false` default) in `functions/_lib/razorpay.ts` & `functions/api/admin/payments.ts`; clickable safe HTTPS CTA & portal footer in `functions/api/emailTemplates.ts`; `.dev.vars.example` synced; Supabase 2/2 active Free slots documented. |
+| **Gate 6** | Production PR merge (`preview/algotech-platform` → `main`), cutover smoke tests, explicit commercial launch GO | **BLOCKED — NO-GO** | Requires Gate 4 external refund closure, Gate 5 owner items #2–#10 complete, and explicit owner GO approval. Rollback anchor retained: `0b191f9` / `9735fdcd-828a-40e1-8ae0-b78b97b5a3d4`. |
+
+---
+
+## Gate 4 Evidence Separation (Actual vs. Simulated)
+
+1. **Actual Razorpay Test-Mode Evidence (Preserved Untouched):**
+   - Synthetic invoice: `ALG-G4TEST-100INR` (`9da4a2f0-366b-4a9c-8d21-17f7876c4f84`), `status: "paid"`, `total_minor: 10000`, `paid_minor: 10000`, `refunded_minor: 0`.
+   - Razorpay Order: `order_UDw38IFbcLBhY0` (`status: "paid"`, `count: 1`).
+   - Razorpay Payment: `pay_UDwYEpkohXXvNC` (`status: "captured"`, `captured: true`, `fee: 200`, `tax: 0`, `amount_refunded: 0`).
+   - Hosted Payment Row: `48ac684f-0280-414e-bdb1-1a2da9045e04`, receipt `RCPT-48ac684f-0280-414e-bdb1-1a2da9045e04`.
+   - Webhook: `UDvWQF0J8A6KwC` (`active: true`, 7 events) → `https://algotech-razorpay-webhook-preview.chetanaagle2007.workers.dev/api/webhooks/razorpay`.
+   - `public.payment_events`: `5` immutable rows (`signature_verified: true`); `public.refunds`: `0` rows (nothing fabricated).
+   - **External Refund Block:** All 6 API attempts (`400 BAD_REQUEST_ERROR: "invalid request sent"` on `/refund`, `404` on `/refunds`) and official Razorpay Test-Mode Dashboard (`"invalid request sent"`, instant refund disabled due to insufficient balance) failed; `GET /v1/settlements` returns `count: 0`.
+   - *Note on ChatGPT `@Razorpay`:* Returned `"The id provided does not exist"` because Razorpay strictly partitions Test Mode (`rzp_test_`) and Live Mode (`rzp_live_`).
+2. **Simulated / Isolated Automated Refund Verification (NOT Live Provider Delivery):**
+   - [razorpayRefundWebhook.test.ts](tests/razorpayRefundWebhook.test.ts): `8/8 PASS` (pending/partial/full/failed refunds, raw-body SHA-256 replay dedup, HMAC/tamper/JSON/oversize/invalid-payload rejections, fail-closed `503` on RPC rejection, ignored non-financial events, Worker path/method isolation).
+   - Local Docker `supabase_db_algotech-isolated-testing` (`BEGIN; ... ROLLBACK;`): `11/11 PASS` against real PL/pgSQL `public.reconcile_razorpay_event` (`anon=false`, `authenticated=false`, `service_role=true`, capture → pending → failed → partial → full → replay → over-refund/mismatch/pre-capture/conflicting-duplicate guards, `0` rows persisted after rollback).
+
+---
+
+## Gate 5 Engineering Improvements Completed
+
+1. **Explicitly Controlled Live Mode Payment Recovery Guard:**
+   - Added `RAZORPAY_LIVE_RECOVERY_ENABLED?: string` to `PlatformEnv` ([supabase.ts](functions/_lib/supabase.ts)).
+   - Added `resolveRazorpayRecoveryCredentials(env)` ([razorpay.ts](functions/_lib/razorpay.ts)): allows `rzp_test_*` by default; denies `rzp_live_*` unless **both** `RAZORPAY_LIVE_RECOVERY_ENABLED === 'true'` **and** `PUBLIC_PORTAL_URL` is a clean non-preview `https:` origin. Wired into [payments.ts](functions/api/admin/payments.ts) and covered by unit tests in [paymentOrderRecovery.test.ts](tests/paymentOrderRecovery.test.ts).
+2. **Transactional Email CTA & Footer Hardening:**
+   - Updated [emailTemplates.ts](functions/api/emailTemplates.ts) to render safe `https://` action URLs as clickable `<a href="..." target="_blank" rel="noopener noreferrer">` buttons (neutralizing `http:`, `javascript:`, and `data:` URLs) and display `"Sent via ALGOTECH Client Portal notification service."` on portal emails. Covered by unit test #19 in [emailDelivery.test.ts](tests/emailDelivery.test.ts).
+3. **Environment Template Sync:**
+   - Added `ENQUIRY_RATE_LIMIT_SECRET=` and `RAZORPAY_LIVE_RECOVERY_ENABLED=false` to [.dev.vars.example](.dev.vars.example).
+4. **Regression Suite Promoted to `preview/algotech-platform`:**
+   - Added, secret-scanned, committed, and pushed [razorpayRefundWebhook.test.ts](tests/razorpayRefundWebhook.test.ts) along with the Gate 5 prep changes (CI and Preview deployment verified separately after push).
+
+---
+
+## Security & Free-Tier Snapshot (19 December 2026)
+
+- **Dependency Audit:** `npm audit --omit=dev` & `npm audit` → **`0` vulnerabilities** across all severities.
+- **Secret Hygiene:** `.gitignore` excludes `.dev.vars`, `.env.local`, `.env`; tracked-file scan found `0` real secrets (test fixtures only).
+- **Security Headers Gap on Legacy Production:** Current live Production (`0b191f9`) returns `200` with **missing HSTS and CSP**. Promoting `preview/algotech-platform` resolves both via [public/\_headers](public/_headers). `lumberjack.razorpay.com` remains deliberately blocked in `connect-src`.
+- **Supabase Free-Tier Constraint:** Active account already uses **2/2 active Free slots** (`Notesopedia` `txuyyazekegdiityhcwi` + ALGOTECH Preview `xmcakbwypqgccwrghjqd`), plus 2 inactive projects. Production requires **either** a separate Free-tier Supabase account (`$0/mo`, retains auto-pause & no auto-backups) **or** upgrading org `pipbxaxsdpbhuhdfesdd` to Supabase **Pro** (`$25/mo` + compute, removes auto-pause, adds daily backups & leaked-password protection). Never repurpose `Notesopedia` or share `xmcakbwypqgccwrghjqd`.
+- **Brevo & Cloudflare & Razorpay:** All remain within Free-tier / \$0 fixed-fee limits (custom domain ~\$10–\$15/yr if not already owned).
+
+---
+
+## Next Actions
+
+See the **Consolidated Owner Action Checklist** in [29_GATE5_PRODUCTION_PREPARATION.md](docs/project-omega/29_GATE5_PRODUCTION_PREPARATION.md#12-consolidated-owner-action-checklist-single-master-reference) for exact dashboard locations, required settings, dependencies, expected evidence, free-tier limitations, and potential costs requiring explicit approval.

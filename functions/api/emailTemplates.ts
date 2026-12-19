@@ -69,12 +69,34 @@ function renderRowsHtml(rows: Array<{ label: string; value: string }>): string {
     .join('');
 }
 
+/**
+ * Validates that an action URL is a safe HTTPS URL (no control characters or dangerous schemes).
+ */
+export function safeHttpsActionUrl(value?: string): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  for (let i = 0; i < trimmed.length; i += 1) {
+    const code = trimmed.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return null;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 function renderEmailShell(params: {
   badge: string;
   heading: string;
   intro: string;
   rows: Array<{ label: string; value: string }>;
   blocks: Array<{ title: string; body: string }>;
+  action?: { label: string; url: string };
+  footerNote?: string;
   submittedAt: string;
 }): string {
   const rowsHtml = renderRowsHtml(params.rows);
@@ -89,6 +111,20 @@ function renderEmailShell(params: {
         </div>`,
     )
     .join('');
+
+  const actionHtml = params.action
+    ? `
+        <div style="margin-top:22px;">
+          <a href="${escapeHtml(params.action.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 20px;border-radius:8px;background-color:#10B981;color:#052E1F;font-size:14px;font-weight:700;text-decoration:none;">
+            ${escapeHtml(params.action.label)}
+          </a>
+          <div style="margin-top:10px;font-size:12px;line-height:1.5;color:#94A3B8;word-break:break-all;">
+            Or open: ${escapeHtml(params.action.url)}
+          </div>
+        </div>`
+    : '';
+
+  const footerNote = params.footerNote || 'Sent via website enquiry pipeline.';
 
   return `<!doctype html>
 <html lang="en">
@@ -121,6 +157,7 @@ function renderEmailShell(params: {
             ${rowsHtml}
           </table>
           ${blocksHtml}
+          ${actionHtml}
           <p style="margin:22px 0 0;font-size:12px;color:#94A3B8;">
             Submitted: ${escapeHtml(params.submittedAt)}
           </p>
@@ -128,7 +165,7 @@ function renderEmailShell(params: {
       </tr>
       <tr>
         <td style="padding:16px 28px;background-color:#090B10;border-top:1px solid #1E293B;font-size:12px;color:#94A3B8;">
-          ALGOTECH — Turning Ideas Into Intelligent Software. Sent via website enquiry pipeline.
+          ALGOTECH — Turning Ideas Into Intelligent Software. ${escapeHtml(footerNote)}
         </td>
       </tr>
     </table>
@@ -267,11 +304,20 @@ export function buildTransactionalNotificationEmail(data: NotificationEmailData)
       body: data.bodyText,
     });
   }
+  let action: { label: string; url: string } | undefined;
   if (data.actionUrl) {
-    blocks.push({
-      title: data.actionLabel || 'Portal Link',
-      body: data.actionUrl,
-    });
+    const safeUrl = safeHttpsActionUrl(data.actionUrl);
+    if (safeUrl) {
+      action = {
+        label: data.actionLabel || 'Open in Portal',
+        url: safeUrl,
+      };
+    } else {
+      blocks.push({
+        title: data.actionLabel || 'Portal Link',
+        body: data.actionUrl,
+      });
+    }
   }
 
   const html = renderEmailShell({
@@ -280,6 +326,8 @@ export function buildTransactionalNotificationEmail(data: NotificationEmailData)
     intro: data.intro,
     rows: data.rows,
     blocks,
+    action,
+    footerNote: 'Sent via ALGOTECH Client Portal notification service.',
     submittedAt: formattedTime,
   });
 

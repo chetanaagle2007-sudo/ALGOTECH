@@ -1,11 +1,12 @@
 # ALGOTECH launch readiness
 
-**19 December 2026 verdict (Connected Provider Audit & `0027`).** Schema parity confirmed read-only (`33/33` tables, `0` column diffs, `31/31` RPCs); migration `0027` fixes all 3 `search_path` + 27 RLS `initplan` linter warnings locally (9/9 SQL + 13/13 real-stack E2E). **Protected Preview push authorized. Production promotion: NO-GO.** [Reconciliation plan](28_HOSTED_MIGRATION_RECONCILIATION.md) · [Owner actions](MANUAL_OWNER_ACTIONS.md)
+**19 December 2026 verdict (Gate 5 Preparation).** Gates 1–3 **PASS**, Gate 4 **PARTIAL PASS** *(external Razorpay Test-Mode refund blocked; simulated webhook & SQL tests pass)*, Gate 5 **IN PROGRESS** *(engineering prep complete; owner config pending)*, Gate 6 **BLOCKED — NO-GO**. See the authoritative [PROJECT_OMEGA_LAUNCH_READINESS_REPORT.md](../../PROJECT_OMEGA_LAUNCH_READINESS_REPORT.md), [29_GATE5_PRODUCTION_PREPARATION.md](29_GATE5_PRODUCTION_PREPARATION.md), and [MANUAL_OWNER_ACTIONS.md](MANUAL_OWNER_ACTIONS.md).
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
-| Hosted schema parity (`xmcakbwypqgccwrghjqd`) | PASS_REAL (read-only) | `ACTIVE_HEALTHY` (PG 17.12), `33/33` tables, `0` column diffs, `31/31` RPCs, `33/33` forced RLS, both buckets private, quote `ec66910a` persisted (outbox paused). |
-| Hosted migration ledger & `0027` | PASS_REAL (local) / BLOCKED (hosted) | `tests/hostedMigrationReconciliation.sql` 26/26 `t`; `0027` verified locally (`LINTER_HARDENING_OK`, 9/9 SQL, 13/13 real-stack E2E). Hosted ledger repair & `0027` await owner approval. |
-| Unit, build, SEO, CI & visual QA | PASS_FIXTURE | `tsc -b`, `eslint .`, **67/67** Node tests, build (20 public / 25 private / 404), `test:static`, `npm audit` (0 vulns), CI run `50486041074` green, 405 Chrome route-widths (29 interactions). |
-| Hosted Auth redirects, 2-client QA, Brevo & Razorpay Test Mode | BLOCKED | Awaits owner redirect/Access QA, Brevo Dashboard + controlled inbox receipt, and Razorpay KYC/brand name + Test Mode webhook/checkout/refund. |
-| Production promotion (`main`) | NO-GO | Untouched at `0b191f9` (`9735fdcd-828a-40e1-8ae0-b78b97b5a3d4`). |
+| **Gate 1:** Hosted backup, ledger repair (`0001–0026`) & `0027` | **PASS** | ACL backup + restore drill passed; `27/27` synced on `xmcakbwypqgccwrghjqd`; advisors `32 → 2` (`0` errors); `0` catalog diffs. |
+| **Gate 2:** Hosted Auth, Preview Access & 2-client HTTPS QA | **PASS** | Auth URLs/MFA/SMTP verified; Preview Access `302` intact; `12/12` hosted HTTPS E2E checks passed; storage `0`. |
+| **Gate 3:** Password policy (`6 → 8`) & Brevo/Auth email tests | **PASS** | Min password length `8`; `2/2` approved emails delivered `<1s`; `8/8` error/XSS/CRLF checks passed; outbox `ec66910a` untouched. |
+| **Gate 4:** Razorpay Test-Mode checkout, webhooks & refund | **PARTIAL PASS** *(Refund Blocked)* | Real `pay_UDwYEpkohXXvNC` captured, receipt `RCPT-48ac684f-0280-414e-bdb1-1a2da9045e04`, 3 live webhooks to Worker `UDvWQF0J8A6KwC`, replay dedup. Refund rejected by API (`400`) & Dashboard (`"invalid request sent"`, insufficient balance). Isolated suite (`8/8`) + rolled-back SQL (`11/11`) pass. |
+| **Gate 5:** Production prep, isolation, Live guard & checklist | **IN PROGRESS** | Full spec in `29_GATE5_PRODUCTION_PREPARATION.md`; `resolveRazorpayRecoveryCredentials` Live guard + email CTA/footer fixes implemented; Supabase 2/2 active Free slots documented; owner config pending. |
+| **Gate 6:** Production promotion (`main`) & commercial launch | **BLOCKED — NO-GO** | Untouched at `0b191f9` (`9735fdcd-828a-40e1-8ae0-b78b97b5a3d4`). Requires Gate 4 refund closure, Gate 5 completion & explicit owner GO. |

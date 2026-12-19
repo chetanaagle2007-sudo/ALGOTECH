@@ -16,6 +16,7 @@ export interface PlatformEnv extends NotificationEnv {
   RAZORPAY_KEY_ID?: string;
   RAZORPAY_KEY_SECRET?: string;
   RAZORPAY_WEBHOOK_SECRET?: string;
+  RAZORPAY_LIVE_RECOVERY_ENABLED?: string;
   PUBLIC_PORTAL_URL?: string;
 }
 
