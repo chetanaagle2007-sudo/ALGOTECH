@@ -7,6 +7,7 @@ import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { LinkButton } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { ActionBanner, ProgressBar, SkeletonList } from '@/components/ui/WorkspacePrimitives';
 import { useAuth } from '@/contexts/useAuth';
 import { apiFetch } from '@/lib/platformApi';
 
@@ -88,24 +89,36 @@ export default function ClientDashboardPage() {
         }
       >
         {incomplete && (
-          <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-x-4 rounded-lg border border-amber-400/30 px-4 py-2 text-sm text-amber-300">
-            <p>Some workspace summaries could not be loaded.</p>
-            <button type="button" className="min-h-11 underline underline-offset-4" disabled={loading}
-              onClick={() => { setLoading(true); setRevision((previous) => previous + 1); }}>
-              {loading ? 'Retrying…' : 'Retry summaries'}
-            </button>
-          </div>
+          <ActionBanner
+            tone="warning"
+            className="mb-4"
+            title="Some workspace summaries could not be loaded."
+            action={
+              <button type="button" className="min-h-11 font-medium underline underline-offset-4" disabled={loading}
+                onClick={() => { setLoading(true); setRevision((previous) => previous + 1); }}>
+                {loading ? 'Retrying…' : 'Retry summaries'}
+              </button>
+            }
+          />
         )}
         {!loading && (pendingProposals.length > 0 || unpaidInvoices.length > 0) && (
-          <section aria-labelledby="client-next-actions" className="mb-6 grid gap-3 rounded-lg border border-line border-l-emerald-bright bg-[#12212c] p-4 sm:grid-cols-[1fr_2fr] sm:items-center sm:p-5">
-            <h2 id="client-next-actions" className="font-display text-xl font-semibold text-ink">Needs your attention</h2>
-            <div className="flex flex-wrap gap-2">
+          <section aria-labelledby="client-next-actions" className="studio-left-accent studio-surface mb-6 grid gap-3 rounded-xl p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-5">
+            <div className="pl-2">
+              <h2 id="client-next-actions" className="font-display text-lg font-semibold text-ink sm:text-xl">Needs your attention</h2>
+              <p className="mt-1 text-xs text-slate-muted sm:text-sm">
+                {[
+                  pendingProposals.length > 0 ? `${pendingProposals.length} pending proposal${pendingProposals.length === 1 ? '' : 's'}` : null,
+                  unpaidInvoices.length > 0 ? `${unpaidInvoices.length} open invoice${unpaidInvoices.length === 1 ? '' : 's'}` : null,
+                ].filter(Boolean).join(' · ')}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 pl-2 sm:pl-0">
               {pendingProposals.length > 0 && <LinkButton to="/client/proposals" variant="secondary" size="sm">Review proposals</LinkButton>}
               {unpaidInvoices.length > 0 && <LinkButton to="/client/invoices" variant="secondary" size="sm">View open invoices</LinkButton>}
             </div>
           </section>
         )}
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line xl:grid-cols-5">
+        <div className="studio-metric-strip grid-cols-2 xl:grid-cols-5">
           {[
             { label: 'Recent projects', value: projects.length, to: '/client/projects', icon: FolderKanban },
             { label: 'Recent pending proposals', value: pendingProposals.length, to: '/client/proposals', icon: FileCheck2 },
@@ -131,30 +144,33 @@ export default function ClientDashboardPage() {
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Active Projects */}
           <SurfaceCard>
-            <div className="flex items-center justify-between border-b border-[#1E293B] pb-3">
-              <h2 className="font-display text-base font-semibold text-[#F8FAFC]">Your Projects</h2>
-              <Link to="/client/projects" className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#34D399]">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h2 className="font-display text-base font-semibold text-ink">Your Projects</h2>
+              <Link to="/client/projects" className="inline-flex min-h-[44px] items-center text-xs font-semibold text-emerald-bright hover:underline">
                 Open workspace &rarr;
               </Link>
             </div>
             {loading ? (
-              <p className="py-8 text-center text-xs text-[#94A3B8]">Loading projects...</p>
+              <SkeletonList rows={2} />
             ) : projects.length === 0 ? (
               <div className="py-8 text-center">
-                <p className="text-sm text-[#94A3B8]">No active project workspaces yet ({enquiryCount} recorded enquiries).</p>
+                <p className="text-sm text-slate-muted">No active project workspaces yet ({enquiryCount} recorded enquiries).</p>
                 <LinkButton to="/quote" size="sm" variant="secondary" className="mt-4">
                   Submit Project Specification
                 </LinkButton>
               </div>
             ) : (
-              <ul className="mt-3 divide-y divide-[#1E293B]">
+              <ul className="mt-3 divide-y divide-line">
                 {projects.map((p) => (
-                  <li key={p.id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#F8FAFC]">{p.title}</p>
-                      <p className="mt-0.5 text-xs text-[#94A3B8]">Milestone progress: {p.progressPercent}%</p>
+                  <li key={p.id} className="space-y-2 py-3.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="min-w-0 truncate text-sm font-semibold text-ink">{p.title}</p>
+                      <StatusBadge status={p.status} />
                     </div>
-                    <StatusBadge status={p.status} />
+                    <div className="flex items-center gap-3">
+                      <ProgressBar value={p.progressPercent} label={`Progress for ${p.title}`} />
+                      <span className="shrink-0 font-mono text-xs text-emerald-bright tabular-nums">{p.progressPercent}%</span>
+                    </div>
                   </li>
                 ))}
               </ul>

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { ShieldCheck } from 'lucide-react';
+import { Download, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
 import { FormField } from '@/components/forms/FormField';
 import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formStyles';
 import { PortalShell } from '@/components/portal/PortalShell';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { triggerCsvDownload } from '@/lib/csvExport';
 import { apiFetch } from '@/lib/platformApi';
 import { getSupabaseClient } from '@/lib/supabaseClient';
 import { cn } from '@/lib/utils';
@@ -24,6 +25,7 @@ export default function AdminSettingsPage() {
   const [billingReady, setBillingReady] = useState(false);
   const [readError, setReadError] = useState('');
   const [outboundPaused, setOutboundPaused] = useState<boolean | null>(null);
+  const [auditSearch, setAuditSearch] = useState('');
   const [mfaQr, setMfaQr] = useState<string | null>(null);
   const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState('');
@@ -300,21 +302,59 @@ export default function AdminSettingsPage() {
             </SurfaceCard>
 
             <SurfaceCard>
-              <h2 className="border-b border-[#1E293B] pb-3 font-display text-base font-semibold text-[#F8FAFC]">
-                Immutable Audit Trail
-              </h2>
-              {auditLogs.length === 0 ? (
-                <p className="py-6 text-center text-xs text-[#94A3B8]">No audit entries recorded yet.</p>
-              ) : (
-                <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto text-xs">
-                  {auditLogs.map((log) => (
-                    <li key={log.id} className="flex items-center justify-between gap-2 rounded-lg border border-[#1E293B] bg-[#090B10] px-3 py-2">
-                      <span className="font-mono text-[#F8FAFC]">{log.action} ({log.target_type})</span>
-                      <span className="text-[#94A3B8]">{new Date(log.created_at).toLocaleString()}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                <h2 className="font-display text-base font-semibold text-ink">
+                  Immutable Audit Trail
+                </h2>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={auditLogs.length === 0}
+                  onClick={() => triggerCsvDownload(
+                    'algotech-audit-logs.csv',
+                    ['ID', 'Action', 'Target Type', 'Created At'],
+                    auditLogs
+                      .filter((log) => `${log.action} ${log.target_type}`.toLowerCase().includes(auditSearch.trim().toLowerCase()))
+                      .map((log) => [log.id, log.action, log.target_type, log.created_at]),
+                  )}
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Export CSV
+                </Button>
+              </div>
+              {auditLogs.length > 0 && (
+                <div className="mt-3">
+                  <input
+                    type="search"
+                    value={auditSearch}
+                    onChange={(e) => setAuditSearch(e.target.value)}
+                    aria-label="Filter loaded audit entries"
+                    placeholder="Filter action or target…"
+                    className={cn(inputBaseClasses, getInputBorderClass(false), 'text-xs')}
+                  />
+                </div>
               )}
+              {(() => {
+                const visibleLogs = auditLogs.filter((log) =>
+                  `${log.action} ${log.target_type}`.toLowerCase().includes(auditSearch.trim().toLowerCase()),
+                );
+                if (auditLogs.length === 0) {
+                  return <p className="py-6 text-center text-xs text-slate-muted">No audit entries recorded yet.</p>;
+                }
+                if (visibleLogs.length === 0) {
+                  return <p className="py-6 text-center text-xs text-slate-muted">No audit entries match your filter.</p>;
+                }
+                return (
+                  <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto text-xs">
+                    {visibleLogs.map((log) => (
+                      <li key={log.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-obsidian px-3 py-2">
+                        <span className="min-w-0 break-words font-mono text-ink">{log.action} ({log.target_type})</span>
+                        <span className="text-slate-muted tabular-nums">{new Date(log.created_at).toLocaleString()}</span>
+                      </li>
+                    ))}
+                  </ul>
+                );
+              })()}
             </SurfaceCard>
           </div>
         </div>

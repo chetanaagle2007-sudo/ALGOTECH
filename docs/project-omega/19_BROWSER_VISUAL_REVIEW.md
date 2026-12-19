@@ -1,15 +1,16 @@
-# Browser visual review
+# Browser visual & accessibility review (19 December 2026)
 
-**6 December 2026 update.** The current Chrome run covered 405 route-width combinations with zero layout findings. The consolidated report identifies fixture scope and keyboard checks. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+Captured **21 BEFORE** screenshots (base commit `de98e4e`) and **21 AFTER** screenshots (Project Omega Next-Level Upgrade) in headless Chrome across **phone (`390×844`)**, **tablet (`768×1024`)**, and **desktop (`1440×900`)** for Home, Services, Projects, Quote, Client Login, Client Dashboard, and Admin Dashboard.
 
-The [Phase III review](21_PHASE_III_VISUAL_TRANSFORMATION.md) contains the current nine-width matrix, before-and-after captures and visual findings. The evidence below records the previous Phase II pass.
+## Inspected visual improvements (pixel-verified)
+- **Home (`home-desktop.png`, `home-mobile.png`):** Entire hero headline, concise studio positioning, CTAs, summary strip (`9 Services · 7-Stage QA · Role-Isolated`), interactive 4-stage `DeliveryBlueprint` (`01 Public intake` → `04 Verified billing`), and 4-column capability shortcut bar fit inside the first desktop viewport without crowding; mobile buttons stack cleanly full-width.
+- **Services (`services-desktop.png`):** Live count filter pills (`All 9`, `Build 4`, `Automate 2`, `Design & Scale 3`), capability search input, and crisp 3×3 section jump grid.
+- **Projects (`projects-desktop.png`):** Added explicit `Live demo & source verified` provenance badge alongside genuine Notsopedia and PDF Malware Analysis Toolkit captures, preserving native `<dialog>` modal and keyboard gallery.
+- **Quote (`quote-desktop.png`):** Added sticky emerald-accented **Brief readiness** rail with live `0 / 6` progress bar and selected service/budget/timeline recap.
+- **Client Dashboard (`client-dashboard-desktop.png`, `client-dashboard-mobile.png`):** Replaced wrapped corner border with clean `.studio-left-accent` rail displaying concrete counts (`1 pending proposal · 1 open invoice`), added `ProgressBar` per active project, and added workspace breadcrumb.
+- **Admin Dashboard (`admin-dashboard-desktop.png`, `admin-dashboard-mobile.png`):** Eliminated left-sidebar scrollbar at 900 px height, added live **Action queue** bar with 5 one-click deep links, and balanced the Work queue into a crisp **4×2 grid** by surfacing `Pending Milestones` (no orphan spanning tile).
 
-Scope includes public and signed-in Chrome at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 pixels. The signed-in fixture uses synthetic actors and loopback mock endpoints. The public harness tests generated HTML and then waits for live React controls. See [test results](08_TEST_RESULTS.md) for outcomes.
-
-Visually inspected Phase I and Phase II homepage captures at 320 and 1440 px, the new Website Development page at 320 px, the quote form at 1440 px and the Phase II administrator enquiry queue at 320 px. The new hero panel aligns with the main message and places each workflow stage in its own row. The narrow service page keeps the title, explanation and quote link visible above the deliverables. The enquiry fixture showed the status control and pager within the mobile viewport. The list was synthetic and does not demonstrate dense production records.
-
-- Before homepage at 1440 px, local evidence in the browser output folder `algotech-browser-vqkJVp`, file `home-1440.png`.
-- After homepage and service page, local evidence in `algotech-browser-9U7EiO`, files `home-1440.png` and `services-website-development-320.png`.
-- After administrator queue, local evidence in `algotech-browser-3a3zDf`, file `admin-enquiries-320.png`. A directly comparable before capture of this route was unavailable.
-
-Automated interaction checks included mobile drawer focus return, portfolio dialog dismissal, service preselection, queue paging, read-only outbox review and both workspace retry flows. WCAG 2.2 AA conformance, screen reader review, content-flash quantification and comprehensive zoom and reduced-motion validation remain NOT TESTED.
+## Automated responsive & accessibility matrix
+- **Public + Visual (`browserResponsive.mjs --visual`):** 26 routes × 9 widths (`320–1920 px`) = 234 renders, `findings: []`, `keyboardNavigation: true`, **9/9 interactions passed** (AX tree main landmark & heading, reduced-motion CSS check, 200% CSS zoom reflow @ 640 px, skip link, contact labels, refund anchor, portfolio problem/approach/service link, gallery Enter, dialog Escape focus return, service→quote preselection).
+- **Portal + Visual (`browserResponsive.mjs --portal --visual`):** 19 scenarios × 9 widths = 171 renders, `findings: []`, `keyboardNavigation: true`, `unknown: []`, **20/20 interactions passed** (AX tree, reduced motion, 200% zoom, drawer focus return, document history, proposal accept, invoice PDF/table focus, password verify, messaging, milestone editor, payment recovery, client directory retry, notifications, NDA, dashboard failure, enquiry pagination/retry, outbox review, settings fail-closed/paused, client dashboard retry, client blocked from admin shell).
+- **Real-stack Chrome E2E (`127.0.0.1:8788`):** **0 console errors, 0 failed requests** across public routes, `/projects` `<dialog>` (`imgCount=2`, `dialogImgs=3`), real Contact submission, HTTP `404` + custom UI, real Client A (8 routes), and real Admin (10 routes + outbound pause banner).

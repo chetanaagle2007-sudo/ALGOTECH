@@ -75,11 +75,14 @@ export default function ProjectsPage() {
 
                 <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-0.5 text-xs font-semibold text-[#34D399]">
+                  <span className="rounded-full border border-emerald/35 bg-emerald/10 px-3 py-0.5 text-xs font-semibold text-emerald-bright">
                     {project.category}
                   </span>
-                  <span className="rounded-full border border-[#1E293B] bg-[#090B10] px-3 py-0.5 text-xs text-[#94A3B8]">
+                  <span className="rounded-full border border-line bg-obsidian px-3 py-0.5 text-xs text-slate-muted">
                     {project.engagementType}
+                  </span>
+                  <span className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-0.5 text-xs font-medium text-sky-200">
+                    Live demo &amp; source verified
                   </span>
                 </div>
 

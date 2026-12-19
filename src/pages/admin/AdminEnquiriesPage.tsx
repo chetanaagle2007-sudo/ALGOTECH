@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
+import { Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SeoHead } from '@/components/SeoHead';
 import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formStyles';
 import { EnquiryDeliveryPanel } from '@/components/portal/EnquiryDeliveryPanel';
 import { PortalShell } from '@/components/portal/PortalShell';
 import { StatusBadge } from '@/components/portal/StatusBadge';
+import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { FilterPills } from '@/components/ui/WorkspacePrimitives';
+import { triggerCsvDownload } from '@/lib/csvExport';
 import { apiFetch } from '@/lib/platformApi';
 import { cn } from '@/lib/utils';
 
@@ -31,6 +35,9 @@ const PAGE_SIZE = 50;
 export default function AdminEnquiriesPage() {
   const [enquiries, setEnquiries] = useState<EnquiryRow[]>([]);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'new' | 'under_review' | 'converted' | 'archived'>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'quote' | 'contact'>('all');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [showDelivery, setShowDelivery] = useState(false);
   const [page, setPage] = useState(0);
   const [revision, setRevision] = useState(0);
@@ -72,9 +79,27 @@ export default function AdminEnquiriesPage() {
     if (result.ok) refresh();
   };
 
-  const filtered = enquiries.filter((e) =>
-    `${e.full_name} ${e.email} ${e.subject_or_title} ${e.service_required}`.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = enquiries
+    .filter((e) => {
+      if (statusFilter !== 'all' && e.status !== statusFilter) return false;
+      if (typeFilter !== 'all' && e.form_type !== typeFilter) return false;
+      return `${e.full_name} ${e.email} ${e.subject_or_title} ${e.service_required}`.toLowerCase().includes(search.toLowerCase());
+    })
+    .sort((a, b) => {
+      const diff = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      return sortOrder === 'newest' ? -diff : diff;
+    });
+
+  const handleExportCsv = () => {
+    triggerCsvDownload(
+      `algotech-enquiries-page-${page + 1}.csv`,
+      ['ID', 'Type', 'Status', 'Service', 'Name', 'Email', 'Company', 'Subject', 'Currency', 'Budget', 'Created At'],
+      filtered.map((e) => [
+        e.id, e.form_type, e.status, e.service_required, e.full_name, e.email,
+        e.company_name, e.subject_or_title, e.currency ?? '', e.budget_range, e.created_at,
+      ]),
+    );
+  };
 
   return (
     <>
@@ -87,15 +112,55 @@ export default function AdminEnquiriesPage() {
         <div id="enquiry-delivery-panel">{showDelivery && <EnquiryDeliveryPanel />}</div>
         <SurfaceCard>
           {updateError && <p role="alert" className="mb-3 text-sm text-red-300">{updateError}</p>}
-          <div className="mb-4 max-w-sm">
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              aria-label="Search enquiries on this page"
-              placeholder="Search this page…"
-              className={cn(inputBaseClasses, getInputBorderClass(false))}
+          <div className="mb-4 space-y-3 border-b border-line pb-4">
+            <FilterPills
+              ariaLabel="Filter enquiries on this page by status"
+              value={statusFilter}
+              onChange={setStatusFilter}
+              options={[
+                { value: 'all', label: 'All', count: enquiries.length },
+                { value: 'new', label: 'New', count: enquiries.filter((e) => e.status === 'new').length },
+                { value: 'under_review', label: 'Review', count: enquiries.filter((e) => e.status === 'under_review').length },
+                { value: 'converted', label: 'Converted', count: enquiries.filter((e) => e.status === 'converted').length },
+                { value: 'archived', label: 'Archived', count: enquiries.filter((e) => e.status === 'archived').length },
+              ]}
             />
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="min-w-0 flex-1 basis-56 max-w-sm">
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  aria-label="Search enquiries on this page"
+                  placeholder="Search this page…"
+                  className={cn(inputBaseClasses, getInputBorderClass(false))}
+                />
+              </div>
+              <select
+                aria-label="Filter by enquiry type"
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value as 'all' | 'quote' | 'contact')}
+                className="min-h-[44px] rounded-xl border border-line bg-navy px-3 text-xs text-ink"
+              >
+                <option value="all">All types</option>
+                <option value="quote">Quote only</option>
+                <option value="contact">Contact only</option>
+              </select>
+              <select
+                aria-label="Sort enquiries"
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest')}
+                className="min-h-[44px] rounded-xl border border-line bg-navy px-3 text-xs text-ink"
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+              <Button size="sm" variant="outline" disabled={filtered.length === 0} onClick={handleExportCsv}>
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Export visible CSV
+              </Button>
+            </div>
+            <p className="text-[11px] text-slate-muted">Filters, sorting, and CSV export apply to the records loaded on this page ({filtered.length} shown).</p>
           </div>
 
           {loading ? (

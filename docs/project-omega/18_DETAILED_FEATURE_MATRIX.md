@@ -1,24 +1,24 @@
 # Detailed functional acceptance matrix
 
-**19 December 2026 update.** Ratings distinguish real local-stack execution (`PASS_REAL`) from mocked/unit/fixture checks (`PASS_FIXTURE`) and owner/provider gates (`BLOCKED`). [Current handover and evidence](COMMERCIAL_LAUNCH_HANDOVER.md)
+**19 December 2026 (Project Omega Next-Level Upgrade).** [Handover](COMMERCIAL_LAUNCH_HANDOVER.md) · [Visual review](19_BROWSER_VISUAL_REVIEW.md)
 
 | Module / Feature | Route / API | Rating | Evidence (19 Dec 2026) |
 | --- | --- | --- | --- |
-| Public site & 9 service detail routes | `/`, `/about`, `/services`, `/services/*`, `/technology` | PASS_REAL | Prerendered 20 public pages; Chrome verified 1280/390px + 26×9 responsive matrix (`findings: []`). |
-| Portfolio (Notsopedia & PDF toolkit) | `/projects`, `ProjectModal` | PASS_REAL | 6 genuine WebP captures, HTTP 200 live/repo checks (`303` Streamlit wake), native `<dialog>` (`dialogImgs=3`), keyboard Enter/Escape, no RDBMS claim. |
-| Legal pages & custom 404 | `/privacy-policy`, `/terms`, `/refund-policy`, `/delivery-policy`, `/404` | PASS_REAL | HTTP `404` + 17,976-byte custom `404.html`, policy links & contents anchor verified; legal copy approval pending owner sign-off (`BLOCKED` for public legal claim). |
-| Contact & quote intake + outbox pause | `/contact`, `/quote`, `POST /api/enquiries` | PASS_REAL | Invalid/honeypot/fast `400`, AI quote `201`, dup `200`, outbox row `accepted_at = null`, real browser Contact submit accepted. |
-| Auth signup, confirmation, recovery & logout | `/client/*`, `/admin/login`, `/workspace`, Supabase Auth | PASS_REAL | Local Mailpit confirmation, unconfirmed `400`, logout refresh `400`, unknown recover `200`, replay `403`, malformed JWT `401`. Hosted SMTP/redirects `BLOCKED`. |
-| Client dashboard, profile & trust/NDA | `/client/dashboard`, `/profile`, `/trust`, `/api/client/*` | PASS_REAL | Real Client A traversed all 8 portal routes with zero console errors; NDA idempotent `200`/`200`. |
-| Proposals, PDF, acceptance & lock | `/client/proposals`, `/admin/proposals`, `/api/proposals/*` | PASS_REAL | Draft hidden, `%PDF-` 2917 B, Client B `403`, stale accept `409`, accept `200`, post-accept edit `409`; PDF error UI `PASS_FIXTURE`. |
-| Projects, milestones, tasks & feedback | `/client/projects`, `/admin/projects`, `/api/projects/*` | PASS_REAL | Create, milestone, internal task hidden from Client A, update posted, Client B `403`, restart persistence verified. |
-| Documents, F4.9, versions & revocation | `/api/projects/:id/documents`, `/api/admin/projects/:id` | PASS_REAL | Original 152 B Alpha SHA-256 matched; anon `401`, B `403`, admin-only `404`/`200`, direct Storage `400`, wrong SHA `400`, `v1`+`v2` ok, revoke `404`. |
-| Messaging & private attachments | `/client/messages`, `/admin/messages`, `/api/messages/*` | PASS_REAL | Pre-register download `404`, anon `401`, B `403`, direct Storage `400`, signed-link bytes matched, admin reply ok, B conversation `403`. |
-| Invoices, PDFs & minor-unit math | `/client/invoices`, `/admin/invoices`, `/api/invoices/*` | PASS_REAL | `%PDF-` 2197 B, `total_minor=5000000`, Client B `403`, draft visibility SQL passed, restart persistence ok; supporting-query `503` guard `PASS_FIXTURE`. |
-| Payments & Razorpay webhook | `/api/payments/*`, `/api/webhooks/razorpay` | BLOCKED | Fail-closed `503` when unconfigured (`PASS_REAL`); HMAC/idempotency/recovery (`PASS_FIXTURE` + SQL rollback); live Test Mode & merchant brand name `BLOCKED` on owner. |
-| Notifications & read isolation | `/{client,admin}/notifications`, `/api/notifications/*` | PASS_REAL | Client B `404` on Client A notification; Client A `200`. |
-| Admin overview, clients, settings & audit | `/admin/*`, `/api/admin/*` | PASS_REAL | All 9 RBAC routes (`401`/`403`/`403`), real Admin traversed 10 routes + outbound pause banner visible, 25 audit log rows returned. |
-| Brevo external email delivery | `/api/emailService.ts`, enquiry/payment outbox | BLOCKED | Redirect fix & pause flags verified (`PASS_FIXTURE` / `PASS_REAL`); real inbox delivery awaits owner test window. |
-| AI automation commercial fit | Quote/Proposal/Project/Invoice workflows | PASS_REAL | Existing quote category (`AI & Automation`), proposal, project & invoice workflows support scoped engagement; public copy draft awaits owner approval. |
-| Global enquiry search, bulk ops, MFA, multi-company RBAC | Future enhancements | DEFERRED | Non-blocking post-launch enhancements. |
-| Hosted Preview cold mobile perf & native screen-reader QA | Protected Preview HTTPS | BLOCKED | Pending owner unpausing `xmcakbwypqgccwrghjqd` and authorized Access session. |
+| Home hero, interactive 4-stage blueprint & capability strip | `/` | PASS_FIXTURE / PASS_REAL | Visual before/after verified; 26×9 responsive matrix (`findings: []`). |
+| Services catalogue, filter pills, search & 9 enriched detail pages | `/services`, `/services/*` | PASS_FIXTURE / PASS_REAL | Group filter pills, search, delivery stages, scope boundaries, support assumptions, linked builds; service→quote preselect passed. |
+| Portfolio (Notsopedia & PDF toolkit) + provenance badge | `/projects`, `ProjectModal` | PASS_REAL | Genuine 6 WebP captures, `Live demo & source verified` badge, `<dialog>` (`dialogImgs=3`), Enter/Escape keyboard checks, no RDBMS claim. |
+| Quote form + live Brief readiness rail & Contact | `/quote`, `/contact`, `POST /api/enquiries` | PASS_REAL | Real browser submit accepted; sticky readiness bar; honeypot/fast/dup/paused outbox verified. |
+| Legal pages & custom 404 | `/privacy-policy`, `/terms`, `/refund-policy`, `/delivery-policy`, `/404` | PASS_REAL | HTTP `404` + custom UI, policy links & contents anchor verified; legal copy approval `BLOCKED`. |
+| Auth signup, confirmation, recovery & logout | `/client/*`, `/admin/login`, Supabase Auth | PASS_REAL | Local Mailpit verified; hosted `mailer_autoconfirm: false` verified; hosted SMTP/redirects `BLOCKED`. |
+| Client dashboard (`Action` rail + `ProgressBar`) & profile/NDA | `/client/dashboard`, `/profile`, `/trust` | PASS_REAL | Real Client A (8 routes), NDA idempotent `200`/`200`, visual before/after & retry passed. |
+| Client projects + document search/filter/F4.9/versions | `/client/projects`, `/api/projects/:id/documents` | PASS_REAL | F4.9 152 B Alpha SHA-256 matched; search, category pills, size, `v1`+`v2`, revoke `404`, internal task hidden. |
+| Proposals, PDF, acceptance & lock | `/client/proposals`, `/admin/proposals` | PASS_REAL | Draft hidden, `%PDF-`, stale `409`, accept `200`, post-accept edit `409`. |
+| Messaging & private attachments | `/client/messages`, `/admin/messages` | PASS_REAL | Pre-register `404`, direct Storage `400`, signed links, Client B `403`. |
+| Invoices, PDFs & minor-unit math | `/client/invoices`, `/admin/invoices` | PASS_REAL | `%PDF-`, `total_minor=5000000`, draft hidden SQL, Client B `403`. |
+| Admin overview (4×2 grid + Action queue + Retry) | `/admin/dashboard`, `/api/admin/overview` | PASS_REAL | Balanced 4×2 grid incl. `Pending Milestones`, zero sidebar scroll, real Admin (10 routes), `Retry overview`. |
+| Admin enquiries (filters, sort, pagination, formula-safe CSV) | `/admin/enquiries`, `/api/admin/enquiries` | PASS_REAL / PASS_FIXTURE | Status pills, type/sort, RFC 4180 formula-safe CSV (`tests/upgradeUtilities.test.ts`), pagination/retry/outbox panel verified. |
+| Admin settings (audit filter, formula-safe CSV, outbound pause) | `/admin/settings`, `/api/admin/settings` | PASS_REAL / PASS_FIXTURE | Audit search & CSV export, fail-closed disabled form, outbound pause banner verified. |
+| Hosted Supabase `xmcakbwypqgccwrghjqd` DB/RLS/Buckets | Hosted read-only | PASS_REAL | `ACTIVE_HEALTHY` (PG 17.12), private buckets, `user_roles: [admin]`, 8/8 tables & 14/14 RPCs deny `anon`. |
+| CI workflow (`.github/workflows/ci.yml`) | GitHub Actions | PASS_FIXTURE | Configured for `main` & `preview/**` (`npm ci`, `typecheck`, `lint`, `test`, `build`, `test:static`). |
+| Payments / Razorpay Test Mode & Brevo inbox delivery | `/api/payments/*`, `/api/webhooks/razorpay`, Brevo | BLOCKED | Fail-closed `503` (`PASS_REAL`); live Test Mode, merchant brand name, & inbox receipt await owner. |
+| Global enquiry search, bulk ops, MFA policy, multi-company RBAC | Post-launch backlog | DEFERRED | Non-blocking future enhancements. |

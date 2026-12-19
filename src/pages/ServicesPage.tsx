@@ -1,13 +1,39 @@
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowRight, CheckCircle2, Search } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
+import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formStyles';
 import { PublicIntro } from '@/components/layout/PublicIntro';
 import { LinkButton } from '@/components/ui/Button';
 import { ServiceIcon } from '@/components/ui/ServiceIcon';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { SERVICES } from '@/data/services';
+import { EmptyState, FilterPills } from '@/components/ui/WorkspacePrimitives';
+import { SERVICE_GROUPS, SERVICES, type ServiceGroupFilter } from '@/data/services';
 import { servicePath } from '@/data/publicRoutes';
+import { cn } from '@/lib/utils';
 
 export default function ServicesPage() {
+  const [group, setGroup] = useState<ServiceGroupFilter>('All');
+  const [query, setQuery] = useState('');
+
+  const groupOptions = useMemo(() => {
+    return SERVICE_GROUPS.map((g) => ({
+      value: g,
+      label: g,
+      count: g === 'All' ? SERVICES.length : SERVICES.filter((s) => s.group === g).length,
+    }));
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return SERVICES.filter((service) => {
+      if (group !== 'All' && service.group !== group) return false;
+      if (!q) return true;
+      return `${service.name} ${service.shortSummary} ${service.offerings.join(' ')} ${service.useCases.join(' ')}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [group, query]);
+
   return (
     <>
       <SeoHead
@@ -16,110 +42,169 @@ export default function ServicesPage() {
         path="/services"
       />
 
-      <PublicIntro eyebrow="Services"
+      <PublicIntro
+        eyebrow="Services"
         title="Engineering for the work your team needs to do."
-        description="From public websites to internal systems, we scope each engagement around the people who use the software and the work it needs to support."
-        next={{ to: "/quote", label: "Discuss a project" }}>
-          {/* Quick Jump Index */}
-          <nav aria-label="Service sections" className="mt-8 grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        description="From public websites to internal systems and approval-gated AI workflows, we scope each engagement around the people who use the software and clear delivery criteria."
+        next={{ to: '/quote', label: 'Discuss a project' }}
+      >
+        <div className="mt-8 space-y-4 border-t border-line pt-6">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <FilterPills
+              options={groupOptions}
+              value={group}
+              onChange={setGroup}
+              ariaLabel="Filter services by capability group"
+            />
+            <div className="relative w-full lg:max-w-xs">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-muted" aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search services"
+                placeholder="Filter capabilities…"
+                className={cn(inputBaseClasses, getInputBorderClass(false), 'pl-10')}
+              />
+            </div>
+          </div>
+
+          <nav aria-label="Service sections" className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map((service) => (
               <a
                 key={service.id}
                 href={`#${service.slug}`}
                 className="group flex min-h-11 items-center gap-3 bg-[#101a28] px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-[#192d37] focus-visible:outline-offset-[-2px]"
               >
-                <ServiceIcon name={service.iconName} className="h-3.5 w-3.5 text-[#10B981]" />
-                <span className="flex-1">{service.name}</span>
+                <ServiceIcon name={service.iconName} className="h-3.5 w-3.5 shrink-0 text-emerald" />
+                <span className="flex-1 truncate">{service.name}</span>
                 <ArrowRight className="size-3.5 shrink-0 text-emerald-bright" aria-hidden="true" />
               </a>
             ))}
           </nav>
+        </div>
       </PublicIntro>
 
-      <section className="bg-[#090B10]">
-        <div className="mx-auto max-w-7xl space-y-8 px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          {SERVICES.map((service) => (
-            <SurfaceCard
-              key={service.id}
-              id={service.slug}
-              className="scroll-mt-24 border-l-2 border-l-emerald/70 p-5 sm:p-8"
-            >
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-                <div className="lg:col-span-5">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 text-[#34D399]">
-                      <ServiceIcon name={service.iconName} className="h-5 w-5" />
-                    </span>
-                  </div>
-                  <h2 className="mt-4 font-display text-2xl font-bold text-[#F8FAFC]">
-                    {service.name}
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[#94A3B8] sm:text-base">
-                    {service.description}
-                  </p>
+      <section className="bg-obsidian">
+        <div className="mx-auto max-w-7xl space-y-6 px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          {filtered.length === 0 ? (
+            <EmptyState
+              icon={<Search className="h-5 w-5" aria-hidden="true" />}
+              title="No matching services"
+              description="Clear your search filter to inspect all 9 ALGOTECH engineering capabilities."
+              action={
+                <button
+                  type="button"
+                  onClick={() => { setGroup('All'); setQuery(''); }}
+                  className="min-h-11 rounded-lg border border-emerald/50 bg-emerald/15 px-4 text-sm font-medium text-emerald-bright hover:bg-emerald/25"
+                >
+                  Show all 9 services
+                </button>
+              }
+            />
+          ) : (
+            filtered.map((service) => (
+              <SurfaceCard
+                key={service.id}
+                id={service.slug}
+                className="studio-left-accent scroll-mt-24 p-5 sm:p-8"
+              >
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                  <div className="lg:col-span-5">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald/35 bg-emerald/10 text-emerald-bright">
+                        <ServiceIcon name={service.iconName} className="h-5 w-5" />
+                      </span>
+                      <span className="rounded-full border border-line bg-[#0b111b] px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-muted">
+                        {service.group}
+                      </span>
+                    </div>
+                    <h2 className="mt-4 font-display text-2xl font-bold text-ink">
+                      {service.name}
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-muted sm:text-base">
+                      {service.description}
+                    </p>
 
-                  <div className="mt-5">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#F8FAFC]">
-                      Core Deliverables
-                    </h3>
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {service.offerings.map((offering) => (
-                        <span
-                          key={offering}
-                          className="rounded-lg border border-[#1E293B] bg-[#090B10] px-3 py-1 text-xs font-medium text-[#F8FAFC]"
-                        >
-                          {offering}
-                        </span>
-                      ))}
+                    <div className="mt-5">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">
+                        Core Deliverables
+                      </h3>
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        {service.offerings.map((offering) => (
+                          <span
+                            key={offering}
+                            className="rounded-lg border border-line bg-obsidian px-3 py-1 text-xs font-medium text-ink"
+                          >
+                            {offering}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="mt-6 flex flex-wrap gap-3">
+                      <LinkButton to={servicePath(service.slug)} variant="outline" size="md">
+                        Explore {service.name}
+                      </LinkButton>
+                      <LinkButton
+                        to={`/quote?service=${encodeURIComponent(service.quoteOptionValue)}`}
+                        variant="primary"
+                        size="md"
+                        className="w-full sm:w-auto"
+                      >
+                        Request a Quote
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </LinkButton>
                     </div>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <LinkButton to={servicePath(service.slug)} variant="outline" size="md">Explore {service.name}</LinkButton>
-                    <LinkButton
-                      to={`/quote?service=${encodeURIComponent(service.quoteOptionValue)}`}
-                      variant="primary"
-                      size="md"
-                      className="w-full sm:w-auto"
-                    >
-                      Request a Quote
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </LinkButton>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+                    <div className="rounded-xl border border-line bg-[#0b121c] p-5">
+                      <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-emerald-bright">
+                        Key Benefits
+                      </h3>
+                      <ul className="mt-3 space-y-2.5 text-sm text-slate-muted">
+                        {service.benefits.map((benefit) => (
+                          <li key={benefit} className="flex items-start gap-2.5">
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald" aria-hidden="true" />
+                            <span>{benefit}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="rounded-xl border border-line bg-[#0b121c] p-5">
+                      <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-ink">
+                        Suitable Use Cases
+                      </h3>
+                      <ul className="mt-3 space-y-2.5 text-sm text-slate-muted">
+                        {service.useCases.map((useCase) => (
+                          <li key={useCase} className="flex items-start gap-2.5">
+                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-bright" aria-hidden="true" />
+                            <span>{useCase}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="rounded-xl border border-line bg-[#0b121c] p-5 sm:col-span-2">
+                      <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-slate-muted">
+                        Delivery Stages
+                      </h3>
+                      <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                        {service.deliveryStages.map((stage, idx) => (
+                          <li key={stage} className="rounded-lg border border-line bg-navy px-3 py-2 text-xs text-ink">
+                            <span className="mr-1.5 font-mono text-emerald-bright">0{idx + 1}</span>
+                            {stage}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
                   </div>
                 </div>
-
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-7">
-                  <div className="rounded-xl border border-[#1E293B] bg-[#090B10]/70 p-5">
-                    <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-[#34D399]">
-                      Key Benefits
-                    </h3>
-                    <ul className="mt-3 space-y-2.5 text-sm text-[#94A3B8]">
-                      {service.benefits.map((benefit) => (
-                        <li key={benefit} className="flex items-start gap-2.5">
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
-                          <span>{benefit}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="rounded-xl border border-[#1E293B] bg-[#090B10]/70 p-5">
-                    <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-[#F8FAFC]">
-                      Suitable Use Cases
-                    </h3>
-                    <ul className="mt-3 space-y-2.5 text-sm text-[#94A3B8]">
-                      {service.useCases.map((useCase) => (
-                        <li key={useCase} className="flex items-start gap-2.5">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#34D399]" aria-hidden="true" />
-                          <span>{useCase}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </SurfaceCard>
-          ))}
+              </SurfaceCard>
+            ))
+          )}
         </div>
       </section>
     </>

@@ -1,40 +1,10 @@
-# Release file manifest (19 December 2026)
+# Release file manifest (19 December 2026 — Project Omega Next-Level Upgrade)
 
-Selectively staged candidate files for `preview/algotech-platform` (no blanket `git add`, no secrets, no logs, no backups, no `.env*`/`.dev.vars`, no `.bak`, no `ALGOTECH_PHASE3_*.txt`, no `ALGOTECH_RELEASE_EVIDENCE/`, no `supabase/.temp/`, no `.wrangler/`, no `dist/`):
+Selectively staged candidate files for `preview/algotech-platform` (zero secrets, zero backups, zero `.env*`/`.dev.vars`, zero `.bak`, zero `ALGOTECH_PHASE3_*.txt`, zero `ALGOTECH_RELEASE_EVIDENCE/`, zero `supabase/.temp/`, zero `.wrangler/`, zero `dist/`):
 
-- **Backend / API / Worker fixes:**
-  - `functions/_lib/paymentOrderRecovery.ts`
-  - `functions/_lib/razorpay.ts`
-  - `functions/api/admin/projects/[id].ts`
-  - `functions/api/emailService.ts`
-  - `functions/api/invoices/[id]/pdf.ts`
-  - `functions/api/projects/[id]/documents.ts`
-  - `functions/api/proposals/[id]/pdf.ts`
-  - `functions/api/submit.ts`
-- **Portfolio assets (6 verified WebP captures):**
-  - `public/images/projects/notsopedia/notsopedia-desktop.webp`
-  - `public/images/projects/notsopedia/notsopedia-mobile.webp`
-  - `public/images/projects/notsopedia/notsopedia-workspace.webp`
-  - `public/images/projects/pdf-malware-analysis/pdf-malware-analysis-desktop.webp`
-  - `public/images/projects/pdf-malware-analysis/pdf-malware-analysis-mobile.webp`
-  - `public/images/projects/pdf-malware-analysis/pdf-malware-analysis-synthetic-result.webp`
-- **Frontend UI & portfolio:**
-  - `src/components/projects/ProjectLinks.tsx`
-  - `src/components/projects/ProjectModal.tsx`
-  - `src/components/projects/ProjectPreviewGraphic.tsx`
-  - `src/data/projects.ts`
-  - `src/pages/HomePage.tsx`
-  - `src/pages/ProjectsPage.tsx`
-  - `src/pages/admin/AdminInvoicesPage.tsx`
-  - `src/pages/admin/AdminProposalsPage.tsx`
-  - `src/pages/client/ClientInvoicesPage.tsx`
-  - `src/pages/client/ClientProposalsPage.tsx`
-- **Automated tests & checks:**
-  - `tests/browserResponsive.mjs`
-  - `tests/paymentOrderRecovery.test.ts`
-  - `tests/platformSecurity.test.ts`
-  - `tests/prerenderOutput.check.mjs`
-- **Project Omega documentation:**
-  - `docs/project-omega/*.md` (updated 19 December 2026 checkpoints & handover; zero secrets)
-
-Excluded strictly from staging: `.env*`, `.dev.vars`, `*.bak`, `ALGOTECH_PHASE3_*.txt`, `ALGOTECH_RELEASE_EVIDENCE/`, `supabase/.temp/`, `.wrangler/`, `dist/`.
+- **CI workflow:** `.github/workflows/ci.yml`
+- **Shared utilities & tests:** `shared/csvExport.ts`, `src/lib/csvExport.ts`, `tests/upgradeUtilities.test.ts`
+- **Design system & reusable UI:** `src/index.css`, `src/components/ui/SurfaceCard.tsx`, `src/components/ui/Button.tsx`, `src/components/ui/WorkspacePrimitives.tsx`, `src/components/visuals/DeliveryBlueprint.tsx`, `src/components/portal/PortalShell.tsx`
+- **Public website & services:** `src/data/services.ts`, `src/pages/HomePage.tsx`, `src/pages/ServicesPage.tsx`, `src/pages/ServiceDetailPage.tsx`, `src/pages/ProjectsPage.tsx`, `src/pages/QuotePage.tsx`
+- **Client & admin workspaces:** `src/pages/client/ClientDashboardPage.tsx`, `src/pages/client/ClientProjectsPage.tsx`, `src/pages/admin/AdminDashboardPage.tsx`, `src/pages/admin/AdminEnquiriesPage.tsx`, `src/pages/admin/AdminSettingsPage.tsx`
+- **Documentation:** updated `docs/project-omega/*.md`

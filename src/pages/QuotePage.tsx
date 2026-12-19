@@ -8,6 +8,7 @@ import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formSt
 import { SubmissionFeedback } from '@/components/forms/SubmissionFeedback';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { ProgressBar } from '@/components/ui/WorkspacePrimitives';
 import { submitQuoteEnquiry, type SubmissionResult } from '@/lib/submissions';
 import { validateQuoteForm, type QuoteFormErrors, type QuoteFormValues } from '@/lib/validation';
 import { cn } from '@/lib/utils';
@@ -467,31 +468,67 @@ export default function QuotePage() {
               </SurfaceCard>
             </div>
 
-            <aside aria-label="About the quote process" className="space-y-4 lg:col-span-4">
-              <SurfaceCard className="border-l-2 border-l-emerald-bright">
-                <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">What Happens Next</h2>
-                <ul className="mt-4 space-y-3 text-sm text-[#94A3B8]">
+            <aside aria-label="About the quote process" className="space-y-4 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
+              {(() => {
+                const checks = [
+                  Boolean(values.fullName.trim().length >= 2),
+                  Boolean(values.email.trim().includes('@')),
+                  Boolean(values.country.trim().length >= 2),
+                  Boolean(values.serviceRequired),
+                  Boolean(values.projectTitle.trim().length >= 3),
+                  Boolean(values.projectDescription.trim().length >= 15),
+                ];
+                const completed = checks.filter(Boolean).length;
+                const percent = Math.round((completed / checks.length) * 100);
+                return (
+                  <SurfaceCard variant="accent">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="font-display text-base font-semibold text-ink">Brief readiness</h2>
+                      <span className="font-mono text-xs font-semibold text-emerald-bright tabular-nums">{completed} / {checks.length}</span>
+                    </div>
+                    <ProgressBar value={percent} label="Required quote fields completed" className="mt-3" />
+                    <dl className="mt-4 divide-y divide-line border-t border-line text-xs">
+                      <div className="flex justify-between gap-3 py-2">
+                        <dt className="text-slate-muted">Service</dt>
+                        <dd className="truncate font-medium text-ink">{values.serviceRequired || 'Not selected'}</dd>
+                      </div>
+                      <div className="flex justify-between gap-3 py-2">
+                        <dt className="text-slate-muted">Budget</dt>
+                        <dd className="truncate font-medium text-ink">{values.estimatedBudget || `${values.currency} · flexible`}</dd>
+                      </div>
+                      <div className="flex justify-between gap-3 py-2">
+                        <dt className="text-slate-muted">Timeline</dt>
+                        <dd className="truncate font-medium text-ink">{values.expectedTimeline || 'Not selected'}</dd>
+                      </div>
+                    </dl>
+                  </SurfaceCard>
+                );
+              })()}
+
+              <SurfaceCard className="studio-left-accent">
+                <h2 className="pl-1 font-display text-lg font-semibold text-ink">What Happens Next</h2>
+                <ul className="mt-4 space-y-3 pl-1 text-sm text-slate-muted">
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald" aria-hidden="true" />
                     <span>We review your requirements, constraints, and technical goals.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald" aria-hidden="true" />
                     <span>We prepare clarifying questions or a recommended technical architecture.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald" aria-hidden="true" />
                     <span>You receive a transparent breakdown of scope, milestones, and estimated effort.</span>
                   </li>
                 </ul>
               </SurfaceCard>
 
               <SurfaceCard>
-                <div className="flex items-center gap-2.5 text-[#34D399]">
+                <div className="flex items-center gap-2.5 text-emerald-bright">
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-                  <h2 className="font-display text-base font-semibold text-[#F8FAFC]">Confidentiality &amp; Security</h2>
+                  <h2 className="font-display text-base font-semibold text-ink">Confidentiality &amp; Security</h2>
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-muted">
                   Do not include sensitive passwords, private API tokens, or confidential production datasets in your initial enquiry. Only share high-level project context.
                 </p>
               </SurfaceCard>

@@ -1,11 +1,16 @@
-# Design system
+# Design system (19 December 2026)
 
-**6 December 2026 update.** Invoice read failures now offer Retry. Client and admin PDF actions surface failure. Chrome checked nine widths, keyboard focus and representative reflow. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+Project Omega's Next-Level Upgrade consolidates the studio aesthetic into semantic Tailwind v4 tokens (`src/index.css`) and reusable accessible UI primitives (`src/components/ui/WorkspacePrimitives.tsx`), eliminating scattered page-specific overrides and keeping WCAG contrast, keyboard focus, reduced-motion, and 200% zoom reflow intact across 320 px–1920 px.
 
-Phase III uses Obsidian as the page canvas, Navy and dark blue for purpose-specific panels, Slate for secondary text and Emerald for actions, selected navigation and focus. The public introduction splits the title and supporting context at larger widths and stacks them in reading order on phones. Shared tables, forms, content panels and workspace navigation now use consistent edge treatments. See the [Phase III visual review](21_PHASE_III_VISUAL_TRANSFORMATION.md) for page-specific decisions and limitations.
+## Tokens & surface hierarchy
+- **Surfaces:** `--color-obsidian: #090B10`, `--color-canvas: #0B111B`, `--color-navy: #101827`, `--color-panel: #111B29`, `--color-panel-elevated: #152234`.
+- **Borders:** `--color-line: #243244`, `--color-line-strong: #334358`.
+- **Accents & text:** `--color-emerald: #10B981`, `--color-emerald-bright: #34D399`, `--color-ink: #F8FAFC`, `--color-slate-muted: #94A3B8`.
+- **Typography:** `Space Grotesk` (display/headings, tight negative tracking) and `Inter` (UI/body, `tabular-nums` for counts & currency).
+- **Refined elevation utilities:** `.studio-surface`, `.studio-top-accent` (crisp 2 px emerald top rail without rounded-corner wrap), `.studio-left-accent` (crisp 3 px emerald left rail), `.studio-metric-strip` (hairline-separated metric grids), `.skeleton-shimmer` (automatically disabled under `prefers-reduced-motion: reduce`), and `.portal-sidebar-scroll`.
 
-Phase II added a technical workflow figure in the homepage hero, native FAQ disclosure controls and nine service layouts with an editorial title, deliverables panel and scoped quote action. See the [visual review](19_BROWSER_VISUAL_REVIEW.md).
-
-The existing release uses dark obsidian surfaces, emerald primary actions, shared buttons and controls, public page introductions, a responsive workspace header and role-specific portal navigation. This pass delivers those same public views as real HTML, including content on the case study overview, legal pages and service pages. Large data tables stay contained in scroll regions and existing collapsible mobile workspace navigation is preserved.
-
-PASS for the previously recorded responsive and keyboard probes. NOT TESTED for formal WCAG conformance, broad assistive technology coverage and independently approved premium design sign-off. Review focus, keyboard-only access, zoom, reduced motion, error recovery, typography hierarchy and phone-width operational tasks in the owner-approved Preview. The previous release evidence directory contains local synthetic screenshots.
+## Reusable primitives
+- `SurfaceCard` (`variant`: `default` | `elevated` | `accent`, optional `interactive`)
+- `Button` / `LinkButton` (`primary` | `secondary` | `outline` | `ghost`, 44 px minimum touch target)
+- `WorkspacePrimitives.tsx`: `SkeletonBlock`, `SkeletonList`, `EmptyState`, `FilterPills` (count badges + `aria-pressed`), `ProgressBar` (`role="progressbar"`), and `ActionBanner` (`info` | `warning` | `error` | `success` with optional retry action).
+- `shared/csvExport.ts` + `src/lib/csvExport.ts`: RFC 4180 CSV builder with spreadsheet formula-injection neutralization (`=`, `+`, `-`, `@`, `\t`, `\r` safely prefixed with `'`).

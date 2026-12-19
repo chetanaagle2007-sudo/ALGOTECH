@@ -2,6 +2,7 @@ export interface ServiceItem {
   id: string;
   slug: string;
   name: string;
+  group: 'Build' | 'Automate' | 'Design & Scale';
   quoteOptionValue: string;
   iconName:
     | 'Globe'
@@ -18,13 +19,21 @@ export interface ServiceItem {
   offerings: string[];
   benefits: string[];
   useCases: string[];
+  deliveryStages: string[];
+  scopeBoundaries: string[];
+  supportAssumptions: string;
+  relatedProjectIds?: string[];
 }
+
+export const SERVICE_GROUPS = ['All', 'Build', 'Automate', 'Design & Scale'] as const;
+export type ServiceGroupFilter = (typeof SERVICE_GROUPS)[number];
 
 export const SERVICES: ServiceItem[] = [
   {
     id: 'website-development',
     slug: 'website-development',
     name: 'Website Development',
+    group: 'Build',
     quoteOptionValue: 'Website Development',
     iconName: 'Globe',
     shortSummary:
@@ -42,11 +51,18 @@ export const SERVICES: ServiceItem[] = [
       'Product launches requiring focused, high-clarity landing pages',
       'Service businesses replacing slow or outdated templates',
     ],
+    deliveryStages: ['Content & route discovery', 'Responsive UI & component build', 'SEO, prerender & QA checks', 'Deployment & handover'],
+    scopeBoundaries: [
+      'Third-party copywriting, photography licensing, and paid domain/hosting fees are scoped separately.',
+      'Custom CMS or portal backends are quoted as Web Application work.',
+    ],
+    supportAssumptions: 'Includes post-handover defect window and deployment notes agreed in the proposal; ongoing updates use a separate support scope.',
   },
   {
     id: 'web-application-development',
     slug: 'web-application-development',
     name: 'Web Application Development',
+    group: 'Build',
     quoteOptionValue: 'Web Application',
     iconName: 'LayoutDashboard',
     shortSummary:
@@ -64,11 +80,19 @@ export const SERVICES: ServiceItem[] = [
       'Operations teams centralizing spreadsheets into live dashboards',
       'Education, healthcare, or logistics portals requiring structured workflows',
     ],
+    deliveryStages: ['Data model & role matrix', 'Iterative API & portal milestones', 'Security & cross-tenant QA', 'Staged launch & handover'],
+    scopeBoundaries: [
+      'External SaaS subscriptions, SMS/email quotas, and cloud overages remain billed to the client account.',
+      'Native iOS/Android binaries are scoped separately under Mobile Application Development.',
+    ],
+    supportAssumptions: 'Delivered with source repository, schema migrations, and environment setup guide. Ongoing feature work follows agreed change control.',
+    relatedProjectIds: ['notsopedia'],
   },
   {
     id: 'mobile-application-development',
     slug: 'mobile-application-development',
     name: 'Mobile Application Development',
+    group: 'Build',
     quoteOptionValue: 'Mobile Application',
     iconName: 'Smartphone',
     shortSummary:
@@ -86,11 +110,18 @@ export const SERVICES: ServiceItem[] = [
       'Field-service, delivery, and internal workforce mobility tools',
       'Cross-platform MVPs validating mobile user adoption',
     ],
+    deliveryStages: ['Platform & API contract plan', 'Interactive UI & offline flows', 'Device testing & store prep', 'Release handover'],
+    scopeBoundaries: [
+      'Apple Developer and Google Play publisher accounts, review timelines, and hardware-only features are client-owned and scoped explicitly.',
+      'New backend APIs required by the app are itemized in the proposal.',
+    ],
+    supportAssumptions: 'OS upgrades, store policy renewals, and ongoing crash triage are handled via an agreed maintenance plan.',
   },
   {
     id: 'custom-software-development',
     slug: 'custom-software-development',
     name: 'Custom Software Development',
+    group: 'Automate',
     quoteOptionValue: 'Custom Software',
     iconName: 'Code2',
     shortSummary:
@@ -111,40 +142,56 @@ export const SERVICES: ServiceItem[] = [
     useCases: [
       'Custom inventory, billing, or approval management platforms',
       'Internal operations portals connecting multiple departments',
-      'Replacing brittle legacy scripts with structured web or desktop services',
+      'Replacing brittle legacy scripts with structured web or CLI services',
     ],
+    deliveryStages: ['Process & entity discovery', 'Architecture & security review', 'Core build & exception handling', 'Pilot, docs & handover'],
+    scopeBoundaries: [
+      'Legal compliance certification, data migration cleansing, and third-party vendor licenses require separate sign-off.',
+      'Consequential automated actions can enforce named human approval before committing changes.',
+    ],
+    supportAssumptions: 'Handover covers architecture notes, test scripts, and operational recovery procedures agreed during proposal acceptance.',
+    relatedProjectIds: ['pdf-malware-analysis'],
   },
   {
     id: 'ai-automation',
     slug: 'ai-automation',
     name: 'AI & Automation',
+    group: 'Automate',
     quoteOptionValue: 'AI & Automation',
     iconName: 'Bot',
     shortSummary:
-      'Practical AI-powered features, intelligent assistants, and API-driven workflow automation with reliable fallbacks.',
+      'Practical AI-assisted features, workflow automation, and API integrations with human review controls.',
     description:
-      'We integrate large language models, structured data pipelines, and automated triggers directly into real business applications—with clear guardrails, cost controls, and deterministic fallbacks.',
+      'We scope and build custom AI-assisted software and backend process automation around one concrete workflow at a time—defining permitted data, API integrations, exception reporting, and human approval before consequential actions.',
     offerings: [
-      'AI-powered applications',
-      'Intelligent assistants',
-      'Workflow automation',
-      'API integrations',
+      'AI-assisted request classification',
+      'Document field extraction',
+      'Workflow & API automation',
+      'Human-approval review gates',
     ],
     benefits: [
-      'Automates repetitive triage, summarization, and data routing tasks',
-      'Server-side API key protection and predictable fallback behavior',
-      'Practical integration with existing databases and business APIs',
+      'Reduces repetitive manual movement of information between CRM, DB, and ops tools',
+      'Server-side credential protection, rate controls, and deterministic fallback paths',
+      'Operational visibility across completed work, exceptions, and items awaiting approval',
     ],
     useCases: [
-      'Interactive study, knowledge-base, or customer support assistants',
-      'Automated document parsing, classification, and reporting pipelines',
-      'Connecting CRM, form, notification, and backend services via APIs',
+      'Classifying incoming requests and drafting next actions for human approval',
+      'Extracting structured fields from operational documents with review queues',
+      'Interactive study, knowledge-base, or support assistants tied to approved data',
     ],
+    deliveryStages: ['Workflow & approver discovery', 'Sandbox API integration', 'Pilot & exception testing', 'Operational handover'],
+    scopeBoundaries: [
+      'Model API usage, token budgets, data-retention approvals, and third-party access permissions are defined before implementation.',
+      'We do not guarantee zero model error; consequential record updates stay behind explicit human review where scoped.',
+    ],
+    supportAssumptions: 'Includes runbook for pausing jobs, inspecting exceptions, and rotating keys. Prompt/model tuning post-launch is scoped separately.',
+    relatedProjectIds: ['notsopedia'],
   },
   {
     id: 'ecommerce-development',
     slug: 'ecommerce-development',
     name: 'E-commerce Development',
+    group: 'Build',
     quoteOptionValue: 'E-commerce',
     iconName: 'ShoppingBag',
     shortSummary:
@@ -162,11 +209,18 @@ export const SERVICES: ServiceItem[] = [
       'B2B wholesale ordering portals with structured catalog rules',
       'Digital product and subscription checkout implementations',
     ],
+    deliveryStages: ['Catalog & tax rules review', 'Storefront & cart build', 'Test-mode payment verification', 'Launch & reconciliation guide'],
+    scopeBoundaries: [
+      'Merchant KYC, settlement accounts, GST/tax advisory, and payment gateway transaction fees are owned by the business.',
+      'Live checkout is enabled only after test-mode webhook, capture, and refund reconciliation pass.',
+    ],
+    supportAssumptions: 'Delivered with webhook verification docs and reconciliation runbook; seasonal campaigns and catalog uploads are client-managed or separately scoped.',
   },
   {
     id: 'ui-ux-design',
     slug: 'ui-ux-design',
     name: 'UI/UX Design',
+    group: 'Design & Scale',
     quoteOptionValue: 'UI/UX Design',
     iconName: 'PenTool',
     shortSummary:
@@ -184,11 +238,18 @@ export const SERVICES: ServiceItem[] = [
       'Existing applications needing clearer navigation and usability upgrades',
       'Teams establishing a unified component design system',
     ],
+    deliveryStages: ['Journey & constraint audit', 'Information architecture & wireframes', 'Design system & tokens', 'Developer-ready specs'],
+    scopeBoundaries: [
+      'Trademark registration, custom illustration sets, and paid font licenses are excluded unless explicitly quoted.',
+      'Production frontend coding is delivered under Website or Web Application scopes.',
+    ],
+    supportAssumptions: 'Includes token definitions and component states (default, hover, focus, empty, error) ready for direct implementation.',
   },
   {
     id: 'cloud-database-solutions',
     slug: 'cloud-database-solutions',
     name: 'Cloud & Database Solutions',
+    group: 'Design & Scale',
     quoteOptionValue: 'Cloud Solutions',
     iconName: 'Database',
     shortSummary:
@@ -206,11 +267,18 @@ export const SERVICES: ServiceItem[] = [
       'Multi-service backends requiring Dockerized deployment consistency',
       'Data-heavy dashboards needing optimized queries and caching',
     ],
+    deliveryStages: ['Schema & RLS design', 'Migration & backup scripts', 'Environment isolation & CI', 'Load check & runbook'],
+    scopeBoundaries: [
+      'Cloud hosting bills, reserved capacity, and 24/7 on-call SLA coverage require dedicated commercial agreement.',
+      'Hosted schema mutations always follow reviewed backups and explicit approval.',
+    ],
+    supportAssumptions: 'Includes reproducible migration files, least-privilege grant review, and backup/rollback checklist.',
   },
   {
     id: 'software-maintenance-support',
     slug: 'software-maintenance-support',
     name: 'Software Maintenance & Support',
+    group: 'Design & Scale',
     quoteOptionValue: 'Other',
     iconName: 'Wrench',
     shortSummary:
@@ -228,5 +296,11 @@ export const SERVICES: ServiceItem[] = [
       'Teams needing reliable engineering support after an initial launch',
       'Codebase stabilization, TypeScript hardening, and QA coverage',
     ],
+    deliveryStages: ['Baseline audit & backlog', 'Targeted fixes & tests', 'Regression verification', 'Release notes & review'],
+    scopeBoundaries: [
+      'Major architectural rewrites and new product modules are quoted separately from maintenance retainers.',
+      'Support response windows are agreed explicitly in the proposal—no unstated 24/7 guarantee.',
+    ],
+    supportAssumptions: 'Tracked against reproducible issue records, automated test coverage, and staged preview verification before production release.',
   },
 ];

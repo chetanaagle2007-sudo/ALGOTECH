@@ -104,7 +104,7 @@ export function PortalShell({
   };
 
   const sidebarContent = (
-    <div className="flex min-h-full flex-col justify-between gap-6 bg-[#0c141f] px-3 py-5">
+    <div className="flex min-h-full flex-col justify-between gap-4 bg-[#0a1019] px-3 py-4">
       <div>
         <div className="flex items-center justify-between px-2">
           <Link to={mode === 'admin' ? '/admin/dashboard' : '/client/dashboard'} onClick={() => setSidebarOpen(false)}>
@@ -115,17 +115,17 @@ export function PortalShell({
               'rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider',
               mode === 'admin'
                 ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
-                : 'border-[#10B981]/35 bg-[#10B981]/10 text-[#34D399]',
+                : 'border-emerald/35 bg-emerald/10 text-emerald-bright',
             )}
           >
             {mode === 'admin' ? 'Admin' : 'Client'}
           </span>
         </div>
 
-        <nav aria-label={`${mode} portal navigation`} className="mt-7 space-y-5">
+        <nav aria-label={`${mode} portal navigation`} className="mt-5 space-y-3.5">
           {navGroups.map(({ title: group, items }) => (
             <div key={group}>
-              <p className="mb-1 px-3 text-xs font-medium text-slate-muted">{group}</p>
+              <p className="mb-1 px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-muted/80">{group}</p>
               <ul className="space-y-0.5">
           {items.map((item) => {
             const Icon = item.icon;
@@ -136,7 +136,7 @@ export function PortalShell({
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'portal-nav-link flex min-h-11 items-center justify-between gap-2.5 rounded-r-sm px-3 py-2 text-sm font-medium transition-colors',
+                    'portal-nav-link flex min-h-10 items-center justify-between gap-2.5 rounded-r-md px-3 py-1.5 text-sm font-medium transition-colors',
                     !isActive && 'text-slate-muted hover:bg-panel hover:text-ink',
                   )
                 }
@@ -146,7 +146,7 @@ export function PortalShell({
                   <span>{item.label}</span>
                 </span>
                 {item.badge != null && item.badge > 0 && (
-                  <span className="rounded-full bg-[#10B981] px-2 py-0.5 font-mono text-[11px] font-bold text-[#05130E]">
+                  <span className="rounded-full bg-emerald px-2 py-0.5 font-mono text-[11px] font-bold text-[#05130E] tabular-nums">
                     {item.badge}
                   </span>
                 )}
@@ -160,20 +160,20 @@ export function PortalShell({
         </nav>
       </div>
 
-      <div className="space-y-2 border-t border-[#1E293B] pt-4">
-        <div className="rounded-xl border border-[#1E293B] bg-[#101827]/70 px-3 py-2.5">
-          <p className="truncate text-xs font-semibold text-[#F8FAFC]">
+      <div className="space-y-1 border-t border-line pt-3">
+        <div className="rounded-lg border border-line bg-navy/80 px-3 py-2">
+          <p className="truncate text-xs font-semibold text-ink">
             {profile?.full_name || user?.email || 'Authenticated User'}
           </p>
-          <p className="truncate text-[11px] text-[#94A3B8]">{user?.email}</p>
+          <p className="truncate text-[11px] text-slate-muted">{user?.email}</p>
         </div>
 
         {mode === 'admin' ? (
           <Link
             to="/client/dashboard"
-            className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#94A3B8] transition-colors hover:bg-[#101827] hover:text-[#F8FAFC]"
+            className="flex min-h-9 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-muted transition-colors hover:bg-navy hover:text-ink"
           >
-            <History className="h-4 w-4" aria-hidden="true" />
+            <History className="h-3.5 w-3.5" aria-hidden="true" />
             Switch to Client View
           </Link>
         ) : null}
@@ -182,27 +182,27 @@ export function PortalShell({
           <Link
             to="/admin/dashboard"
             onClick={() => setSidebarOpen(false)}
-            className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#34D399] transition-colors hover:bg-[#101827]"
+            className="flex min-h-9 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium text-emerald-bright transition-colors hover:bg-navy"
           >
-            <History className="h-4 w-4" aria-hidden="true" />
+            <History className="h-3.5 w-3.5" aria-hidden="true" />
             Switch to Admin View
           </Link>
         ) : null}
 
         <Link
           to="/"
-          className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#94A3B8] transition-colors hover:bg-[#101827] hover:text-[#F8FAFC]"
+          className="flex min-h-9 items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-muted transition-colors hover:bg-navy hover:text-ink"
         >
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           Public Website
         </Link>
 
         <button
           type="button"
           onClick={handleSignOut}
-          className="flex min-h-[44px] w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-rose-300 transition-colors hover:bg-rose-500/10"
+          className="flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium text-rose-300 transition-colors hover:bg-rose-500/10"
         >
-          <LogOut className="h-4 w-4" aria-hidden="true" />
+          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           Sign Out
         </button>
       </div>
@@ -214,8 +214,8 @@ export function PortalShell({
       <a href="#portal-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-emerald focus:px-4 focus:py-3 focus:text-obsidian">Skip to workspace</a>
       <div className="flex min-h-screen">
         {/* Desktop Sidebar */}
-        <aside className="hidden w-60 shrink-0 border-r border-line lg:block xl:w-64">
-          <div className="sticky top-0 h-screen overflow-y-auto">{sidebarContent}</div>
+        <aside className="hidden w-60 shrink-0 border-r border-line bg-[#0a1019] lg:block xl:w-64">
+          <div className="portal-sidebar-scroll sticky top-0 h-screen overflow-y-auto">{sidebarContent}</div>
         </aside>
 
         {/* Mobile Drawer */}
@@ -253,8 +253,12 @@ export function PortalShell({
                   <Menu className="h-5 w-5" aria-hidden="true" />
                 </button>
                 <div className="min-w-0">
-                  <p className="mb-1 text-xs font-medium text-emerald-bright">{mode === 'admin' ? 'Administration' : 'Client workspace'}</p>
-                  <h1 className="break-words font-display text-[1.35rem] leading-tight font-semibold tracking-tight text-ink sm:text-[2.15rem]">{title}</h1>
+                  <p className="mb-1 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-muted">
+                    <span className="text-emerald-bright">{mode === 'admin' ? 'Administration' : 'Client workspace'}</span>
+                    <span aria-hidden="true">/</span>
+                    <span className="truncate">{title}</span>
+                  </p>
+                  <h1 className="break-words font-display text-[1.35rem] leading-tight font-semibold tracking-tight text-ink sm:text-[2rem]">{title}</h1>
                   {subtitle && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-muted">{subtitle}</p>}
                 </div>
               </div>

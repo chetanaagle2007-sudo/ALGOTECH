@@ -7,12 +7,13 @@ type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-emerald text-[#05130E] font-semibold hover:bg-emerald-bright border border-emerald',
+    'bg-emerald text-[#05130E] font-semibold hover:bg-emerald-bright border border-emerald shadow-[0_1px_0_0_rgba(255,255,255,0.18)_inset]',
   secondary:
-    'bg-[#101827] text-[#F8FAFC] font-medium border border-[#1E293B] hover:border-[#10B981]/50 hover:bg-[#152033]',
+    'bg-navy text-ink font-medium border border-line hover:border-emerald/60 hover:bg-[#152033]',
   outline:
-    'bg-transparent text-[#F8FAFC] font-medium border border-[#334155] hover:border-[#34D399] hover:text-[#34D399]',
-  ghost: 'bg-transparent text-[#94A3B8] font-medium hover:text-[#F8FAFC] hover:bg-[#101827]/70',
+    'bg-transparent text-ink font-medium border border-line-strong hover:border-emerald-bright hover:text-emerald-bright',
+  ghost:
+    'bg-transparent text-slate-muted font-medium hover:text-ink hover:bg-navy/80',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
@@ -22,7 +23,7 @@ const sizeStyles: Record<ButtonSize, string> = {
 };
 
 const baseClasses =
-  'inline-flex max-w-full items-center justify-center gap-2 text-center transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex max-w-full items-center justify-center gap-2 text-center transition-colors duration-150 cursor-pointer active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;

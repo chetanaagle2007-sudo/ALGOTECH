@@ -95,26 +95,69 @@ export default function HomePage() {
       />
 
       <section className="border-b border-line bg-obsidian">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-18 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 lg:py-22">
-          <div className="min-w-0">
-            <p className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-bright">
-              <span className="h-px w-8 bg-emerald" aria-hidden="true" />
-              Software engineering for service businesses
-            </p>
-            <h1 className="max-w-[13ch] text-balance font-display text-[clamp(2.75rem,6.8vw,6rem)] font-semibold leading-[0.99] tracking-[-0.06em] text-ink">
-              Build software that <span className="text-emerald-bright">moves the work forward.</span>
-            </h1>
-            <p className="mt-7 max-w-xl text-base leading-relaxed text-slate-muted sm:text-lg">
-              We design and build the tools that connect your website, client workspace and day-to-day operations.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <LinkButton to="/quote" size="lg">Discuss your project <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></LinkButton>
-              <LinkButton to="/projects" size="lg" variant="outline">Explore our work</LinkButton>
+        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14">
+            <div className="min-w-0">
+              <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-bright">
+                <span className="h-px w-8 bg-emerald" aria-hidden="true" />
+                Software engineering studio · Pune, India
+              </p>
+              <h1 className="max-w-[13ch] text-balance font-display text-[clamp(2.6rem,6.2vw,5.4rem)] font-semibold leading-[1.0] tracking-[-0.055em] text-ink">
+                Build software that <span className="text-emerald-bright">moves the work forward.</span>
+              </h1>
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-muted sm:text-lg">
+                We engineer fast public websites, custom operational tools, practical AI workflows, and private client workspaces—scoped clearly and built to last.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <LinkButton to="/quote" size="lg" className="w-full sm:w-auto">
+                  Discuss your project <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </LinkButton>
+                <LinkButton to="/projects" size="lg" variant="outline" className="w-full sm:w-auto">
+                  Explore our work
+                </LinkButton>
+              </div>
+              <dl className="mt-9 grid grid-cols-3 gap-4 border-t border-line pt-6 text-xs sm:max-w-lg sm:gap-6">
+                <div>
+                  <dt className="text-slate-muted">Scope</dt>
+                  <dd className="mt-1 font-display text-sm font-semibold text-ink sm:text-base">9 Services</dd>
+                </div>
+                <div>
+                  <dt className="text-slate-muted">Delivery</dt>
+                  <dd className="mt-1 font-display text-sm font-semibold text-ink sm:text-base">7-Stage QA</dd>
+                </div>
+                <div>
+                  <dt className="text-slate-muted">Portal</dt>
+                  <dd className="mt-1 font-display text-sm font-semibold text-ink sm:text-base">Role-Isolated</dd>
+                </div>
+              </dl>
             </div>
+            <DeliveryBlueprint />
           </div>
-          <DeliveryBlueprint />
         </div>
       </section>
+
+      <nav aria-label="Core capability shortcuts" className="border-b border-line bg-[#0c131e]">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-y divide-line sm:grid-cols-4 sm:divide-y-0">
+          {[
+            { label: 'Web & SaaS Apps', sub: 'React, TypeScript & APIs', to: '/services/web-application-development' },
+            { label: 'AI & Automation', sub: 'Agents & approval workflows', to: '/services/ai-automation' },
+            { label: 'Custom Software', sub: 'Internal ops & tooling', to: '/services/custom-software-development' },
+            { label: 'Cloud & Databases', sub: 'PostgreSQL, RLS & edge', to: '/services/cloud-database-solutions' },
+          ].map((cap) => (
+            <Link
+              key={cap.to}
+              to={cap.to}
+              className="group flex min-h-[68px] flex-col justify-center px-4 py-3.5 transition-colors hover:bg-[#132030] sm:px-6"
+            >
+              <span className="flex items-center justify-between gap-2 font-display text-sm font-semibold text-ink group-hover:text-emerald-bright">
+                {cap.label}
+                <ArrowRight className="size-3.5 shrink-0 text-slate-muted transition-colors group-hover:text-emerald-bright" aria-hidden="true" />
+              </span>
+              <span className="mt-0.5 text-xs text-slate-muted">{cap.sub}</span>
+            </Link>
+          ))}
+        </div>
+      </nav>
 
       {/* Trust & Introduction */}
       <section className="border-b border-[#1E293B]/70 bg-[#101827]/35">
