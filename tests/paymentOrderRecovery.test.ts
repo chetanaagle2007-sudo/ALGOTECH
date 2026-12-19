@@ -16,7 +16,7 @@ test('recovery fetches the exact provider order through a read', async () => {
   assert.equal(await verifyRecoveryOrder(payment, order.id, credentials, async (input, init) => {
     assert.equal(input, 'https://api.razorpay.com/v1/orders/order_fixture');
     assert.equal(init?.method ?? 'GET', 'GET');
-    assert.equal(init?.redirect, 'error');
+    assert.equal(init?.redirect, 'manual');
     return Response.json(order);
   }), true);
 });

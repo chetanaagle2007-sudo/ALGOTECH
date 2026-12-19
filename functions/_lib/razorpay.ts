@@ -61,7 +61,7 @@ export async function createRazorpayOrder(params: {
   const authToken = btoa(`${params.keyId}:${params.keySecret}`);
   const res = await fetchFn('https://api.razorpay.com/v1/orders', {
     method: 'POST',
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(15000),
     headers: {
       Authorization: `Basic ${authToken}`,
@@ -99,7 +99,7 @@ export async function fetchRazorpayPayment(params: {
   const authToken = btoa(`${params.keyId}:${params.keySecret}`);
   const res = await fetchFn(`https://api.razorpay.com/v1/payments/${encodeURIComponent(params.paymentId)}`, {
     method: 'GET',
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(15000),
     headers: {
       Authorization: `Basic ${authToken}`,

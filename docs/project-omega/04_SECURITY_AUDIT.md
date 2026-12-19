@@ -1,5 +1,7 @@
 # Security audit
 
+**6 December 2026 update.** The Worker rejects redirected document reads and cross-tenant fixture access. Brevo and the optional contact webhook now refuse redirect forwarding. Real bucket policies and expiry still require integration evidence. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 | Control | Status | Evidence and residual validation |
 | --- | --- | --- |
 | Browser/server configuration separation | PASS locally | Build guard allows declared browser variables and rejects privileged Supabase formats in the public key field without printing values. Separate review required for the values of all permitted public variables and private runtime settings. |

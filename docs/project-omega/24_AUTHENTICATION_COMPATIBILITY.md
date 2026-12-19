@@ -1,5 +1,7 @@
 # Authentication compatibility
 
+**6 December 2026 update.** Synthetic client/admin roles passed workspace checks. Actual account confirmation, recovery, token expiry and post-logout behavior remain open. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 | Supabase setting or flow | Current support | Owner decision |
 | --- | --- | --- |
 | Minimum password length of eight | Registration, recovery and profile changes already validate eight. The update function also enforces the minimum. | Compatible with current application validation. Enforce on the server in an approved configuration change. |

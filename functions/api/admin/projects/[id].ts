@@ -320,7 +320,7 @@ export async function onRequest(
         return errorResponse(400, 'DOCUMENT_METADATA_MISMATCH', 'Uploaded document metadata does not match the submitted file.', correlationId);
       }
       if (typeof sha256 === 'string') {
-        const readOptions = { signal: context.request.signal, cache: 'no-store', redirect: 'error' } satisfies RequestInit;
+        const readOptions = { signal: context.request.signal, cache: 'no-store', redirect: 'manual' } satisfies RequestInit;
         const { data: stream, error: readError } = await auth.adminClient.storage.from('project-documents')
           .download(objectPath, {}, readOptions).asStream();
         if (readError || !stream) return errorResponse(502, 'DOCUMENT_VERIFY_FAILED', 'Unable to verify document bytes.', correlationId);

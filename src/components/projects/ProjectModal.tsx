@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRight, CheckCircle2, ExternalLink, GitBranch, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, X } from 'lucide-react';
 import type { ProjectItem } from '@/data/projects';
 import { servicePath } from '@/data/publicRoutes';
 import { LinkButton } from '@/components/ui/Button';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
+import { ProjectLinks } from '@/components/projects/ProjectLinks';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -61,7 +62,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         </div>
 
         <div className="mt-5">
-          <ProjectPreviewGraphic project={project} />
+          <ProjectPreviewGraphic project={project} gallery />
         </div>
 
         <p className="mt-5 text-sm leading-relaxed text-[#94A3B8] sm:text-base">{project.description}</p>
@@ -108,28 +109,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#1E293B] pt-5">
-          {project.liveUrl && (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#10B981]/40 bg-[#10B981]/10 px-4 py-2 text-sm font-medium text-[#34D399] transition-colors hover:bg-[#10B981]/20"
-            >
-              Live Demo
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-          )}
-          {project.repoUrl && (
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#1E293B] bg-[#090B10] px-4 py-2 text-sm font-medium text-[#F8FAFC] transition-colors hover:border-[#10B981]/50"
-            >
-              Source Repository
-              <GitBranch className="h-4 w-4" aria-hidden="true" />
-            </a>
-          )}
+          <ProjectLinks project={project} />
           <LinkButton to={servicePath(project.relatedService)} variant="outline" size="md" onClick={onClose}>Related service</LinkButton>
           <LinkButton to="/quote" variant="primary" size="md" onClick={onClose}>
             Build Something Similar

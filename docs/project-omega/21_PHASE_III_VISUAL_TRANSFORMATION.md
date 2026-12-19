@@ -1,5 +1,7 @@
 # Phase III visual transformation
 
+**6 December 2026 update.** Existing portfolio work was preserved and tested across the responsive matrix. No public AI copy was changed. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 ## Page and workflow changes
 
 | Page or workspace | Shipped change |

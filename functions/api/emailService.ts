@@ -429,6 +429,7 @@ export function createBrevoEmailProvider(options: BrevoProviderOptions): EmailPr
 
       try {
         const providerRes = await fetchFn(BREVO_API_ENDPOINT, {
+          redirect: 'manual',
           method: 'POST',
           headers: {
             'api-key': apiKey,

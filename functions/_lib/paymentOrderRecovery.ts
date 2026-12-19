@@ -9,7 +9,7 @@ export async function verifyRecoveryOrder(
 ): Promise<boolean> {
   if (!providerId(orderId, 'order') || !validMoney(payment.amount_minor, payment.currency)) return false;
   const response = await fetchImpl(`https://api.razorpay.com/v1/orders/${orderId}`, {
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(15000),
     headers: {
       Authorization: `Basic ${btoa(`${credentials.keyId}:${credentials.keySecret}`)}`,

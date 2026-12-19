@@ -198,7 +198,7 @@ export default function AdminInvoicesPage() {
                         size="sm"
                         variant="secondary"
                         onClick={() =>
-                          void downloadAuthorizedPdf(`/api/invoices/${inv.id}/pdf`, `${inv.invoice_number}.pdf`)
+                          void downloadAuthorizedPdf(`/api/invoices/${inv.id}/pdf`, `${inv.invoice_number}.pdf`).then(setNotice)
                         }
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />

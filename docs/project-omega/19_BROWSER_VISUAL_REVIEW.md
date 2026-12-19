@@ -1,5 +1,7 @@
 # Browser visual review
 
+**6 December 2026 update.** The current Chrome run covered 405 route-width combinations with zero layout findings. The consolidated report identifies fixture scope and keyboard checks. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 The [Phase III review](21_PHASE_III_VISUAL_TRANSFORMATION.md) contains the current nine-width matrix, before-and-after captures and visual findings. The evidence below records the previous Phase II pass.
 
 Scope includes public and signed-in Chrome at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920 pixels. The signed-in fixture uses synthetic actors and loopback mock endpoints. The public harness tests generated HTML and then waits for live React controls. See [test results](08_TEST_RESULTS.md) for outcomes.

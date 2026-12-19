@@ -1,5 +1,7 @@
 # Project Omega release audit
 
+**6 December 2026 update.** The local Pages candidate fixes the Worker document request and passes the refreshed regression run. Production remains on hold for real-stack and provider evidence. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 **Production decision: NO-GO.** Local release engineering proceeded from `preview/algotech-platform` at `a46c52b`. The checked remote-tracking production reference was `origin/main` at `0b191f9`. Those are local Git references. They do not certify the deployed commits.
 
 | Area | Result | Evidence or release condition |

@@ -1,5 +1,7 @@
 # Design system
 
+**6 December 2026 update.** Invoice read failures now offer Retry. Client and admin PDF actions surface failure. Chrome checked nine widths, keyboard focus and representative reflow. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 Phase III uses Obsidian as the page canvas, Navy and dark blue for purpose-specific panels, Slate for secondary text and Emerald for actions, selected navigation and focus. The public introduction splits the title and supporting context at larger widths and stacks them in reading order on phones. Shared tables, forms, content panels and workspace navigation now use consistent edge treatments. See the [Phase III visual review](21_PHASE_III_VISUAL_TRANSFORMATION.md) for page-specific decisions and limitations.
 
 Phase II added a technical workflow figure in the homepage hero, native FAQ disclosure controls and nine service layouts with an editorial title, deliverables panel and scoped quote action. See the [visual review](19_BROWSER_VISUAL_REVIEW.md).

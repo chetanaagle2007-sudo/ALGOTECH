@@ -1,5 +1,7 @@
 # Feature inventory
 
+**6 December 2026 update.** The existing custom software and AI service categories support scoped automation work. The private owner draft maps the contracting, delivery and billing records. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 The [Phase II functional matrix](18_DETAILED_FEATURE_MATRIX.md) covers actions, endpoints, database dependencies and their current evidence.
 
 | Workspace | Existing implementation | Release evidence |

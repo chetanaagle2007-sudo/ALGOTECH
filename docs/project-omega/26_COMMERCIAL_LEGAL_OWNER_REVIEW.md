@@ -1,5 +1,7 @@
 # Commercial and legal owner review
 
+**6 December 2026 update.** The proposed AI automation offer and example engagement map are in AI_AUTOMATION_OWNER_DRAFT.md. Approve the contracting entity, access, scope and commercial terms before implementation. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 **Ready for owner review. Publication and production launch remain blocked.**
 
 The public portfolio contains Notsopedia and PDF Malware Analysis Toolkit, both independent engineering projects. No portfolio asset or external project link was added. The agency location is Pune, Maharashtra, India. This update makes no registration, certification or trademark claim.

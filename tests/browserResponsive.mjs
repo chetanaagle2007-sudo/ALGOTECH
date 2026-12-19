@@ -385,12 +385,27 @@ try {
     }
     await send('Page.navigate', { url: base + '/projects' });
     await until("location.pathname === '/projects' && !document.querySelector('[data-static-page]') && Boolean(document.querySelector('main button[data-project-details]'))", 'Interactive portfolio project launch button is missing');
+    if (!baselineDist) {
+      for (const slug of ['notsopedia', 'pdf-malware-analysis']) {
+        const cover = `document.querySelector('main img[src^="/images/projects/${slug}/"]')`;
+        await evaluate(`${cover}?.scrollIntoView(); true`);
+        await until(`Boolean(${cover}?.naturalWidth)`, `Portfolio cover did not load for ${slug}`);
+      }
+    }
     await evaluate("const trigger = document.querySelector('main button[data-project-details]'); trigger.focus(); trigger.click(); true");
     await until("Boolean(document.querySelector('dialog[aria-labelledby=project-modal-title][open]'))", 'Portfolio dialog did not open');
     if (!baselineDist) {
       assert.equal(await evaluate(`(() => { const d = document.querySelector('dialog[open]'); return d.innerText.includes('Engineering problem') &&
         d.innerText.includes('Design approach') && Boolean(d.querySelector('a[href="/services/web-application-development"]')); })()`), true);
       interactions.push('Portfolio case study exposes the problem, approach and related service');
+      await until("Boolean(document.querySelector('dialog[open] img')?.naturalWidth)", 'Portfolio cover image did not load');
+      await evaluate("document.querySelector('dialog[open] details summary').focus(); true");
+      await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13 });
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+      await until("Boolean(document.querySelector('dialog[open] details[open]'))", 'Screenshot gallery did not expand with the keyboard');
+      await evaluate("document.querySelector('dialog[open] details[open] img').scrollIntoView(); true");
+      await until("Boolean(document.querySelector('dialog[open] details[open] img')?.naturalWidth)", 'Gallery screenshot did not load');
+      interactions.push('Portfolio cover and gallery images load; Enter expands the gallery');
     }
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });

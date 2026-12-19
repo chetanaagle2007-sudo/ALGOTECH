@@ -1,5 +1,7 @@
 # Phase IV final engineering
 
+**6 December 2026 update.** The new candidate uses the existing platform and migration chain. Server, browser, proposal and billing corrections are listed in the handover. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 | Area | Implemented |
 | --- | --- |
 | Client directory | Phone-width records keep details visible, desktop retains the table, and failed reads can retry. The filter identifies its scope as loaded records. |

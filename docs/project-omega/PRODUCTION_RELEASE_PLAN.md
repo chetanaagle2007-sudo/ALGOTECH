@@ -1,0 +1,9 @@
+# Production release plan
+
+**19 December 2026 update.** Local engineering, F4.9 real-stack replay, SQL regressions, build/SEO, and browser QA are verified. Protected Preview configuration on `algotech-website` is confirmed isolated (`OUTBOUND_COMMUNICATIONS_PAUSED=true`, 3 flags `false`, Cloudflare Access on both branch and unique URLs, `PROD_BRANCH=main`).
+
+1. **Protected Preview push & verify:** Commit and push only the selectively staged candidate files to `preview/algotech-platform`. Confirm Cloudflare Pages builds the exact new commit SHA and keeps Cloudflare Access `302` active on both `preview-algotech-platform.algotech-website.pages.dev` and the unique deployment URL. Production (`main` @ `0b191f9`) remains unchanged.
+2. **Hosted Preview unpause & smoke:** Owner unpauses `xmcakbwypqgccwrghjqd` (PostgreSQL 17.12) and verifies exact Auth redirect allowlist (`/client/dashboard`, `/client/reset-password`). Run authorized HTTPS browser QA, document/attachment checks, and cold mobile performance checks.
+3. **Scoped provider verification:** Separately authorize (a) Brevo controlled-inbox delivery test (match outbox, message ID, inbox receipt, then restore paused flags), and (b) Razorpay Test Mode checkout/webhook/refund verification on `/api/webhooks/razorpay` after aligning merchant brand name.
+4. **Commercial & legal sign-off:** Owner approves legal/contracting/tax identity, monitored contact channel, policy effective dates, retention/support terms, and [AI Automation scope](AI_AUTOMATION_OWNER_DRAFT.md).
+5. **Production promotion (only after explicit GO):** Configure separate Production env bindings, capture recoverable backup, retain rollback target `0b191f9` / deployment `9735fdcd-828a-40e1-8ae0-b78b97b5a3d4`, merge via PR to `main`, verify deployed revision and headers, and execute non-destructive production smoke checks. [Production runbook](10_PRODUCTION_RUNBOOK.md)

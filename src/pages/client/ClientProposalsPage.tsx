@@ -191,13 +191,15 @@ export default function ClientProposalsPage() {
                       void downloadAuthorizedPdf(
                         `/api/proposals/${detail.proposal.id}/pdf`,
                         `ALGOTECH-Proposal-v${detail.proposal.current_version}.pdf`,
-                      )
+                      ).then(setFeedback)
                     }
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
                     Download PDF
                   </Button>
                 </div>
+
+                {feedback && <p role="status" className="text-sm text-ink">{feedback}</p>}
 
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-[#34D399]">Overview</h3>
@@ -280,7 +282,6 @@ export default function ClientProposalsPage() {
                       placeholder="Optional acceptance note (required if rejecting or requesting changes)..."
                       className={cn(inputBaseClasses, getInputBorderClass(false))}
                     />
-                    {feedback && <p className="text-xs text-[#34D399]">{feedback}</p>}
                     <div className="flex flex-wrap gap-2.5">
                       <Button size="md" variant="primary" disabled={acting} onClick={() => void handleDecision('accept')}>
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />

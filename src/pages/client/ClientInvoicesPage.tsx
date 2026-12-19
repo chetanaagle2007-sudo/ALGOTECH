@@ -63,6 +63,7 @@ export default function ClientInvoicesPage() {
   const { profile } = useAuth();
   const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
   const [razorpayConfigured, setRazorpayConfigured] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [payingId, setPayingId] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -70,6 +71,7 @@ export default function ClientInvoicesPage() {
   const loadInvoices = useCallback(async () => {
     setLoading(true);
     const res = await apiFetch<{ invoices: InvoiceRow[]; razorpayConfigured: boolean }>('/api/invoices');
+    setLoadError(!res.ok);
     if (res.ok && res.data) {
       setInvoices(res.data.invoices);
       setRazorpayConfigured(res.data.razorpayConfigured);
@@ -81,6 +83,7 @@ export default function ClientInvoicesPage() {
     let active = true;
     void apiFetch<{ invoices: InvoiceRow[]; razorpayConfigured: boolean }>('/api/invoices').then((res) => {
       if (!active) return;
+      setLoadError(!res.ok);
       if (res.ok && res.data) {
         setInvoices(res.data.invoices);
         setRazorpayConfigured(res.data.razorpayConfigured);
@@ -163,7 +166,7 @@ export default function ClientInvoicesPage() {
   const renderInvoiceActions = (invoice: InvoiceRow, remaining: number) => (
     <div className="flex flex-wrap gap-2">
       <Button size="sm" variant="secondary" aria-label={`Download PDF for ${invoice.invoice_number}`}
-        onClick={() => void downloadAuthorizedPdf(`/api/invoices/${invoice.id}/pdf`, `${invoice.invoice_number}.pdf`)}>
+        onClick={() => void downloadAuthorizedPdf(`/api/invoices/${invoice.id}/pdf`, `${invoice.invoice_number}.pdf`).then(setStatusNotice)}>
         <Download className="size-4 shrink-0" aria-hidden="true" />
         PDF
       </Button>
@@ -181,7 +184,7 @@ export default function ClientInvoicesPage() {
       <SeoHead title="Invoices & Payments" description="View ALGOTECH invoices and payment receipts." path="/client/invoices" noIndex />
       <PortalShell mode="client" title="Invoices & Payments" subtitle="Downloadable invoices, verified payment receipts, and server-verified checkout">
         <p className="mb-4 text-sm text-slate-muted">For cancellation, duplicate charges or refund requests, read the <Link to="/refund-policy" className="text-emerald-bright underline">Cancellation &amp; Refund Policy</Link>.</p>
-        {!razorpayConfigured && !loading && (
+        {!razorpayConfigured && !loading && !loadError && (
           <SurfaceCard className="mb-6 border-amber-500/35 bg-amber-500/10 p-4">
             <div className="flex items-start gap-3 text-xs text-amber-200">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
@@ -192,13 +195,18 @@ export default function ClientInvoicesPage() {
 
         {statusNotice && (
           <SurfaceCard className="mb-6 border-[#10B981]/35 bg-[#10B981]/10 p-4 text-xs text-[#F8FAFC]">
-            {statusNotice}
+            <p role="status">{statusNotice}</p>
           </SurfaceCard>
         )}
 
         <SurfaceCard>
           {loading ? (
             <p className="py-10 text-center text-sm text-[#94A3B8]">Loading invoices...</p>
+          ) : loadError ? (
+            <div className="space-y-3 py-6">
+              <p role="alert">We couldn’t load your invoices.</p>
+              <Button variant="secondary" onClick={() => void loadInvoices()}>Retry</Button>
+            </div>
           ) : invoices.length === 0 ? (
             <div className="py-12 text-center">
               <Receipt className="mx-auto h-8 w-8 text-[#94A3B8]" aria-hidden="true" />

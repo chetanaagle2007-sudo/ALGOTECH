@@ -1,5 +1,7 @@
 # Phase II owner handover
 
+**6 December 2026 update.** Engineering owns fixture replay when the local services are available. The owner actions are limited to access, business decisions, provider configuration and release approval. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 **Production NO-GO.** The owner reports PostgreSQL 17.12, the successful 17.12 harness and hosted installation/checksums through migration 0026. Phase II has no schema changes. Keep the recorded migration receipts and leave the historical migrations in place.
 
 After owner authorization, verify the protected Preview build and its extensionless nested service routes, response cache and robots headers, canonical production origin and genuine HTTP 404. Confirm provider traffic remains isolated and account-level Preview protections cover the verification URL. Record the deployed commit before starting. [Cloudflare Pages serving](https://developers.cloudflare.com/pages/configuration/serving-pages/) · [Cloudflare Preview access](https://developers.cloudflare.com/pages/configuration/preview-deployments/)

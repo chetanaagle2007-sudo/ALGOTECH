@@ -1,5 +1,7 @@
 # Phase II product upgrade
 
+**6 December 2026 update.** The current portfolio gallery supports keyboard expansion. Document failure feedback and the invoice retry control were verified in this pass. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 The public hero now pairs its main message with a technical illustration of intake, a private workspace and delivery handoff. Native FAQ controls answer common scoping questions. The public catalogue and homepage now lead to nine dedicated service pages. Each page describes concrete deliverables, intended use and design priorities and leads to a quote with the service selected. Every route ships as HTML with its own Service structured data and canonical URL.
 
 The two independent portfolio demonstrations now explain the engineering problem and design approach and point to relevant services. Existing project provenance, technical details and conditional links remain intact. No new screenshots, client claims or outcomes were published.

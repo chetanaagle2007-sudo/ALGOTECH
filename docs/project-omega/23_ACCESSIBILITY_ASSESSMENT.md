@@ -1,5 +1,7 @@
 # Phase IV accessibility assessment
 
+**6 December 2026 update.** Current Chrome checks passed for main landmarks, named headings, reduced motion, example 200% reflow, dialog focus and the Contact skip link. Native screen-reader review remains open. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 WCAG 2.2 AA is the target. The local Chrome harness covers route rendering and overflow, mobile navigation and drawer focus restoration, first skip-link focus, reduced-motion emulation, visible field labels, dialog dismissal, mobile invoice and directory actions, desktop invoice table focus, and disabled billing input behavior. Visual inspection checks information order and action discoverability independently of DOM overflow. Project, proposal and invoice create forms use native summary disclosures. Profile inputs use explicit current and new password autocomplete attributes and announce the outcome.
 
 Chrome's accessibility tree exposed a main landmark and a named heading on the representative public and signed-in pages. Manual screenshot inspection covered the major client and administrator modules. This automated tree probe did not verify an entire screen-reader journey.

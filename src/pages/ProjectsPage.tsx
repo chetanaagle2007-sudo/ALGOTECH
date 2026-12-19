@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, ExternalLink, GitBranch, ShieldAlert } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
 import { PublicIntro } from '@/components/layout/PublicIntro';
 import { LinkButton } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ProjectModal } from '@/components/projects/ProjectModal';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
+import { ProjectLinks } from '@/components/projects/ProjectLinks';
 import {
   PROJECT_CATEGORIES,
   PROJECTS,
@@ -66,10 +67,11 @@ export default function ProjectsPage() {
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid grid-cols-1 gap-8">
             {filteredProjects.map((project) => (
-              <SurfaceCard key={project.id} interactive className="grid gap-5 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-8">
-                <div className="min-w-0 self-start">
+              <SurfaceCard key={project.id} interactive className={cn('grid gap-5 lg:gap-8',
+                project.screenshots?.length && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)]')}>
+                {Boolean(project.screenshots?.length) && <div className="min-w-0 self-start">
                   <ProjectPreviewGraphic project={project} />
-                </div>
+                </div>}
 
                 <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -83,6 +85,7 @@ export default function ProjectsPage() {
 
                 <h2 className="mt-3 font-display text-2xl font-bold text-[#F8FAFC]">{project.name}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-muted">{project.challenge}</p>
+                {project.liveNote && <p className="mt-2 text-sm text-slate-muted">{project.liveNote}</p>}
 
                 <ul className="mt-4 space-y-2 text-xs text-[#94A3B8]">
                   {project.architectureHighlights.slice(0, 3).map((item) => (
@@ -115,29 +118,7 @@ export default function ProjectsPage() {
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
 
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#090B10] px-3.5 py-2 text-xs font-medium text-[#F8FAFC] hover:border-[#10B981]/50"
-                    >
-                      Live Demo
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  )}
-
-                  {project.repoUrl && (
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#090B10] px-3.5 py-2 text-xs font-medium text-[#F8FAFC] hover:border-[#10B981]/50"
-                    >
-                      GitHub
-                      <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  )}
+                  <ProjectLinks project={project} />
                 </div>
                 </div>
               </SurfaceCard>

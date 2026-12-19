@@ -516,6 +516,7 @@ export async function deliverLegacySubmission(context: {
       }
 
       const webhookRes = await fetch(webhookUrl, {
+        redirect: 'manual',
         method: 'POST',
         headers,
         body: JSON.stringify({

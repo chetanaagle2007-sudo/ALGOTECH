@@ -17,6 +17,7 @@ import { DeliveryBlueprint } from '@/components/visuals/DeliveryBlueprint';
 import { ServiceIcon } from '@/components/ui/ServiceIcon';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
+import { ProjectLinks } from '@/components/projects/ProjectLinks';
 import { ProjectModal } from '@/components/projects/ProjectModal';
 import { PROJECTS, type ProjectItem } from '@/data/projects';
 import { PUBLIC_ORIGIN, servicePath } from '@/data/publicRoutes';
@@ -269,6 +270,7 @@ export default function HomePage() {
                       View Technical Details
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </button>
+                    <ProjectLinks project={project} />
                   </div>
                 </SurfaceCard>
               </Reveal>

@@ -82,7 +82,7 @@ export async function onRequest(
     project = linkedProject;
   }
 
-  const [{ data: items }, { data: payments }, { data: client }, { data: settings }] =
+  const [{ data: items, error: itemsError }, { data: payments, error: paymentsError }, { data: client, error: clientError }, { data: settings, error: settingsError }] =
     await Promise.all([
       auth.adminClient
         .from('invoice_items')
@@ -110,6 +110,10 @@ export async function onRequest(
           tax_registration_id: string;
         }>(),
     ]);
+
+  if (itemsError || paymentsError || clientError || settingsError) {
+    return errorResponse(503, 'PDF_DATA_UNAVAILABLE', 'Unable to load the complete document. Please retry.', correlationId);
+  }
 
   const bytes = buildInvoicePdfBytes({
     invoiceNumber: invoice.invoice_number,

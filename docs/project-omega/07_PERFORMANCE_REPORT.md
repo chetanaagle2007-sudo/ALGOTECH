@@ -1,5 +1,7 @@
 # Performance report
 
+**6 December 2026 update.** Median local first paint was 92 ms on Home and 100 ms on Services over three intercepted-asset loads each. Hosted cold mobile measurements remain open. [Current release evidence and owner actions](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 | Artifact | Build measurement |
 | --- | --- |
 | Homepage HTML | 71,858 bytes raw / 11,166 bytes gzip |

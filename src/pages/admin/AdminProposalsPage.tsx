@@ -325,7 +325,7 @@ export default function AdminProposalsPage() {
                           void downloadAuthorizedPdf(
                             `/api/proposals/${p.id}/pdf`,
                             `ALGOTECH-Proposal-v${p.current_version}.pdf`,
-                          )
+                          ).then(setNotice)
                         }
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />

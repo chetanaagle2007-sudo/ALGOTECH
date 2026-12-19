@@ -40,6 +40,18 @@ for (const route of portalPaths) {
 }
 assert.match(await load('/404'), /<meta name="robots" content="noindex, nofollow">/);
 const home = await load('/');
+const projectsPage = await load('/projects');
+for (const project of PROJECTS) {
+  for (const url of [project.liveUrl, project.repoUrl]) {
+    assert.ok(url && home.includes(`href="${url}"`) && projectsPage.includes(`href="${url}"`));
+  }
+  for (const screenshot of project.screenshots ?? []) {
+    const asset = await readFile(`dist${screenshot.src}`);
+    assert.equal(asset.subarray(8, 12).toString(), 'WEBP');
+    assert.ok(asset.length > 0 && asset.length < 150_000, `Image budget exceeded for ${screenshot.src}`);
+  }
+}
+assert.doesNotMatch(home + projectsPage, /\bRDBMS\b|revision workspace/i);
 for (const route of ['/privacy-policy', '/terms', '/refund-policy', '/delivery-policy']) {
   assert.ok(home.includes(`href="${route}"`), `Missing footer link for ${route}`);
 }

@@ -1,5 +1,7 @@
 # Test results
 
+**6 December 2026 real-stack update.** The affected isolated run passed 27 of 27 Node tests, TypeScript and five PostgreSQL rollback scripts. The real-stack API and Auth evidence is in the commercial handover. [Integration evidence and current release gates](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 ## Phase IV
 
 62 automated tests, TypeScript, lint, build, static artifact checks, npm audit and both Git diff checks passed. Final Chrome covered 24 public and authentication routes and 19 mock workspace scenarios at nine widths. The browser additionally checked the billing guard, client-directory retry, password payload and payment refresh. See [Phase IV engineering and timings](22_PHASE_IV_FINAL_ENGINEERING.md).

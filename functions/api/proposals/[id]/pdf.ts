@@ -68,7 +68,7 @@ export async function onRequest(
     return errorResponse(403, 'FORBIDDEN', 'Unauthorized PDF download.', correlationId);
   }
 
-  const [{ data: items }, { data: milestones }, { data: client }] = await Promise.all([
+  const [{ data: items, error: itemsError }, { data: milestones, error: milestonesError }, { data: client, error: clientError }] = await Promise.all([
     auth.adminClient
       .from('proposal_items')
       .select('title, quantity, unit_amount_minor, line_total_minor')
@@ -87,6 +87,10 @@ export async function onRequest(
       .eq('id', proposal.client_id)
       .maybeSingle<{ full_name: string; email: string; company_name: string }>(),
   ]);
+
+  if (itemsError || milestonesError || clientError) {
+    return errorResponse(503, 'PDF_DATA_UNAVAILABLE', 'Unable to load the complete document. Please retry.', correlationId);
+  }
 
   const bytes = buildProposalPdfBytes({
     id: proposal.id,

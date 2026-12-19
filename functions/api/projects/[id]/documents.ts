@@ -143,7 +143,7 @@ export async function onRequest(
     const storageRequest = {
       signal: context.request.signal,
       cache: 'no-store',
-      redirect: 'error',
+      redirect: 'manual',
     } satisfies RequestInit;
     const { data, error } = await auth.adminClient.storage.from('project-documents')
       .download(objectPath, {}, storageRequest)

@@ -1,5 +1,7 @@
 # Launch checklist
 
+**6 December 2026 real-stack update.** Local Auth, private Storage, tenant separation, document integrity and persisted workflows passed. Hosted Preview and production gates remain pending. [Integration evidence and current release gates](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 - [x] Local automated and generated-output checks.
 - [x] Local npm vulnerability check.
 - [x] Hosted 0026, matching historical checksums and PostgreSQL 17.12 compatibility reported verified by the owner.

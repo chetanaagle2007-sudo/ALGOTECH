@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -191,7 +192,9 @@ function createMockSupabase(
     storage: {
       from() {
         return {
-          download(path: string) {
+          download(path: string, _options: unknown, request: RequestInit) {
+            assert.equal(request.redirect, 'manual');
+            assert.equal(request.cache, 'no-store');
             documentDownloadCalls.push(path);
             return {
               asStream: () => openDocument?.(path)
@@ -1389,6 +1392,30 @@ describe('ALGOTECH P0–P7 Platform, Security, Workflow, PDF & Payment Suite', (
     assert.equal(db.tables.admin_audit_logs?.length ?? 0, 0);
   });
 
+  it('withholds financial PDFs when a supporting query fails', async () => {
+    for (const [handler, table] of [[invoicePdfHandler, 'invoices'], [proposalPdfHandler, 'proposals']] as const) {
+      const db = createClient('https://fixture.invalid', 'fixture-key', {
+        global: { fetch: async (input) => {
+          const path = new URL(String(input)).pathname;
+          if (path.endsWith('/' + table)) {
+            return Response.json([{ id: INVOICE_A_ID, client_id: CLIENT_A_ID, status: 'issued' }]);
+          }
+          if (path.endsWith('/' + (table === 'invoices' ? 'payments' : 'proposal_items'))) {
+            return Response.json({ message: 'fixture lookup failed' }, { status: 400 });
+          }
+          return Response.json([]);
+        } },
+      });
+      const response = await handler({
+        request: new Request('https://fixture.invalid/pdf'), env: baseEnv, params: { id: INVOICE_A_ID },
+        supabaseAdmin: db, authResolver: async () => clientActorA,
+      });
+      assert.equal(response.status, 503);
+      const failure = await response.json() as { code: string };
+      assert.equal(failure.code, 'PDF_DATA_UNAVAILABLE');
+    }
+  });
+
   it('fails closed when a legacy invoice points to another client project', async () => {
     const db = createMockSupabase({
       invoices: [{ id: INVOICE_A_ID, client_id: CLIENT_A_ID, project_id: PROJECT_A_ID, status: 'issued' }],
@@ -1752,7 +1779,7 @@ describe('ALGOTECH P0–P7 Platform, Security, Workflow, PDF & Payment Suite', (
 
   it('SQL Migrations: enforces FORCE ROW LEVEL SECURITY, role escalation prevention, and private storage buckets', () => {
     const schemaSql = fs.readFileSync('supabase/migrations/0001_initial_schema.sql', 'utf8');
-    const rlsSql = fs.readFileSync('supabase/migrations/0002_rls_and_grants.sql', 'utf8');
+    const rlsSql = fs.readFileSync('supabase/migrations/0002_rls_and_grants.sql', 'utf8').replace(/\r\n/g, '\n');
     const bootstrapSql = fs.readFileSync('supabase/bootstrap_first_admin.sql', 'utf8');
     const hardeningSql = fs.readFileSync(
       'supabase/migrations/0003_security_hardening.sql',

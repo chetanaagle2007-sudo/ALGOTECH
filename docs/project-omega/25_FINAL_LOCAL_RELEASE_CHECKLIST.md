@@ -1,5 +1,7 @@
 # Final local release checklist
 
+**6 December 2026 real-stack update.** Real local integration passed for the compiled Worker, Auth, persisted client and administrator workflows and private Storage. [Integration evidence and current release gates](COMMERCIAL_LAUNCH_HANDOVER.md)
+
 - [x] Confirmed branch and baseline, preserved prior changes and historical migrations.
 - [x] Prevented invoice duplicate activation while in flight and corrected misleading confirmation wording.
 - [x] Added paused-outbound regressions that prevent provider calls, claims and reservations.
