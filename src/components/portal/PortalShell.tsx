@@ -8,9 +8,11 @@ import {
   LogOut,
   Menu,
   MessageSquare,
+  Moon,
   Receipt,
   Settings,
   ShieldCheck,
+  Sun,
   UserCheck,
   Users,
   X,
@@ -21,6 +23,7 @@ import {
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useAuth } from '@/contexts/useAuth';
+import { useTheme } from '@/contexts/useTheme';
 import { cn } from '@/lib/utils';
 
 interface PortalNavItem {
@@ -47,6 +50,7 @@ export function PortalShell({
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerButton = useRef<HTMLButtonElement>(null);
   const { profile, user, role, unreadNotifications, signOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const clientNav: PortalNavItem[] = [
@@ -104,7 +108,7 @@ export function PortalShell({
   };
 
   const sidebarContent = (
-    <div className="flex min-h-full flex-col justify-between gap-4 bg-[#0a1019] px-3 py-4">
+    <div className="flex min-h-full flex-col justify-between gap-4 bg-canvas px-3 py-4">
       <div>
         <div className="flex items-center justify-between px-2">
           <Link to={mode === 'admin' ? '/admin/dashboard' : '/client/dashboard'} onClick={() => setSidebarOpen(false)}>
@@ -210,18 +214,18 @@ export function PortalShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#090B10] text-ink">
+    <div className="min-h-screen bg-obsidian text-ink">
       <a href="#portal-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-emerald focus:px-4 focus:py-3 focus:text-obsidian">Skip to workspace</a>
       <div className="flex min-h-screen">
         {/* Desktop Sidebar */}
-        <aside className="hidden w-60 shrink-0 border-r border-line bg-[#0a1019] lg:block xl:w-64">
+        <aside className="hidden w-60 shrink-0 border-r border-line bg-canvas lg:block xl:w-64">
           <div className="portal-sidebar-scroll sticky top-0 h-screen overflow-y-auto">{sidebarContent}</div>
         </aside>
 
         {/* Mobile Drawer */}
         <dialog ref={drawer} id="portal-drawer" aria-label="Portal navigation"
           onClose={() => { setSidebarOpen(false); drawerButton.current?.focus(); }}
-          className="m-0 h-dvh max-h-none w-72 max-w-[90vw] overflow-y-auto border-r border-line-strong bg-[#0a1019] p-0 text-ink backdrop:bg-obsidian/80">
+          className="m-0 h-dvh max-h-none w-72 max-w-[90vw] overflow-y-auto border-r border-line-strong bg-canvas p-0 text-ink backdrop:bg-obsidian/80">
             <div className="min-h-full pt-12">
               <button
                 type="button"
@@ -237,7 +241,7 @@ export function PortalShell({
 
         {/* Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="border-b border-line bg-[#0d1420] shadow-[0_1px_0_0_rgba(248,250,252,0.035)_inset]">
+          <header className="border-b border-line bg-panel">
             <div className={cn('mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-4 px-4 py-5 sm:px-6 sm:py-7 lg:px-8',
               actions && 'md:grid-cols-[minmax(0,1fr)_auto_auto]')}>
               <div className="flex min-w-0 items-start gap-3">
@@ -264,7 +268,15 @@ export function PortalShell({
               </div>
 
               {actions && <div className="col-span-2 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1">{actions}</div>}
-              <div className={cn('col-start-2 row-start-1 flex justify-end', actions && 'md:col-start-3')}>
+              <div className={cn('col-start-2 row-start-1 flex justify-end gap-2', actions && 'md:col-start-3')}>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-navy text-slate-muted transition-colors hover:border-emerald/55 hover:text-emerald-bright"
+                >
+                  {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+                </button>
                 <Link
                   to={`/${mode}/notifications`}
                   aria-label="Notifications"

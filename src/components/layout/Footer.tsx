@@ -1,33 +1,55 @@
-import { ArrowUpRight, Mail, MessageSquare } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Mail, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SERVICES } from '@/data/services';
 import { servicePath } from '@/data/publicRoutes';
 import { SITE_CONFIG } from '@/data/site';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { LinkButton } from '@/components/ui/Button';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-line bg-[#080B12]">
+    <footer className="border-t border-line bg-canvas">
       <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
+        {/* Top architectural CTA banner inside footer */}
+        <div className="studio-surface-elevated mb-12 flex flex-col items-start justify-between gap-6 rounded-3xl p-6 sm:flex-row sm:items-center sm:p-8">
+          <div className="max-w-xl">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-bright">
+              Ready when you are
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+              Scope your software system with clarity.
+            </h2>
+          </div>
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+            <LinkButton to="/quote" size="md" variant="primary">
+              Request a Quote
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </LinkButton>
+            <LinkButton to="/client/login" size="md" variant="secondary">
+              Client Portal
+            </LinkButton>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
             <Link to="/" className="inline-block rounded-lg">
               <BrandLogo />
               <span className="sr-only">Home</span>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#94A3B8]">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-muted">
               {SITE_CONFIG.positioning}
             </p>
-            <p className="mt-4 text-xs text-[#94A3B8]">{SITE_CONFIG.brandNotice}</p>
+            <p className="mt-4 text-xs leading-relaxed text-slate-muted">{SITE_CONFIG.brandNotice}</p>
           </div>
 
           <div className="lg:col-span-2">
-            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.08em] text-[#F8FAFC]">
-              Navigation
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">
+              Platform
             </h2>
-            <ul className="mt-3 space-y-0.5 text-sm">
+            <ul className="mt-3 space-y-1 text-sm">
               {SITE_CONFIG.navItems.map((item) => (
                 <li key={item.to}>
                   <Link
@@ -50,10 +72,10 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.08em] text-[#F8FAFC]">
-              Services
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">
+              Capabilities
             </h2>
-            <ul className="mt-3 space-y-0.5 text-sm">
+            <ul className="mt-3 space-y-1 text-sm">
               {SERVICES.slice(0, 6).map((service) => (
                 <li key={service.id}>
                   <Link
@@ -77,72 +99,69 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.08em] text-[#F8FAFC]">
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">
               Connect
             </h2>
-            <div className="mt-4 space-y-3 text-sm text-[#94A3B8]">
+            <div className="mt-3 space-y-3 text-sm text-slate-muted">
               {SITE_CONFIG.publicEmail ? (
                 <a
                   href={`mailto:${SITE_CONFIG.publicEmail}`}
-                  className="flex items-center gap-2 text-[#F8FAFC] transition-colors hover:text-[#34D399]"
+                  className="flex items-center gap-2 text-ink transition-colors hover:text-emerald-bright"
                 >
-                  <Mail className="h-4 w-4 text-[#10B981]" aria-hidden="true" />
-                  <span>{SITE_CONFIG.publicEmail}</span>
+                  <Mail className="h-4 w-4 text-emerald" aria-hidden="true" />
+                  <span className="break-all">{SITE_CONFIG.publicEmail}</span>
                 </a>
               ) : (
-                <p className="text-xs leading-relaxed text-[#94A3B8]">
+                <p className="text-xs leading-relaxed text-slate-muted">
                   Project enquiries and consultations are routed directly through our verified online forms.
                 </p>
               )}
 
-              <div className="flex flex-wrap gap-3 pt-1">
+              <div className="flex flex-wrap gap-2.5 pt-1">
                 <Link
                   to="/contact"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#1E293B] bg-[#101827] px-3.5 py-2 text-xs font-medium text-[#F8FAFC] transition-colors hover:border-[#10B981]/50 hover:text-[#34D399]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line bg-panel px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-emerald/55 hover:text-emerald-bright"
                 >
-                  <MessageSquare className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
+                  <MessageSquare className="h-3.5 w-3.5 text-emerald" aria-hidden="true" />
                   Contact Us
                 </Link>
                 <Link
                   to="/client/login"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#10B981]/35 bg-[#10B981]/10 px-3.5 py-2 text-xs font-medium text-[#34D399] transition-colors hover:bg-[#10B981]/20"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald/40 bg-emerald/10 px-3.5 py-2 text-xs font-medium text-emerald-bright transition-colors hover:bg-emerald/20"
                 >
-                  Client Portal
+                  Client Login
                 </Link>
               </div>
 
-              {SITE_CONFIG.socialLinks.length > 0 && <div className="pt-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#F8FAFC]">
-                  Social Channels
-                </p>
-                  <ul className="mt-2 flex flex-wrap gap-3">
-                    {SITE_CONFIG.socialLinks.map((social) => (
-                      <li key={social.label}>
-                        <a
-                          href={social.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-[#94A3B8] transition-colors hover:text-[#34D399]"
-                        >
-                          {social.label}
-                          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-              </div>}
+              {SITE_CONFIG.socialLinks.length > 0 && (
+                <ul className="flex flex-wrap gap-3 pt-2">
+                  {SITE_CONFIG.socialLinks.map((social) => (
+                    <li key={social.label}>
+                      <a
+                        href={social.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs text-slate-muted transition-colors hover:text-emerald-bright"
+                      >
+                        {social.label}
+                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#1E293B] pt-8 text-xs text-[#94A3B8] sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-line pt-8 text-xs text-slate-muted sm:flex-row sm:items-center">
           <p>
-            &copy; {currentYear} {SITE_CONFIG.brandName}. All rights reserved.
+            &copy; {currentYear} {SITE_CONFIG.businessName}. All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="flex flex-wrap items-center gap-5">
             <Link
               to="/admin/login"
-              className="inline-flex min-h-[44px] items-center text-[#94A3B8] transition-colors hover:text-[#34D399] focus-visible:outline-2 focus-visible:outline-[#34D399]"
+              className="inline-flex min-h-[44px] items-center text-slate-muted transition-colors hover:text-emerald-bright"
             >
               Admin Login
             </Link>
@@ -150,7 +169,7 @@ export function Footer() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
+                className="inline-flex min-h-[44px] items-center text-slate-muted transition-colors hover:text-emerald-bright"
               >
                 {item.label}
               </Link>

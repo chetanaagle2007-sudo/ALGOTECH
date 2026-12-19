@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { AuthGuard, WorkspaceLanding } from '@/components/portal/AuthGuard';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 import { publicPages } from '@/data/publicRoutes';
 
 const publicRoutes = Object.entries(publicPages).map(([path, load]) => ({ path, Page: lazy(load) }));
@@ -55,7 +56,8 @@ function RouteFallback() {
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
         <BrowserRouter>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
@@ -97,7 +99,8 @@ export default function App() {
             </Routes>
           </Suspense>
         </BrowserRouter>
-      </AuthProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </MotionConfig>
   );
 }

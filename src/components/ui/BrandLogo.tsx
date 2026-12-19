@@ -11,7 +11,7 @@ interface BrandLogoProps {
 export function BrandLogo({ className, showTagline = false }: BrandLogoProps) {
   return (
     <span className={cn('inline-flex items-center gap-3 select-none', className)}>
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#10B981]/35 bg-[#101827] shadow-[0_0_20px_rgba(16,185,129,0.15)]">
+      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald/45 bg-[#09111E] shadow-[0_1px_0_0_rgba(255,255,255,0.08)_inset]">
         <svg
           width="22"
           height="22"
@@ -28,11 +28,11 @@ export function BrandLogo({ className, showTagline = false }: BrandLogoProps) {
         </svg>
       </span>
       <span className="flex flex-col leading-none">
-        <span className="font-display text-lg font-bold tracking-[0.06em] text-[#F8FAFC]">
-          ALGO<span className="text-[#34D399]">TECH</span>
+        <span className="font-display text-lg font-bold tracking-[0.06em] text-ink">
+          ALGO<span className="text-emerald-bright">TECH</span>
         </span>
         {showTagline && (
-          <span className="mt-1 text-[11px] font-medium tracking-wide text-[#94A3B8]">
+          <span className="mt-1 text-[11px] font-medium tracking-wide text-slate-muted">
             Intelligent Software Solutions
           </span>
         )}

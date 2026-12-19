@@ -8,6 +8,7 @@ import {
 } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { SITE_CONFIG } from '@/data/site';
+import { fetchGoogleOAuthEnabled } from '@/lib/authHelpers';
 import { apiFetch } from '@/lib/platformApi';
 import { getSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabaseClient';
 
@@ -16,11 +17,29 @@ import { AuthContext, type AuthContextValue, type PortalRole, type UserProfile }
 export function AuthProvider({ children }: { children: ReactNode }) {
   const configured = isSupabaseBrowserConfigured();
   const [loading, setLoading] = useState(configured);
+  const [googleOAuthEnabled, setGoogleOAuthEnabled] = useState(false);
+  const [googleOAuthChecking, setGoogleOAuthChecking] = useState(configured);
+  const [recoverySessionActive, setRecoverySessionActive] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [role, setRole] = useState<PortalRole | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const sessionRef = useRef<Session | null>(null);
+
+  useEffect(() => {
+    if (!configured) return;
+    let active = true;
+    const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || '';
+    const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || '';
+    void fetchGoogleOAuthEnabled(supabaseUrl, anonKey).then((enabled) => {
+      if (!active) return;
+      setGoogleOAuthEnabled(enabled);
+      setGoogleOAuthChecking(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [configured]);
 
   const refreshProfile = useCallback(async () => {
     const active = sessionRef.current;
@@ -53,8 +72,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = client.auth.onAuthStateChange((event, nextSession) => {
       clearTimeout(timer);
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoverySessionActive(true);
+      } else if (event === 'SIGNED_OUT') {
+        setRecoverySessionActive(false);
+      }
       const changedAccount = sessionRef.current?.user.id !== nextSession?.user.id;
       sessionRef.current = nextSession;
       setSession(nextSession);
@@ -99,6 +123,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const signInWithGoogle = useCallback(async () => {
+    const client = getSupabaseClient();
+    if (!client) {
+      return { error: 'Authentication is not configured in this environment.' };
+    }
+    if (!googleOAuthEnabled) {
+      return { error: 'Google sign-in is not enabled on this Supabase project yet. Use email and password.' };
+    }
+    const redirectOrigin =
+      typeof window !== 'undefined' && window.location.origin
+        ? window.location.origin
+        : SITE_CONFIG.siteUrl;
+    try {
+      const { error } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${redirectOrigin}/workspace`,
+          queryParams: { prompt: 'select_account' },
+        },
+      });
+      if (error) {
+        return { error: 'Google sign-in could not be started. Try again or use email and password.' };
+      }
+      return { error: null };
+    } catch {
+      return { error: 'Google sign-in is temporarily unavailable. Please use email and password.' };
+    }
+  }, [googleOAuthEnabled]);
+
   const signUp = useCallback(
     async (params: { email: string; password: string; fullName: string; companyName?: string }) => {
       const client = getSupabaseClient();
@@ -138,6 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await client.auth.signOut();
     }
     sessionRef.current = null;
+    setRecoverySessionActive(false);
     setSession(null);
     setProfile(null);
     setRole(null);
@@ -153,10 +207,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       typeof window !== 'undefined' && window.location.origin
         ? window.location.origin
         : SITE_CONFIG.siteUrl;
-    const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${redirectOrigin}/client/reset-password`,
-    });
-    return { error: error ? error.message : null };
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${redirectOrigin}/client/reset-password`,
+      });
+      if (!error) return { error: null };
+      if (error.status === 429) {
+        return { error: 'Too many recovery requests. Please wait a minute before trying again.' };
+      }
+      if (!error.status || error.status >= 500) {
+        return { error: 'Password recovery email is temporarily unavailable. Try again shortly.' };
+      }
+      // Prevent account enumeration on user-not-found style responses.
+      return { error: null };
+    } catch {
+      return { error: 'Password recovery email is temporarily unavailable. Try again shortly.' };
+    }
   }, []);
 
   const updatePassword = useCallback(async (newPassword: string, currentPassword?: string) => {
@@ -170,7 +236,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         password: newPassword,
         ...(currentPassword === undefined ? {} : { current_password: currentPassword }),
       });
-      if (!error) return { error: null };
+      if (!error) {
+        setRecoverySessionActive(false);
+        return { error: null };
+      }
       if (error.code === 'reauthentication_needed') {
         return { error: 'Sign in again before changing your password.' };
       }
@@ -184,6 +253,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       configured,
       loading,
+      googleOAuthEnabled,
+      googleOAuthChecking,
+      recoverySessionActive,
       user: session?.user ?? null,
       session,
       profile,
@@ -192,6 +264,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshProfile,
       refreshNotificationsCount,
       signIn,
+      signInWithGoogle,
       signUp,
       signOut,
       requestPasswordReset,
@@ -200,6 +273,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [
       configured,
       loading,
+      googleOAuthEnabled,
+      googleOAuthChecking,
+      recoverySessionActive,
       session,
       profile,
       role,
@@ -207,6 +283,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshProfile,
       refreshNotificationsCount,
       signIn,
+      signInWithGoogle,
       signUp,
       signOut,
       requestPasswordReset,

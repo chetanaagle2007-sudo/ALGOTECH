@@ -1,11 +1,11 @@
-# ALGOTECH Final Transformation Report
+# ALGOTECH Final Transformation Report (Release 2.0)
 
 **Date:** 19 December 2026  
 **Organisation:** ALGOTECH Technologies (Founder & Sole Owner: Chetan Aagle, Pune, Maharashtra, India)  
 **Repository:** `https://github.com/chetanaagle2007-sudo/ALGOTECH`  
 **Verified Production Anchor (`main`, UNTOUCHED):** `8fc35c554a51aed2b5efe34b21aa2727d985843a` (Cloudflare Pages deploy `aaa7e129-5609-403e-98ff-9b6c93121764` — public-only release)  
-**Commercial Preview Base:** `c29502b351b82df8ac6dbb30dcf2a57908378d02` (Cloudflare Pages deploy `4f37438f-58a4-42ab-bc5c-3c564fa16b9e`)  
-**Commercial Launch Recommendation:** **`NO-GO`** *(Gate 4 external Razorpay refund blocked under Ticket `#22458275`; Gate 5 Production DB & Live Mode owner config pending)*
+**Previous Preview Candidate:** `ec0e3a5553b23f8f15e32e3b08dfef7944457eeb` *(rejected visually by owner — replaced by Release 2.0 redesign)*  
+**Commercial Launch Recommendation:** **`NO-GO`** *(Gate 4 external Razorpay refund blocked under Ticket `#22458275`; Google OAuth provider credentials & Gate 5 Production DB/domain/legal actions pending)*
 
 ---
 
@@ -24,7 +24,27 @@
 
 ---
 
-## Implemented Changes in This Transformation Pass
+## Release 2.0 Architectural Redesign & Authentication Upgrade
+
+1. **Dark + Optional Light Theme System:**
+   - Added `src/contexts/ThemeContext.tsx` & `src/contexts/useTheme.ts` (`localStorage` persistence, SSR-safe dark default, zero inline scripts preserving strict CSP).
+   - Overhauled `src/index.css` semantic tokens with complete `[data-theme="light"]` overrides and architectural utilities (`.floating-nav-shell`, `.monument-hero`, `.editorial-band`, `.topo-canvas`, `.auth-lattice`).
+2. **Unmistakably Redesigned Public Experience:**
+   - Floating glass rounded `Navbar.tsx` with accessible Dark/Light theme toggle and Escape-restoring mobile drawer.
+   - Completely rebuilt `HomePage.tsx`: monumental full-width editorial hero + dot-grid backdrop + interactive 4-domain SVG **`ArchitectureShowcase.tsx`** (`Web, Mobile & SaaS`, `AI & Automation`, `Desktop & Security`, `Cloud, Data & APIs`) + asymmetric sticky-left numbered **Capabilities Index (`01`–`09`)** + alternating 60/40 **Editorial Case Studies** (`Notsopedia` & `PDF Malware Analysis Toolkit`) + horizontal 7-stage lifecycle rail + refined `PublicIntro` & CTA-anchored `Footer`.
+3. **Complete Authentication System (Forgot Password + Real Google OAuth):**
+   - Added `src/lib/authHelpers.ts` (`parseOAuthCallbackError`, `validatePasswordPolicy`, `resolveSafeAuthRedirect`, `fetchGoogleOAuthEnabled`) with unit tests in `tests/authWorkflows.test.ts`.
+   - Upgraded `AuthContext.tsx` / `useAuth.ts` with `signInWithGoogle`, `PASSWORD_RECOVERY` tracking, anti-enumeration `requestPasswordReset`, and live `/auth/v1/settings` Google OAuth availability detection (fails closed to `false`).
+   - Completely redesigned `ClientAuthPages.tsx`: architectural lattice split card, theme toggle, show/hide `PasswordInput` toggles, **prominent `Forgot password?` link** directly beside Password on both Client and Admin login, dedicated `ResetPasswordPage` with Confirm Password + expired-link recovery state, and **status-honest Google OAuth button** (`Sign in with Google — Setup pending` while `external.google === false` on hosted `xmcakbwypqgccwrghjqd`, auto-enabling the instant Google Cloud OAuth credentials are configured in Supabase). Admin login explicitly states Google OAuth never grants administrator permissions.
+4. **Updated Verification Counts:**
+   - `npm run typecheck`: **PASS**
+   - `npm run lint`: **PASS (`0` errors, `0` warnings)**
+   - `npm test`: **PASS (`81/81`, `0` failed)**
+   - `npm run build` + `npm run test:static`: **PASS** (`20` public, `25` private shells, `404`, sitemap)
+   - `npm audit --omit=dev` & `npm audit`: **PASS (`0` vulnerabilities)**
+   - Headless Chrome QA: **`405/405` route-widths (`26` public + `19` portal × `9` widths), `findings: []`, `unknown: []`, `keyboardNavigation: true`**
+
+## Implemented Changes in Previous Pass (Preserved)
 
 - **Design System & Shared Chrome:**
   - Added `JetBrains Mono` in `index.html` and `--font-mono` + refined Obsidian/Navy/Emerald hairline tokens (`.hero-backdrop`, `.studio-surface`, `.studio-surface-elevated`, `.intro-frame`, `.architecture-grid`) in `src/index.css`.

@@ -16,6 +16,9 @@ export interface UserProfile {
 export interface AuthContextValue {
   configured: boolean;
   loading: boolean;
+  googleOAuthEnabled: boolean;
+  googleOAuthChecking: boolean;
+  recoverySessionActive: boolean;
   user: User | null;
   session: Session | null;
   profile: UserProfile | null;
@@ -24,6 +27,7 @@ export interface AuthContextValue {
   refreshProfile: () => Promise<void>;
   refreshNotificationsCount: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  signInWithGoogle: () => Promise<{ error: string | null }>;
   signUp: (params: {
     email: string;
     password: string;
