@@ -1,30 +1,30 @@
 # Gate 5 Production Preparation & Architecture Specification
 
-**Date:** 19 December 2026  
-**Branch:** `preview/algotech-platform` (Production `main` untouched at `0b191f9741b85388d5ac8b4232ade9176a76ddd6`)  
-**Overall Commercial Launch Decision:** **NO-GO** *(Gate 4 is `PARTIAL PASS — External Razorpay Test-Mode Refund Blocked`; Gate 5 owner configuration is pending; Gate 6 approval is open)*
+**Date:** 20 December 2026  
+**Branch:** `preview/algotech-platform` (Production `main` untouched at `8fc35c554a51aed2b5efe34b21aa2727d985843a` / deploy `aaa7e129-5609-403e-98ff-9b6c93121764`)  
+**Overall Commercial Launch Decision:** **NO-GO** *(Gate 4 is `PARTIAL PASS — External Razorpay Test-Mode Refund Blocked`; Gate 5 conversion approvals & owner configuration pending; Gate 6 approval open)*
 
-This document covers every independent engineering specification required before **Gate 6 (Production Promotion)**. No paid resources were created, no Live Mode credentials were activated, no existing databases were repurposed, and no Production settings were changed.
+This document covers every independent engineering specification required before **Gate 6 (Production Promotion)**. Per the owner's approved zero-additional-cost database strategy, existing Supabase project **`xmcakbwypqgccwrghjqd`** will be safely converted in place to **Production** after Razorpay refund closure, verified post-refund off-device encrypted backup, Preview unbinding, reviewed synthetic cleanup, and explicit owner approval — see [30_XMC_PRODUCTION_CONVERSION_PLAN.md](30_XMC_PRODUCTION_CONVERSION_PLAN.md). No paid resources were created, no Live Mode credentials were activated, `Notesopedia` (`txuyyazekegdiityhcwi`) was untouched, and no Production settings were changed.
 
 ---
 
 ## 1. Production Environment Isolation Design
 
-Preview and Production must remain strictly isolated across code branch, database, auth, storage, payment keys, webhook secrets, and outbound email controls.
+Preview and Production must remain strictly isolated across code branch, database access, auth redirect allowlists, storage, payment keys, webhook secrets, and outbound email controls.
 
-| Layer | Preview (Isolated QA) | Production (Target Gate 5/6) |
+| Layer | Preview (Pre-Conversion QA → Unbound After Conversion) | Production (Target Gate 5/6) |
 | --- | --- | --- |
 | **Git Branch** | `preview/algotech-platform` | `main` (promoted via PR only after Gate 6 GO) |
 | **Cloudflare Pages URL** | `https://preview-algotech-platform.algotech-website.pages.dev` | `https://algotech-website.pages.dev` |
 | **Edge Access Gate** | Cloudflare Access (`302` → `algotech-website-pages.cloudflareaccess.com`) on **all** Preview routes | Public HTTPS site; portal routes protected by Supabase Auth + `user_roles` + RLS |
-| **Supabase Project** | `xmcakbwypqgccwrghjqd` (`ap-northeast-1`, PG 17.12) — **do NOT reuse for Production** | **New dedicated Production Supabase project** (never share with Preview or `Notesopedia` `txuyyazekegdiityhcwi`) |
-| **Razorpay Mode** | `rzp_test_` keys only; webhook `UDvWQF0J8A6KwC` | `rzp_live_` keys only (after provider access/website clearance, Gate 4 closure and explicit authorization); **separate** Production webhook & signing secret |
-| **Webhook Ingress** | Dedicated Worker `algotech-razorpay-webhook-preview` (bypasses Preview Access safely) | Dedicated Production Worker `algotech-razorpay-webhook-production` at `POST /api/webhooks/razorpay` |
+| **Supabase Project** | **Currently** `xmcakbwypqgccwrghjqd` for Gate 4 closeout; **at conversion, UNBIND all Preview Supabase env vars** so Preview fails closed (`503`) and move future dev/QA to local Docker `supabase_db_algotech-isolated-testing` | **Existing `xmcakbwypqgccwrghjqd` (`ap-northeast-1`, PG 17.12, Free `$0/mo`)** converted in place after refund closure, off-device `.age` backup & approved synthetic cleanup. Never touch `Notesopedia` (`txuyyazekegdiityhcwi`). |
+| **Razorpay Mode** | `rzp_test_` keys only; webhook `UDvWQF0J8A6KwC` *(retired after Gate 4 refund closes)* | `rzp_live_` keys only (after provider access/website clearance, Gate 4 closure and explicit authorization); **separate** Production webhook & signing secret |
+| **Webhook Ingress** | Dedicated Worker `algotech-razorpay-webhook-preview` *(retired at conversion)* | Dedicated Production Worker `algotech-razorpay-webhook-production` at `POST /api/webhooks/razorpay` |
 | **Admin Live Recovery** | Test Mode allowed by default (`rzp_test_`) | `RAZORPAY_LIVE_RECOVERY_ENABLED=false` by default; requires explicit `'true'` + non-preview HTTPS `PUBLIC_PORTAL_URL` |
 | **Email & Outbound** | `OUTBOUND_COMMUNICATIONS_PAUSED=true`, all 3 dispatch flags `false`, `@gmail.com` test sender | Provider-supported no-cost sender verified with a controlled inbox; staged un-pause only after explicit approval |
-| **Secrets** | Distinct Preview-only `RAZORPAY_WEBHOOK_SECRET`, `ENQUIRY_RATE_LIMIT_SECRET`, Supabase keys | Distinct Production-only secrets stored encrypted in Cloudflare Pages Production env vars |
+| **Secrets** | Distinct Preview-only secrets (cleared at conversion) | **Fresh rotated** Production-only secrets stored encrypted in Cloudflare Pages Production env vars |
 
-> **Hard Isolation Rule:** Never bind Preview variables to Production, never reuse `xmcakbwypqgccwrghjqd` for live client billing, and never touch or repurpose `Notesopedia` (`txuyyazekegdiityhcwi`).
+> **Hard Isolation Rule:** Once `xmcakbwypqgccwrghjqd` is converted to Production, **Preview deployments MUST be unbound** from `xmcakbwypqgccwrghjqd` (zero `SUPABASE_*` / `VITE_SUPABASE_*` / `RAZORPAY_*` Preview bindings), Test Worker `algotech-razorpay-webhook-preview` and webhook `UDvWQF0J8A6KwC` must be retired, Preview Auth redirects must be removed, and `Notesopedia` (`txuyyazekegdiityhcwi`) must remain untouched.
 
 ---
 
@@ -34,11 +34,11 @@ Preview and Production must remain strictly isolated across code branch, databas
 
 All `VITE_*` values are baked into public client bundles. Privileged secrets (`service_role`, `sb_secret_`, `RAZORPAY_KEY_SECRET`, `BREVO_API_KEY`) are **rejected at build time**.
 
-| Variable | Classification | Preview | Production | Notes / Fail-Closed Rule |
+| Variable | Classification | Preview (Pre-Conversion → Unbound After) | Production | Notes / Fail-Closed Rule |
 | --- | --- | --- | --- | --- |
 | `VITE_SITE_URL` | Public plaintext | `https://preview-algotech-platform.algotech-website.pages.dev` | `https://algotech-website.pages.dev` | Canonical SEO URLs & sitemap. |
-| `VITE_SUPABASE_URL` | Public plaintext | `https://xmcakbwypqgccwrghjqd.supabase.co` | Dedicated Production project HTTPS origin | Must pair with `VITE_SUPABASE_ANON_KEY`; HTTPS origin only. |
-| `VITE_SUPABASE_ANON_KEY` | Public plaintext (`anon` / `sb_publishable_`) | Preview publishable/anon key | Production publishable/anon key | Build rejects `service_role` JWTs and `sb_secret_*` keys. |
+| `VITE_SUPABASE_URL` | Public plaintext | **Clear at conversion** *(pre-conversion: `xmcakbwypqgccwrghjqd`)* | `https://xmcakbwypqgccwrghjqd.supabase.co` | Must pair with `VITE_SUPABASE_ANON_KEY`; HTTPS origin only. |
+| `VITE_SUPABASE_ANON_KEY` | Public plaintext (`anon` / `sb_publishable_`) | **Clear at conversion** | `xmcakbwypqgccwrghjqd` publishable/anon key | Build rejects `service_role` JWTs and `sb_secret_*` keys. |
 | `VITE_CONTACT_ENDPOINT` | Public plaintext (optional) | Blank (`/api/submit`) | Blank (`/api/submit`) | Optional override endpoint. |
 | `VITE_QUOTE_ENDPOINT` | Public plaintext (optional) | Blank (`/api/submit`) | Blank (`/api/submit`) | Optional override endpoint. |
 | `VITE_PUBLIC_CONTACT_EMAIL` | Public plaintext (optional) | Blank | `chetanaagle2007@gmail.com` | Set the canonical value explicitly for Production. |
@@ -53,9 +53,9 @@ Configure strictly in **Cloudflare Dashboard → Pages → `algotech-website` �
 
 | Variable | Secret? | Preview | Production Target | Fail-Closed Behavior |
 | --- | --- | --- | --- | --- |
-| `SUPABASE_URL` | Plaintext | `https://xmcakbwypqgccwrghjqd.supabase.co` | Dedicated Production Supabase URL | Missing → `503 SUPABASE_NOT_CONFIGURED`. |
-| `SUPABASE_ANON_KEY` | Plaintext | Preview anon key | Production anon key | Used alongside server config when needed. |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Secret** | Preview secret/service key | Production secret/service key | Missing → `503 SUPABASE_NOT_CONFIGURED`. Server-only. |
+| `SUPABASE_URL` | Plaintext | **Clear at conversion** *(pre-conversion: `xmcakbwypqgccwrghjqd`)* | `https://xmcakbwypqgccwrghjqd.supabase.co` | Missing → `503 SUPABASE_NOT_CONFIGURED`. |
+| `SUPABASE_ANON_KEY` | Plaintext | **Clear at conversion** | `xmcakbwypqgccwrghjqd` anon key | Used alongside server config when needed. |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Secret** | **Clear at conversion** | `xmcakbwypqgccwrghjqd` secret/service key | Missing → `503 SUPABASE_NOT_CONFIGURED`. Server-only. |
 | `PUBLIC_PORTAL_URL` | Plaintext | `https://preview-algotech-platform.algotech-website.pages.dev` | `https://algotech-website.pages.dev` | Must be clean non-preview HTTPS origin for invites & live recovery. |
 | `BREVO_API_KEY` | **Secret** | Preview/scoped Brevo API key | Production-scoped Brevo API key | Missing → skips/holds outbound delivery (`503`). |
 | `CONTACT_SENDER_EMAIL` | Plaintext | Verified test sender | Verified provider-supported no-cost sender | Missing/invalid → refuses dispatch. |
@@ -84,39 +84,35 @@ Configure strictly in **Cloudflare Dashboard → Pages → `algotech-website` �
 
 ---
 
-## 3. Production Database Migration & Backup Plan
+## 3. Production Database Conversion & Backup Plan (`xmcakbwypqgccwrghjqd`)
 
-### A. Clean Forward Deployment (Fresh Production Project)
-Unlike Preview `xmcakbwypqgccwrghjqd` (which required ledger repair in Gate 1), a **brand-new empty Production Supabase project** receives all 27 reviewed migrations cleanly in order:
-1. Link CLI temporarily to the **new Production ref** (`supabase link --project-ref <prod-ref>`).
-2. Run `supabase db push --dry-run` and confirm **exact list `0001` through `0027`** (no extra or missing migrations).
-3. Run `supabase db push` to apply `0001–0027`.
-4. Verify post-install SQL suites (read-only / rollback-only):
-   - `tests/platformPostInstall.sql`
-   - `tests/paymentPostInstall.sql`
-   - `tests/linterHardening.sql` (confirm `0` mutable `search_path`, `0` bare `auth.uid()` RLS policies, `33/33` `FORCE ROW LEVEL SECURITY`, both storage buckets private).
-5. Run Supabase Database Advisors (target: `0 ERROR`, only expected intentional `public.is_admin` warning; `auth_leaked_password_protection` enabled on Pro or documented as Free-tier limitation).
-6. Bootstrap **only** the owner admin identity in `auth.users` + `public.user_roles (role = 'admin')` after email confirmation. Never seed synthetic `@algotech-qa.invalid` accounts in Production.
+### A. In-Place Verified Conversion (Zero Additional Cost — Approved Strategy)
+Per [30_XMC_PRODUCTION_CONVERSION_PLAN.md](30_XMC_PRODUCTION_CONVERSION_PLAN.md), existing Supabase project **`xmcakbwypqgccwrghjqd`** already holds all **`27/27` reviewed migrations (`0001–0027`)**, `33/33` `FORCE ROW LEVEL SECURITY` tables, and both private Storage buckets (`0` objects). Do **NOT** create another Supabase project, do **NOT** replay migrations, and do **NOT** touch `Notesopedia` (`txuyyazekegdiityhcwi`):
+1. Complete Razorpay refund closure (`#22458275`) and take a fresh **post-refund off-device `.tar.gz.age` backup** via `scripts/omegaPreviewBackup.py`.
+2. Unbind Preview Supabase/Razorpay env vars, retire `algotech-razorpay-webhook-preview` Worker & webhook `UDvWQF0J8A6KwC`, and remove Preview Auth redirects.
+3. After explicit owner Approval B, execute [reviewed_synthetic_cleanup_preview_only.sql](../../supabase/scripts/reviewed_synthetic_cleanup_preview_only.sql) (swapping `ROLLBACK;` → `COMMIT;` only in the authorized operator session; dry-run verified on local scratch DB) — preserving owner admin `363b7ce1`, `bootstrap_first_admin` audit row `220bd978`, and `billing_settings`.
+4. Verify post-install SQL suites (`linterHardening.sql`, `platformPostInstall.sql`, `paymentPostInstall.sql`) and `pre_production_synthetic_inventory.sql` (`0` `@algotech-qa.invalid` users, `0` synthetic financial rows, `5/5` immutability triggers enabled).
+5. Move all future dev/QA to isolated local Docker Supabase (`supabase_db_algotech-isolated-testing`).
 
 ### B. Backup & Recovery Plan
-- **Pre-Cutover Snapshot:** Immediately after applying `0001–0027` (and before any live traffic), dump `schema.sql`, `data.sql`, `roles.sql`, and `storage-buckets-and-policies.json` via `supabase db dump`, generate `SHA256SUMS.txt`, restrict local ACLs, and store an **encrypted off-device copy** (also do this for Gate 1 backup `C:\Users\Pramod\algotech-backups\hosted-xmcakbwypqgccwrghjqd-gate1-20261219-182018`).
-- **Ongoing Cadence:**
-  - **Free tier (no automated daily backups):** Weekly manual encrypted `supabase db dump` + pre-migration dump before every schema change (RPO up to 7 days unless automated off-site).
-  - **Pro tier (`$25/mo`):** Automated daily backups (7-day retention) + optional PITR add-on; still take pre-migration dumps and quarterly scratch restore drills.
-- **Restore Verification:** Periodically restore into an ephemeral local Postgres container (`BEGIN; ...` / scratch DB) — never overwrite Production directly without verifying checksums and schema parity first.
+- **Verified Pre-Conversion Snapshot (20 December 2026):** `C:\Users\Pramod\algotech-backups\hosted-xmcakbwypqgccwrghjqd-preprod-20261219-233441` passed `pyrage==1.3.0` age drill and isolated local scratch restore (`algotech_preprod_drill_20261219`, dropped after drill).
+- **Mandatory Post-Refund Off-Device Copy:** Capture and encrypt a fresh post-refund snapshot (`scripts/omegaPreviewBackup.py encrypt` + `verify` on retrieved copy) before executing synthetic cleanup.
+- **Ongoing Cadence (Free tier — `$0/mo`):** No automated daily backups or PITR. Run **weekly manual encrypted `supabase db dump`** + pre-migration dumps via `omegaPreviewBackup.py`, and quarterly scratch restore drills.
+- **Restore Verification:** Always restore into an ephemeral local Postgres container first — never overwrite Production directly without verifying checksums and schema parity.
 
 ---
 
 ## 4. Authentication & Authorization Configuration
 
-Configure on the **new Production Supabase project** (`Authentication → URL Configuration`, `Providers → Email`, `Auth → SMTP Settings`, `Auth → Rate Limits`):
+Configure on **`xmcakbwypqgccwrghjqd`** (`Authentication → URL Configuration`, `Providers → Email`, `Providers → Google`, `Auth → SMTP Settings`, `Auth → Rate Limits`) during conversion:
 - **Site URL:** `https://algotech-website.pages.dev`.
-- **Exact Redirect Allowlist (no wildcards):**
+- **Exact Redirect Allowlist (no wildcards; REMOVE Preview URLs at conversion):**
   - `https://algotech-website.pages.dev/client/dashboard`
   - `https://algotech-website.pages.dev/client/reset-password`
-
+  - `https://algotech-website.pages.dev/workspace`
+- **Google OAuth:** Web Client callback `https://xmcakbwypqgccwrghjqd.supabase.co/auth/v1/callback`; enable in Supabase Dashboard (`external.google: true`). Google OAuth never grants `admin` role.
 - **Email Confirmations:** `mailer_autoconfirm = false` (mandatory; `requireAuth` rejects unconfirmed accounts).
-- **Password Policy:** Minimum length **`8`** (aligned with frontend validation). Enable **Leaked Password Protection** if on Supabase Pro+.
+- **Password Policy:** Minimum length **`8`** (already aligned on `xmcakbwypqgccwrghjqd`). *Note:* Leaked Password Protection is unavailable on Supabase Free tier (Pro+ feature).
 - **MFA:** TOTP enabled (strongly recommended for all `admin` accounts).
 - **SMTP:** `smtp-relay.brevo.com:587`, Brevo SMTP credentials, provider-supported no-cost sender verified by controlled delivery.
 - **Rate Limits:** Keep `max_frequency >= 60s` per email and sensible hourly email cap (`30/hr` or Brevo plan limit).
@@ -159,7 +155,7 @@ Gate 3 verified controlled Preview delivery. The owner chose the current Pages h
 
 Reviewed [public/\_headers](../../public/_headers) against live Preview/Production responses:
 
-| Header | Current Live Production (`0b191f9`) | Candidate (`preview/algotech-platform` `_headers`) | Assessment |
+| Header | Current Live Production (`8fc35c5`) | Candidate (`preview/algotech-platform` `_headers`) | Assessment |
 | --- | --- | --- | --- |
 | `Strict-Transport-Security` | **MISSING (`null`)** | `max-age=31536000; includeSubDomains` | **Critical improvement on promotion.** |
 | `Content-Security-Policy` | **MISSING (`false`)** | Full strict CSP (`default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, `upgrade-insecure-requests`, scoped Supabase + Razorpay origins) | **Critical improvement on promotion.** |
@@ -208,7 +204,7 @@ Non-destructive read-only & controlled checks (zero unintended emails, zero real
 
 | Scenario | Immediate Action | Verified Anchor / Target | RTO |
 | --- | --- | --- | --- |
-| **Bad Frontend / Function Release** | **Cloudflare Dashboard → Pages → `algotech-website` → Deployments** → **Rollback** to last known-good deploy | **`9735fdcd-828a-40e1-8ae0-b78b97b5a3d4`** (`main` commit `0b191f9`) | < 2 minutes |
+| **Bad Frontend / Function Release** | **Cloudflare Dashboard → Pages → `algotech-website` → Deployments** → **Rollback** to last known-good deploy | **`aaa7e129-5609-403e-98ff-9b6c93121764`** (`main` commit `8fc35c5`) | < 2 minutes |
 | **Runaway / Misaddressed Outbound Emails** | Set `OUTBOUND_COMMUNICATIONS_PAUSED=true` in Production env vars + redeploy | Halts all Brevo API dispatches (`submit`, `invite`, `payment_email_outbox`) | < 3 minutes |
 | **Suspicious Live Payment / Recovery Issue** | Set `RAZORPAY_LIVE_RECOVERY_ENABLED=false`; if critical, blank `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` (forces `503 PAYMENT_NOT_CONFIGURED`) | Live checkout & recovery fail closed immediately without affecting public site | < 3 minutes |
 | **Webhook Secret Compromise** | Rotate secret in Razorpay Dashboard (Live) + the dedicated Production Worker `RAZORPAY_WEBHOOK_SECRET` | Coordinate the change with Razorpay, then verify retry delivery and ledger reconciliation | < 5 minutes |
@@ -222,7 +218,7 @@ Verified read-only on **19 December 2026** via `supabase projects list`:
 
 | Service | Current Account State | Free-Tier Limits | Production Fit & Constraints | Potential Cost (Requires Owner Approval) |
 | --- | --- | --- | --- | --- |
-| **Supabase** | Preview is active. Prior owner inventory reports two occupied Free slots. The connector sees Preview only. | Two active Free projects subject to Owner/Admin quota. Free projects can pause and require logical backup exports. | Confirm provider-eligible spare capacity within the zero-upfront constraint. Preserve Notesopedia and Preview. | Free only for this launch. |
+| **Supabase** | **Approved `$0/mo` conversion:** reuse existing `xmcakbwypqgccwrghjqd` as Production; future dev/QA moves to local Docker Supabase. `Notesopedia` (`txuyyazekegdiityhcwi`) remains untouched. | 7-day inactivity auto-pause; 500 MB DB / 1 GB Storage / 5 GB egress; no automated daily backups/PITR; no leaked-password protection. | **Zero additional cost.** Requires strict Preview unbinding, weekly manual encrypted `.tar.gz.age` off-device backups, inactivity monitoring & TOTP MFA. | **`$0/mo`** (Free tier; no paid plan approved) |
 | **Cloudflare Pages & Workers** | Active Free account (`algotech-website` Pages + `algotech-razorpay-webhook-preview` Worker) | Unlimited static requests/bandwidth; 100,000 Function/Worker requests/day; 500 builds/month; 10 ms CPU/req | **Strong fit for launch.** Add Cloudflare Pro only if WAF/bot features are later needed. | **\$0/mo** (Free tier) |
 | **Brevo** | Active Free account (`2/2` Gate 3 test emails delivered `<1s`) | **300 transactional emails/day**, custom-domain SPF/DKIM/DMARC supported | **Strong fit for early commercial launch.** Monitor daily quota if client volume grows. | **\$0/mo** (Free tier; paid starts only above 300/day) |
 | **Razorpay** | Test Mode active (`rzp_test_`), Live Mode NOT activated; Test-Mode refund currently blocked | No monthly fee | Standard per-transaction fee (~2% domestic + GST; varies by method/plan). Requires KYC, bank verification, and website approval. | **\$0/mo fixed**; per-transaction gateway fees on live revenue only |

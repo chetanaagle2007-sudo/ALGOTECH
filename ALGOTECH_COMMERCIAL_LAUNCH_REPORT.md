@@ -15,13 +15,14 @@
 ## What Is Ready Now
 - Redesigned dark-first public website (20 prerendered routes, 9 service lines covering web, mobile, desktop, custom software, AI/automation, cloud/APIs/data/security, 2 real independent projects: `Notsopedia` & `PDF Malware Analysis Toolkit`, enriched Quote brief with platform chips, preferred contact, business problem, and Privacy Policy consent).
 - Complete Client Portal & Admin Operating System (auth, MFA-ready, proposals, projects, milestones, private documents, threaded messaging, minor-unit invoices, PDFs, receipts, notifications, audit logs, email outbox monitoring).
-- Verified engineering suite: `tsc -b`, `eslint .`, `77/77` Node tests, `npm run build` + `test:static`, `0` `npm audit` vulnerabilities, `405/405` real headless Chrome route-widths (`0` findings), and 8 clean Preview/synthetic-fixture QA screenshots.
-- Verified Gates 1–3 on isolated hosted Supabase `xmcakbwypqgccwrghjqd` + Brevo (`2/2` delivered) + Gate 4 checkout/capture/live webhooks (`pay_UDwYEpkohXXvNC`, `RCPT-48ac684f-0280-414e-bdb1-1a2da9045e04`, `UDvWQF0J8A6KwC`).
+- Verified engineering suite: `tsc -b`, `eslint .`, **`81/81`** Node tests, `npm run build` + `test:static`, `0` `npm audit` vulnerabilities, `405/405` real headless Chrome route-widths (`0` findings), and 8 clean Preview/synthetic-fixture QA screenshots.
+- Verified Gates 1–3 on hosted Supabase `xmcakbwypqgccwrghjqd` + Brevo (`2/2` delivered) + Gate 4 checkout/capture/live webhooks (`pay_UDwYEpkohXXvNC`, `RCPT-48ac684f-0280-414e-bdb1-1a2da9045e04`, `UDvWQF0J8A6KwC`).
+- Prepared approved zero-cost (`$0/mo`) `xmcakbwypqgccwrghjqd` Production conversion plan ([docs/project-omega/30_XMC_PRODUCTION_CONVERSION_PLAN.md](docs/project-omega/30_XMC_PRODUCTION_CONVERSION_PLAN.md)), fresh pre-conversion backup (`hosted-xmcakbwypqgccwrghjqd-preprod-20261219-233441`) + `pyrage==1.3.0` age drill + scratch restore drill, and dry-run verified cleanup SQL (`ROLLBACK;`).
 
 ## Remaining External Blockers Before Commercial Launch GO
-1. **Razorpay Test-Mode Refund Block (Gate 4 — Provider Action):** Support Ticket `#22458275`; post-KYC API call still returns `HTTP 400 BAD_REQUEST_ERROR: "invalid request sent"`.
-2. **Production Supabase Capacity & Setup (Gate 5 — Owner Action):** Current Free account's 2/2 active slots are occupied (`Notesopedia` + `xmcakbwypqgccwrghjqd`); choose separate Free account (`$0/mo`) or Pro (`$25+/mo`).
-3. **Custom Domain, Brevo DNS Auth, Live Razorpay Keys & Legal Sign-Off (Gate 5 — Owner Action):** See [ALGOTECH_FINAL_OWNER_CHECKLIST.md](ALGOTECH_FINAL_OWNER_CHECKLIST.md).
+1. **Razorpay Test-Mode Refund Block (Gate 4 — Provider Action):** Support Ticket `#22458275` (expected response 22 Dec 2026 1:28 PM IST); post-KYC API call still returns `HTTP 400 BAD_REQUEST_ERROR: "invalid request sent"`.
+2. **Post-Refund Off-Device Backup & Conversion Approvals A/B (Gate 5 — Owner Action):** Approved zero-cost `xmcakbwypqgccwrghjqd` conversion (no new Supabase project, no paid plan, `Notesopedia` untouched) awaits refund closure, final off-device `.tar.gz.age` backup verification, Preview unbinding + Worker retirement, and cleanup approval (including demo enquiry `ec66910a` disposition).
+3. **Brevo Sender, Google OAuth, Live Razorpay Keys, `billing_settings` & Legal Sign-Off (Gate 5 — Owner Action):** See [ALGOTECH_FINAL_OWNER_CHECKLIST.md](ALGOTECH_FINAL_OWNER_CHECKLIST.md).
 
 ## Next Steps After Blockers Clear
 1. Present final release candidate SHA and rollback anchor (`8fc35c5` / `aaa7e129-5609-403e-98ff-9b6c93121764`).
