@@ -9,6 +9,11 @@ import {
   type PlatformEnv,
   type PlatformTestContext,
 } from '../../_lib/supabase.ts';
+import {
+  isSegregatedRecord,
+  loadSegregatedTestSets,
+  shouldIncludeArchivedTest,
+} from '../../_lib/testDataSegregation.ts';
 
 export async function onRequest(
   context: { request: Request; env: PlatformEnv } & PlatformTestContext,
@@ -42,11 +47,22 @@ export async function onRequest(
     return errorResponse(500, 'NOTIFICATIONS_LOAD_FAILED', 'Unable to load notifications.', correlationId);
   }
 
+  const includeArchived = shouldIncludeArchivedTest(context.request.url, auth.actor.role);
+  const segregated = !includeArchived ? await loadSegregatedTestSets(auth.adminClient) : null;
+
+  const notifications = segregated
+    ? (data ?? []).filter((n: { id?: unknown }) => !isSegregatedRecord('notification', n.id, segregated))
+    : (data ?? []);
+  const segregatedUnreadInList = segregated
+    ? (data ?? []).filter((n: { id?: unknown; read_at?: unknown }) => isSegregatedRecord('notification', n.id, segregated) && !n.read_at).length
+    : 0;
+  const adjustedUnread = Math.max(0, (unreadCount ?? 0) - segregatedUnreadInList);
+
   return jsonResponse(
     {
       ok: true,
-      notifications: data ?? [],
-      unreadCount: unreadCount ?? 0,
+      notifications,
+      unreadCount: adjustedUnread,
     },
     200,
     correlationId,

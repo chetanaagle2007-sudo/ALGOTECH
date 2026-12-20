@@ -1,5 +1,11 @@
 import { hasRazorpayCheckoutConfig } from '../../_lib/razorpay.ts';
 import {
+  isSegregatedRecord,
+  isSegregatedUser,
+  loadSegregatedTestSets,
+  shouldIncludeArchivedTest,
+} from '../../_lib/testDataSegregation.ts';
+import {
   errorResponse,
   generateCorrelationId,
   getPaginationParams,
@@ -43,11 +49,24 @@ export async function onRequest(
     return errorResponse(500, 'INVOICES_LOAD_FAILED', 'Unable to load invoices.', correlationId);
   }
 
+  const includeArchived = shouldIncludeArchivedTest(context.request.url, auth.actor.role);
+  const segregated = !includeArchived && auth.actor.role === 'admin'
+    ? await loadSegregatedTestSets(auth.adminClient)
+    : null;
+
+  const filtered = segregated
+    ? (invoices ?? []).filter(
+        (inv: { id?: unknown; client_id?: unknown }) =>
+          !isSegregatedRecord('invoice', inv.id, segregated) &&
+          !isSegregatedUser(inv.client_id, null, segregated),
+      )
+    : (invoices ?? []);
+
   return jsonResponse(
     {
       ok: true,
-      invoices: invoices ?? [],
-      total: count ?? 0,
+      invoices: filtered,
+      total: segregated ? filtered.length : (count ?? 0),
       razorpayConfigured: hasRazorpayCheckoutConfig(context.env),
     },
     200,

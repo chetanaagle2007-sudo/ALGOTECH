@@ -13,6 +13,11 @@ import {
   type PlatformEnv,
   type PlatformTestContext,
 } from '../../_lib/supabase.ts';
+import {
+  isSegregatedUser,
+  loadSegregatedTestSets,
+  shouldIncludeArchivedTest,
+} from '../../_lib/testDataSegregation.ts';
 
 export async function onRequest(
   context: { request: Request; env: PlatformEnv } & PlatformTestContext,
@@ -48,12 +53,25 @@ export async function onRequest(
       roleMap.set(String((r as { user_id: string }).user_id), String((r as { role: string }).role));
     }
 
-    const enriched = (profiles ?? []).map((p) => ({
-      ...(p as Record<string, unknown>),
-      role: roleMap.get(String((p as { id: string }).id)) || 'client',
-    }));
+    const includeArchived = shouldIncludeArchivedTest(context.request.url, auth.actor.role);
+    const segregated = !includeArchived ? await loadSegregatedTestSets(auth.adminClient) : null;
 
-    return jsonResponse({ ok: true, clients: enriched, total: count ?? 0 }, 200, correlationId);
+    const enriched = (profiles ?? [])
+      .filter((p) => {
+        if (!segregated) return true;
+        const row = p as { id?: unknown; email?: unknown };
+        return !isSegregatedUser(row.id, row.email, segregated);
+      })
+      .map((p) => ({
+        ...(p as Record<string, unknown>),
+        role: roleMap.get(String((p as { id: string }).id)) || 'client',
+      }));
+
+    return jsonResponse(
+      { ok: true, clients: enriched, total: segregated ? enriched.length : (count ?? 0) },
+      200,
+      correlationId,
+    );
   }
 
   const bodyRes = await parseJsonBody<{

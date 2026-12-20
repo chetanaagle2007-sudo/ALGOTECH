@@ -17,6 +17,12 @@ import { stripWrappingQuotes } from '../emailService.ts';
 import { sendContactEnquiry, sendQuoteEnquiry } from '../emailNotifications.ts';
 import { paymentEmailOutcome } from '../../_lib/paymentEmailOutbox.ts';
 import { requestClientInvitation } from '../../_lib/clientInvitation.ts';
+import {
+  isSegregatedRecord,
+  isSegregatedUser,
+  loadSegregatedTestSets,
+  shouldIncludeArchivedTest,
+} from '../../_lib/testDataSegregation.ts';
 
 export async function onRequest(
   context: { request: Request; env: PlatformEnv } & PlatformTestContext,
@@ -74,12 +80,17 @@ export async function onRequest(
 
   if (method === 'GET') {
     const { limit, offset } = getPaginationParams(context.request.url);
+    const includeArchived = shouldIncludeArchivedTest(context.request.url, auth.actor.role);
+    const segregated = !includeArchived ? await loadSegregatedTestSets(auth.adminClient) : null;
     if (new URL(context.request.url).searchParams.get('view') === 'email-outbox') {
       const { data, error } = await auth.adminClient.from('enquiry_email_outbox')
         .select('enquiry_id,queued_at,claimed_at,attempts,next_attempt_at,review_required,accepted_at,provider_message_id')
         .order('queued_at', { ascending: false }).order('enquiry_id').range(offset, offset + limit - 1);
       if (error) return errorResponse(500, 'ENQUIRY_EMAIL_LOAD_FAILED', 'Unable to load enquiry delivery records.', correlationId);
-      return jsonResponse({ ok: true, deliveries: data ?? [] }, 200, correlationId);
+      const deliveries = segregated
+        ? (data ?? []).filter((d: { enquiry_id?: unknown }) => !isSegregatedRecord('enquiry', d.enquiry_id, segregated))
+        : (data ?? []);
+      return jsonResponse({ ok: true, deliveries }, 200, correlationId);
     }
     const { data, error, count } = await auth.adminClient
       .from('enquiries')
@@ -92,7 +103,19 @@ export async function onRequest(
       return errorResponse(500, 'ENQUIRIES_LOAD_FAILED', 'Unable to load enquiries.', correlationId);
     }
 
-    return jsonResponse({ ok: true, enquiries: data ?? [], total: count ?? 0 }, 200, correlationId);
+    const enquiries = segregated
+      ? (data ?? []).filter(
+          (e: { id?: unknown; client_id?: unknown; email?: unknown }) =>
+            !isSegregatedRecord('enquiry', e.id, segregated) &&
+            !isSegregatedUser(e.client_id, e.email, segregated),
+        )
+      : (data ?? []);
+
+    return jsonResponse(
+      { ok: true, enquiries, total: segregated ? enquiries.length : (count ?? 0) },
+      200,
+      correlationId,
+    );
   }
 
   const bodyRes = await parseJsonBody<{

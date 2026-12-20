@@ -1,6 +1,8 @@
 # Final owner checklist
 
-Razorpay KYC is confirmed. Ticket **#22458275** is active after follow-up on limited account access and the Test Mode refund failure. Expected response is **22 December 2026 at 1:28 PM IST**. Gate 4 remains partial, Gate 5 awaits Production verification, and commercial launch is NO-GO.
+> **Canonical Consolidated Checklist:** See [ALGOTECH_FINAL_OWNER_CHECKLIST.md](../../ALGOTECH_FINAL_OWNER_CHECKLIST.md) for the single authoritative 5-step execution checklist.
+
+Razorpay KYC is confirmed. Ticket **#22458275** remains open (`refunds: 0`, `settlements: 0`, expected response **22 December 2026 at 1:28 PM IST**). Migration `0028_production_test_data_segregation.sql` and Preservation-First cutover are prepared and locally proven (zero financial/audit deletions). Commercial launch remains **NO-GO** until Steps 1–5 in [ALGOTECH_FINAL_OWNER_CHECKLIST.md](../../ALGOTECH_FINAL_OWNER_CHECKLIST.md) close.
 
 | Decision or dependency | Where and exact action | Cost and evidence |
 | --- | --- | --- |

@@ -16,6 +16,12 @@ import {
   type PlatformEnv,
   type PlatformTestContext,
 } from '../../_lib/supabase.ts';
+import {
+  isSegregatedRecord,
+  isSegregatedUser,
+  loadSegregatedTestSets,
+  shouldIncludeArchivedTest,
+} from '../../_lib/testDataSegregation.ts';
 
 
 export async function onRequest(
@@ -105,10 +111,23 @@ export async function onRequest(
       }));
     }
 
+    const includeArchived = shouldIncludeArchivedTest(context.request.url, actor.role);
+    const segregated = !includeArchived && actor.role === 'admin'
+      ? await loadSegregatedTestSets(adminClient)
+      : null;
+
+    const visibleConversations = segregated
+      ? (conversations ?? []).filter(
+          (c: { id?: unknown; client_id?: unknown }) =>
+            !isSegregatedRecord('conversation', c.id, segregated) &&
+            !isSegregatedUser(c.client_id, null, segregated),
+        )
+      : (conversations ?? []);
+
     return jsonResponse(
       {
         ok: true,
-        conversations: conversations ?? [],
+        conversations: visibleConversations,
         messages,
       },
       200,

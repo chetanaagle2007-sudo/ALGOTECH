@@ -13,6 +13,12 @@ import { providerId } from '../../_lib/paymentReconciliation.ts';
 import { dispatchPaymentEmail } from '../../_lib/paymentEmailOutbox.ts';
 import { fetchRazorpayPayment, hasRazorpayCheckoutConfig, resolveRazorpayRecoveryCredentials } from '../../_lib/razorpay.ts';
 import {
+  isSegregatedRecord,
+  isSegregatedUser,
+  loadSegregatedTestSets,
+  shouldIncludeArchivedTest,
+} from '../../_lib/testDataSegregation.ts';
+import {
   requireAuth,
   type PlatformEnv,
   type PlatformTestContext,
@@ -92,12 +98,17 @@ export async function onRequest(
 
   const { limit, offset } = getPaginationParams(context.request.url);
   const view = new URL(context.request.url).searchParams.get('view');
+  const includeArchived = shouldIncludeArchivedTest(context.request.url, auth.actor.role);
+  const segregated = !includeArchived ? await loadSegregatedTestSets(auth.adminClient) : null;
   if (view === 'email-outbox') {
     const { data, error } = await auth.adminClient.from('payment_email_outbox')
       .select('payment_id,created_at,delivered_at,attempts,claimed_at,next_attempt_at,review_required,provider_message_id')
       .order('created_at', { ascending: false }).order('payment_id').range(offset, offset + limit - 1);
     if (error) return errorResponse(500, 'PAYMENT_EMAIL_LOAD_FAILED', 'Unable to load payment email delivery records.', correlationId);
-    return jsonResponse({ ok: true, deliveries: data ?? [] }, 200, correlationId);
+    const deliveries = segregated
+      ? (data ?? []).filter((d: { payment_id?: unknown }) => !isSegregatedRecord('payment', d.payment_id, segregated))
+      : (data ?? []);
+    return jsonResponse({ ok: true, deliveries }, 200, correlationId);
   }
   if (view === 'unresolved') {
     const { data, error } = await auth.adminClient.from('payments')
@@ -105,7 +116,14 @@ export async function onRequest(
       .eq('provider', 'razorpay').in('status', ['pending', 'created', 'authorized', 'failed'])
       .order('created_at').order('id').range(offset, offset + limit - 1);
     if (error) return errorResponse(500, 'PAYMENTS_LOAD_FAILED', 'Unable to load unresolved reservations.', correlationId);
-    return jsonResponse({ ok: true, reservations: data ?? [] }, 200, correlationId);
+    const reservations = segregated
+      ? (data ?? []).filter(
+          (p: { id?: unknown; invoice_id?: unknown }) =>
+            !isSegregatedRecord('payment', p.id, segregated) &&
+            !isSegregatedRecord('invoice', p.invoice_id, segregated),
+        )
+      : (data ?? []);
+    return jsonResponse({ ok: true, reservations }, 200, correlationId);
   }
   const [{ data: payments, error }, { data: events }, { data: refunds }] = await Promise.all([
     auth.adminClient
@@ -129,12 +147,37 @@ export async function onRequest(
     return errorResponse(500, 'PAYMENTS_LOAD_FAILED', 'Unable to load payment records.', correlationId);
   }
 
+  const visiblePayments = segregated
+    ? (payments ?? []).filter(
+        (p: { id?: unknown; invoice_id?: unknown; client_id?: unknown }) =>
+          !isSegregatedRecord('payment', p.id, segregated) &&
+          !isSegregatedRecord('invoice', p.invoice_id, segregated) &&
+          !isSegregatedUser(p.client_id, null, segregated),
+      )
+    : (payments ?? []);
+  const visibleEvents = segregated
+    ? (events ?? []).filter(
+        (e: { id?: unknown; payment_id?: unknown; invoice_id?: unknown }) =>
+          !isSegregatedRecord('payment_event', e.id, segregated) &&
+          !isSegregatedRecord('payment', e.payment_id, segregated) &&
+          !isSegregatedRecord('invoice', e.invoice_id, segregated),
+      )
+    : (events ?? []);
+  const visibleRefunds = segregated
+    ? (refunds ?? []).filter(
+        (r: { id?: unknown; payment_id?: unknown; invoice_id?: unknown }) =>
+          !isSegregatedRecord('refund', r.id, segregated) &&
+          !isSegregatedRecord('payment', r.payment_id, segregated) &&
+          !isSegregatedRecord('invoice', r.invoice_id, segregated),
+      )
+    : (refunds ?? []);
+
   return jsonResponse(
     {
       ok: true,
-      payments: payments ?? [],
-      events: events ?? [],
-      refunds: refunds ?? [],
+      payments: visiblePayments,
+      events: visibleEvents,
+      refunds: visibleRefunds,
       razorpayConfigured: hasRazorpayCheckoutConfig(context.env),
       webhookConfigured: Boolean(stripWrappingQuotes(context.env.RAZORPAY_WEBHOOK_SECRET)),
     },

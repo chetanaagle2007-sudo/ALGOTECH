@@ -9,6 +9,12 @@ import {
   type PlatformEnv,
   type PlatformTestContext,
 } from '../../_lib/supabase.ts';
+import {
+  isSegregatedRecord,
+  isSegregatedUser,
+  loadSegregatedTestSets,
+  shouldIncludeArchivedTest,
+} from '../../_lib/testDataSegregation.ts';
 
 export async function onRequest(
   context: { request: Request; env: PlatformEnv } & PlatformTestContext,
@@ -34,5 +40,16 @@ export async function onRequest(
     return errorResponse(500, 'AUDIT_LOAD_FAILED', 'Unable to load audit logs.', correlationId);
   }
 
-  return jsonResponse({ ok: true, logs: data ?? [], total: count ?? 0 }, 200, correlationId);
+  const includeArchived = shouldIncludeArchivedTest(context.request.url, auth.actor.role);
+  const segregated = !includeArchived ? await loadSegregatedTestSets(auth.adminClient) : null;
+
+  const logs = segregated
+    ? (data ?? []).filter(
+        (l: { id?: unknown; actor_user_id?: unknown }) =>
+          !isSegregatedRecord('audit_log', l.id, segregated) &&
+          !isSegregatedUser(l.actor_user_id, null, segregated),
+      )
+    : (data ?? []);
+
+  return jsonResponse({ ok: true, logs, total: segregated ? logs.length : (count ?? 0) }, 200, correlationId);
 }

@@ -56,11 +56,13 @@ Verified read-only via [pre_production_synthetic_inventory.sql](../../supabase/s
 
 ### 4. Reviewed Conversion Cutover Procedure *(Preservation-First Recommended)*
 Per owner direction, **do NOT permanently delete immutable financial or audit records merely to obtain an empty Production database**:
-- **Option 1 — Preservation-First Cutover (RECOMMENDED):** [pre_production_preservation_cutover_preview_only.sql](../../supabase/scripts/pre_production_preservation_cutover_preview_only.sql) (defaults strictly to `ROLLBACK;`).
+- **Option 1 — Preservation-First Cutover (RECOMMENDED):** Apply reviewed forward-only migration [0028_production_test_data_segregation.sql](../../supabase/migrations/0028_production_test_data_segregation.sql) (`public.production_segregated_entities` + `admin_operational_overview()` / `claim_*_email()` / admin fan-out guards) and then run [pre_production_preservation_cutover_preview_only.sql](../../supabase/scripts/pre_production_preservation_cutover_preview_only.sql) (defaults strictly to `ROLLBACK;`, dry-run proven `PRESERVATION_SEGREGATION_DRY_RUN_OK`).
   - **Zero immutability triggers disabled** (`5/5` stay `tgenabled = 'O'` continuously).
-  - **Preserves** all `invoices`, `payments`, `payment_events`, `refunds`, and `admin_audit_logs` intact as permanent auditable history.
+  - **Preserves** all `invoices`, `payments`, `payment_events`, `refunds`, and `admin_audit_logs` intact as permanent auditable history while **segregating** them from live revenue, outstanding balances, admin counters, notifications, and email outboxes.
   - Permanently **bans** the 3 synthetic `@algotech-qa.invalid` accounts (`banned_until = 'infinity'`) and clears their active sessions/refresh tokens.
   - Removes only queued synthetic `payment_email_outbox` (`48ac684f`) (plus optional demo enquiry `ec66910a` outbox after owner choice) so enabling outbound dispatch never emails test recipients.
+  - Backend APIs filter segregated entities by default; verified admins can inspect archived evidence explicitly via `?includeArchivedTest=true` (clients never see archived records).
+  - **Consolidated Owner Checklist:** [ALGOTECH_FINAL_OWNER_CHECKLIST.md](../../ALGOTECH_FINAL_OWNER_CHECKLIST.md).
 - **Option 2 — Full Archive + Synthetic Cleanup (Alternative):** [reviewed_synthetic_cleanup_preview_only.sql](../../supabase/scripts/reviewed_synthetic_cleanup_preview_only.sql) (defaults strictly to `ROLLBACK;`, dry-run verified `CLEANUP_DRY_RUN_ASSERTIONS_OK`). Use **only** if owner explicitly authorizes deleting synthetic records after verifying a permanent off-device `.tar.gz.age` archive containing all historical rows.
 - **Execution rule:** Execute against hosted `xmcakbwypqgccwrghjqd` **only** after Steps 1, 2 (off-device `.age` copy verified), and explicit written owner Approval B. Immediately re-run `pre_production_synthetic_inventory.sql` and `tests/linterHardening.sql`.
 

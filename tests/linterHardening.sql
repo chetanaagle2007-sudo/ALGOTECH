@@ -39,8 +39,8 @@ begin
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind in ('r', 'p');
 
-  if v_total_tables <> 33 or v_forced_rls <> 33 then
-    raise exception 'Expected 33/33 forced RLS tables, found %/%', v_forced_rls, v_total_tables;
+  if v_total_tables < 33 or v_forced_rls <> v_total_tables then
+    raise exception 'Expected all public tables (>=33) to have forced RLS, found %/%', v_forced_rls, v_total_tables;
   end if;
 
   select (
