@@ -27,7 +27,7 @@ export interface AuthContextValue {
   refreshProfile: () => Promise<void>;
   refreshNotificationsCount: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  signInWithGoogle: () => Promise<{ error: string | null }>;
+  signInWithGoogle: (intent?: 'client' | 'admin') => Promise<{ error: string | null }>;
   signUp: (params: {
     email: string;
     password: string;

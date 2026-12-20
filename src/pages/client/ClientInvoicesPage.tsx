@@ -194,14 +194,49 @@ export default function ClientInvoicesPage() {
         )}
 
         {statusNotice && (
-          <SurfaceCard className="mb-6 border-[#10B981]/35 bg-[#10B981]/10 p-4 text-xs text-[#F8FAFC]">
+          <SurfaceCard className="mb-6 border-emerald/35 bg-emerald/10 p-4 text-xs text-ink">
             <p role="status">{statusNotice}</p>
           </SurfaceCard>
         )}
 
+        {!loading && !loadError && invoices.length > 0 && (() => {
+          const totalsByCurrency = invoices.reduce<Record<string, { total: number; paid: number; due: number }>>((acc, inv) => {
+            const curr = inv.currency || 'INR';
+            const prev = acc[curr] ?? { total: 0, paid: 0, due: 0 };
+            prev.total += inv.total_minor;
+            prev.paid += inv.paid_minor;
+            prev.due += Math.max(0, inv.total_minor - inv.paid_minor);
+            acc[curr] = prev;
+            return acc;
+          }, {});
+          const entries = Object.entries(totalsByCurrency);
+          return (
+            <div className="studio-metric-strip mb-6 grid-cols-1 sm:grid-cols-3" aria-label="Invoice totals summary">
+              <div className="min-w-0 bg-panel p-4 sm:p-5">
+                <p className="text-xs font-medium text-slate-muted">Total Billed</p>
+                <div className="mt-2 space-y-1 font-display text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                  {entries.map(([curr, vals]) => <p key={curr}>{formatMinorCurrency(vals.total, curr)}</p>)}
+                </div>
+              </div>
+              <div className="min-w-0 bg-panel p-4 sm:p-5">
+                <p className="text-xs font-medium text-slate-muted">Verified Paid</p>
+                <div className="mt-2 space-y-1 font-display text-2xl font-semibold tracking-tight text-emerald-bright tabular-nums">
+                  {entries.map(([curr, vals]) => <p key={curr}>{formatMinorCurrency(vals.paid, curr)}</p>)}
+                </div>
+              </div>
+              <div className="min-w-0 bg-panel p-4 sm:p-5">
+                <p className="text-xs font-medium text-slate-muted">Balance Due</p>
+                <div className="mt-2 space-y-1 font-display text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                  {entries.map(([curr, vals]) => <p key={curr}>{formatMinorCurrency(vals.due, curr)}</p>)}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
         <SurfaceCard>
           {loading ? (
-            <p className="py-10 text-center text-sm text-[#94A3B8]">Loading invoices...</p>
+            <p className="py-10 text-center text-sm text-slate-muted">Loading invoices...</p>
           ) : loadError ? (
             <div className="space-y-3 py-6">
               <p role="alert">We couldn’t load your invoices.</p>
@@ -209,8 +244,8 @@ export default function ClientInvoicesPage() {
             </div>
           ) : invoices.length === 0 ? (
             <div className="py-12 text-center">
-              <Receipt className="mx-auto h-8 w-8 text-[#94A3B8]" aria-hidden="true" />
-              <p className="mt-3 text-sm text-[#94A3B8]">No invoices have been issued to your account yet.</p>
+              <Receipt className="mx-auto h-8 w-8 text-slate-muted" aria-hidden="true" />
+              <p className="mt-3 text-sm text-slate-muted">No invoices have been issued to your account yet.</p>
             </div>
           ) : (
             <>
@@ -236,7 +271,7 @@ export default function ClientInvoicesPage() {
             </ul>
             <ScrollableTable label="Client invoices and actions" className="hidden md:block">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#1E293B] text-xs uppercase text-[#94A3B8]">
+                <thead className="border-b border-line text-xs uppercase text-slate-muted">
                   <tr>
                     <th className="py-3 pr-4">Invoice</th>
                     <th className="py-3 pr-4">Total</th>
@@ -246,22 +281,22 @@ export default function ClientInvoicesPage() {
                     <th className="py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1E293B]">
+                <tbody className="divide-y divide-line">
                   {invoices.map((inv) => {
                     const remaining = Math.max(0, inv.total_minor - inv.paid_minor);
                     return (
                       <tr key={inv.id}>
-                        <td className="py-4 pr-4 font-mono text-xs font-semibold text-[#F8FAFC]">
+                        <td className="py-4 pr-4 font-mono text-xs font-semibold text-ink">
                           {inv.invoice_number}
-                          <span className="ml-2 text-[#94A3B8] uppercase">({inv.invoice_kind})</span>
+                          <span className="ml-2 text-slate-muted uppercase">({inv.invoice_kind})</span>
                         </td>
-                        <td className="py-4 pr-4 font-mono text-xs text-[#F8FAFC]">
+                        <td className="py-4 pr-4 font-mono text-xs text-ink">
                           {formatMinorCurrency(inv.total_minor, inv.currency)}
                         </td>
-                        <td className="py-4 pr-4 font-mono text-xs text-[#34D399]">
+                        <td className="py-4 pr-4 font-mono text-xs text-emerald-bright">
                           {formatMinorCurrency(remaining, inv.currency)}
                         </td>
-                        <td className="py-4 pr-4 text-xs text-[#94A3B8]">{inv.due_date}</td>
+                        <td className="py-4 pr-4 text-xs text-slate-muted">{inv.due_date}</td>
                         <td className="py-4 pr-4">
                           <StatusBadge status={inv.status} />
                         </td>

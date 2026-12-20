@@ -52,8 +52,8 @@ export default function ProjectsPage() {
                   className={cn(
                     'min-h-[44px] cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition-colors',
                     isSelected
-                      ? 'border-[#34D399]/50 bg-[#10B981]/15 text-[#34D399]'
-                      : 'border-[#1E293B] bg-[#101827] text-[#94A3B8] hover:border-[#334155] hover:text-[#F8FAFC]',
+                      ? 'border-emerald-bright/50 bg-emerald/15 text-emerald-bright'
+                      : 'border-line bg-navy text-slate-muted hover:border-line-strong hover:text-ink',
                   )}
                 >
                   {category}
@@ -63,7 +63,7 @@ export default function ProjectsPage() {
           </div>
       </PublicIntro>
 
-      <section className="bg-[#090B10]">
+      <section className="bg-obsidian">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid grid-cols-1 gap-8">
             {filteredProjects.map((project) => (
@@ -86,11 +86,11 @@ export default function ProjectsPage() {
                   </span>
                 </div>
 
-                <h2 className="mt-3 font-display text-2xl font-bold text-[#F8FAFC]">{project.name}</h2>
+                <h2 className="mt-3 font-display text-2xl font-bold text-ink">{project.name}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-muted">{project.challenge}</p>
                 {project.liveNote && <p className="mt-2 text-sm text-slate-muted">{project.liveNote}</p>}
 
-                <ul className="mt-4 space-y-2 text-xs text-[#94A3B8]">
+                <ul className="mt-4 space-y-2 text-xs text-slate-muted">
                   {project.architectureHighlights.slice(0, 3).map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#10B981]" aria-hidden="true" />
@@ -103,19 +103,19 @@ export default function ProjectsPage() {
                   {project.technologies.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-md border border-[#1E293B] bg-[#090B10] px-2.5 py-1 font-mono text-xs text-[#F8FAFC]"
+                      className="rounded-md border border-line bg-obsidian px-2.5 py-1 font-mono text-xs text-ink"
                     >
                       {tech}
                     </span>
                   ))}
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#1E293B] pt-4">
+                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4">
                   <button
                     type="button"
                     data-project-details
                     onClick={() => setSelectedProject(project)}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#10B981]/40 bg-[#10B981]/12 px-4 py-2 text-sm font-semibold text-[#34D399] transition-colors hover:bg-[#10B981]/20"
+                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-emerald/40 bg-emerald/12 px-4 py-2 text-sm font-semibold text-emerald-bright transition-colors hover:bg-emerald/20"
                   >
                     Read the case study
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -128,14 +128,14 @@ export default function ProjectsPage() {
             ))}
           </div>
 
-          <SurfaceCard className="mt-12 flex flex-col items-start justify-between gap-6 border-[#1E293B] bg-[#101827]/70 sm:flex-row sm:items-center">
+          <SurfaceCard className="mt-12 flex flex-col items-start justify-between gap-6 border-line bg-navy/70 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#34D399]" aria-hidden="true" />
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-emerald-bright" aria-hidden="true" />
               <div>
-                <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
+                <h2 className="font-display text-lg font-semibold text-ink">
                   Want a live technical walkthrough?
                 </h2>
-                <p className="mt-1 text-sm text-[#94A3B8]">
+                <p className="mt-1 text-sm text-slate-muted">
                   Request a guided demo of our architecture, code quality practices, or discuss how we can build your product.
                 </p>
               </div>

@@ -58,7 +58,7 @@ export default function ServiceDetailPage() {
           <aside className="architecture-grid studio-top-accent overflow-hidden rounded-xl border border-line p-6 sm:p-7">
             <ServiceIcon name={service.iconName} className="size-8 text-emerald-bright" />
             <h2 className="mt-4 font-display text-2xl font-semibold text-ink">What we can build</h2>
-            <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-[#0c141f] px-4 text-sm text-ink">
+            <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-canvas px-4 text-sm text-ink">
               {service.offerings.map((offering) => (
                 <li className="flex items-center gap-2.5 py-3" key={offering}>
                   <CheckCircle2 className="size-4 shrink-0 text-emerald" aria-hidden="true" />
@@ -95,7 +95,7 @@ export default function ServiceDetailPage() {
           </section>
         </div>
 
-        <section aria-labelledby="delivery-stages-heading" className="rounded-xl border border-line bg-[#0d1522] p-6 sm:p-8">
+        <section aria-labelledby="delivery-stages-heading" className="rounded-xl border border-line bg-panel p-6 sm:p-8">
           <h2 id="delivery-stages-heading" className="font-display text-2xl font-semibold text-ink">Typical delivery stages</h2>
           <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {service.deliveryStages.map((stage, index) => (
@@ -123,7 +123,7 @@ export default function ServiceDetailPage() {
           <SurfaceCard>
             <h2 className="font-display text-lg font-semibold text-ink">Support &amp; handover assumptions</h2>
             <p className="mt-4 text-sm leading-relaxed text-slate-muted">{service.supportAssumptions}</p>
-            <p className="mt-4 rounded-lg border border-line bg-[#0b111b] px-3.5 py-2.5 text-xs text-slate-muted">
+            <p className="mt-4 rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-xs text-slate-muted">
               Exact deliverables, acceptance criteria, third-party costs, and support terms are agreed inside your versioned proposal before work begins.
             </p>
           </SurfaceCard>

@@ -54,14 +54,15 @@ Verified read-only via [pre_production_synthetic_inventory.sql](../../supabase/s
 
 *(All `payment_events` / refund audit records remain permanently preserved inside the verified off-device `.tar.gz.age` pre-conversion archive.)*
 
-### 4. Reviewed Synthetic-Data Cleanup Procedure
-- **Script:** [reviewed_synthetic_cleanup_preview_only.sql](../../supabase/scripts/reviewed_synthetic_cleanup_preview_only.sql) (defaults strictly to **`ROLLBACK;`**).
-- **Dry-run verified** on `algotech_preprod_drill_20261219` (local Docker PG `17.11`):
-  - Guard checks verified owner admin present, `0` unexpected users, `0` Storage objects.
-  - Temporarily disabled only the 5 named immutability triggers (`trg_payment_events_immutable`, `trg_project_activity_immutable`, `trg_proposal_acceptances_immutable`, `trg_proposals_protect_accepted`, `trg_admin_audit_logs_immutable`) inside the single transaction, deleted strictly in FK child-to-parent order, immediately re-enabled all 5 triggers.
-  - Result: **`CLEANUP_DRY_RUN_ASSERTIONS_OK: Owner baseline intact, 5/5 immutability triggers enabled, 33/33 forced RLS, 0 synthetic rows remaining.`**
-  - Verified row counts **100% unchanged** after `ROLLBACK;`.
-- **Execution rule:** Execute against hosted `xmcakbwypqgccwrghjqd` **only** after Steps 1, 2 (off-device `.age` copy verified), and explicit written owner Approval B (including explicit choice A/B for demo enquiry `ec66910a`), immediately followed by re-running `pre_production_synthetic_inventory.sql` and `tests/linterHardening.sql`.
+### 4. Reviewed Conversion Cutover Procedure *(Preservation-First Recommended)*
+Per owner direction, **do NOT permanently delete immutable financial or audit records merely to obtain an empty Production database**:
+- **Option 1 — Preservation-First Cutover (RECOMMENDED):** [pre_production_preservation_cutover_preview_only.sql](../../supabase/scripts/pre_production_preservation_cutover_preview_only.sql) (defaults strictly to `ROLLBACK;`).
+  - **Zero immutability triggers disabled** (`5/5` stay `tgenabled = 'O'` continuously).
+  - **Preserves** all `invoices`, `payments`, `payment_events`, `refunds`, and `admin_audit_logs` intact as permanent auditable history.
+  - Permanently **bans** the 3 synthetic `@algotech-qa.invalid` accounts (`banned_until = 'infinity'`) and clears their active sessions/refresh tokens.
+  - Removes only queued synthetic `payment_email_outbox` (`48ac684f`) (plus optional demo enquiry `ec66910a` outbox after owner choice) so enabling outbound dispatch never emails test recipients.
+- **Option 2 — Full Archive + Synthetic Cleanup (Alternative):** [reviewed_synthetic_cleanup_preview_only.sql](../../supabase/scripts/reviewed_synthetic_cleanup_preview_only.sql) (defaults strictly to `ROLLBACK;`, dry-run verified `CLEANUP_DRY_RUN_ASSERTIONS_OK`). Use **only** if owner explicitly authorizes deleting synthetic records after verifying a permanent off-device `.tar.gz.age` archive containing all historical rows.
+- **Execution rule:** Execute against hosted `xmcakbwypqgccwrghjqd` **only** after Steps 1, 2 (off-device `.age` copy verified), and explicit written owner Approval B. Immediately re-run `pre_production_synthetic_inventory.sql` and `tests/linterHardening.sql`.
 
 ### 5. Move Future Development & Testing to Isolated Local Supabase
 - All future feature dev, schema migrations, Playwright/Chrome QA, and payment regression tests run exclusively against local Docker Supabase (`supabase_db_algotech-isolated-testing`, `supabase start` / `supabase db reset`, local `.dev.vars` keys).
@@ -121,8 +122,17 @@ In **`xmcakbwypqgccwrghjqd` → Authentication** and **Google Cloud Console**:
 | Gate | Required Owner Approval | Prerequisite |
 | --- | --- | --- |
 | **Approval A** | Confirm post-refund encrypted off-device `.tar.gz.age` backup retrieved & verified | Step 1 closed (`rfnd_...` reconciled) + Step 2 off-device verify |
-| **Approval B** | Authorize Preview unbinding, Worker/webhook retirement & synthetic cleanup commit (plus choice A/B for `ec66910a`) | Approval A complete |
+| **Approval B** | Authorize Preview unbinding, Worker/webhook retirement & **Preservation-First cutover** (plus choice delete vs suppress outbox for `ec66910a`) | Approval A complete |
 | **Approval C (GO)** | Authorize `preview/algotech-platform` → `main` Production deployment & staged outbound/Live Mode enablement | Approvals A & B + Steps 7–10 owner config complete |
+
+### Exact Production & Local Isolation Configuration Matrix
+| Layer | Local Dev & QA (`supabase_db_algotech-isolated-testing`) | Cloudflare Preview (After Conversion) | Cloudflare Production (`algotech-website.pages.dev`) |
+| --- | --- | --- | --- |
+| **Supabase URL** | `http://127.0.0.1:54321` (`.dev.vars` local only) | **UNSET** (`503` fail-closed) | `https://xmcakbwypqgccwrghjqd.supabase.co` |
+| **Google OAuth Callback** | Disabled locally (email/password + Mailpit `:54324`) | **Removed** from hosted Auth redirects | `https://xmcakbwypqgccwrghjqd.supabase.co/auth/v1/callback` + `/workspace`, `/client/dashboard`, `/client/reset-password` |
+| **Recovery Email Template** | Local Mailpit verification | N/A | Hosted `xmcakbwypqgccwrghjqd` updated from [recovery.html](../../supabase/templates/recovery.html) (`subject: "Reset Your ALGOTECH Password"`) |
+| **Brevo SMTP / API** | Disabled (Mailpit captures mail) | `OUTBOUND_COMMUNICATIONS_PAUSED=true` | `smtp-relay.brevo.com:587` (`ALGOTECH`, `chetanaagle2007@gmail.com`), paused initially |
+| **Razorpay Keys** | Local unit/mock tests only | **UNSET** (retire `algotech-razorpay-webhook-preview` & `UDvWQF0J8A6KwC`) | `rzp_live_*` only after approval; fresh `RAZORPAY_WEBHOOK_SECRET`; `RAZORPAY_LIVE_RECOVERY_ENABLED=false` |
 
 **Free-Tier Operational Caveats Accepted on `xmcakbwypqgccwrghjqd` (`$0/mo`):**
 - **7-day inactivity auto-pause:** Monitor/keep periodic legitimate health checks or owner logins so the project does not auto-pause.

@@ -139,12 +139,14 @@ export default function AdminDashboardPage() {
                 {cards.map((c) => {
                   const Icon = c.icon;
                   return (
-                    <Link key={c.label} to={c.to} className="min-w-0 bg-panel p-4 transition-colors hover:bg-[#172e38] focus-visible:outline-offset-[-2px] sm:p-5">
+                    <Link key={c.label} to={c.to} className="group min-w-0 bg-panel p-4 transition-colors hover:bg-panel-elevated focus-visible:outline-offset-[-2px] sm:p-5">
                       <div className="flex items-start justify-between gap-2 text-slate-muted">
                         <span className="text-xs font-medium">{c.label}</span>
-                        <Icon className="size-4 shrink-0 text-emerald-bright" aria-hidden="true" />
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald/25 bg-emerald/10 text-emerald-bright transition-colors group-hover:border-emerald/50">
+                          <Icon className="size-4" aria-hidden="true" />
+                        </span>
                       </div>
-                      <p className="mt-3 font-display text-2xl font-semibold text-ink tabular-nums">{c.value}</p>
+                      <p className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink tabular-nums">{c.value}</p>
                     </Link>
                   );
                 })}

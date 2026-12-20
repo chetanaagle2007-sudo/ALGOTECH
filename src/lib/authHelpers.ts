@@ -74,6 +74,65 @@ export function resolveSafeAuthRedirect(requested: unknown, fallback = '/workspa
   return fallback;
 }
 
+export type AuthIntent = 'client' | 'admin';
+
+const AUTH_INTENT_KEY = 'algotech_auth_intent';
+
+interface SessionStorageLike {
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+  removeItem: (key: string) => void;
+}
+
+function getSessionStorage(): SessionStorageLike | null {
+  const scope = globalThis as { sessionStorage?: SessionStorageLike };
+  return scope.sessionStorage ?? null;
+}
+
+/**
+ * Remembers whether an OAuth sign-in started from the Client or Admin login page
+ * solely for post-auth UX messaging. Authorization is ALWAYS enforced server-side.
+ */
+export function setAuthIntent(intent: AuthIntent): void {
+  try {
+    getSessionStorage()?.setItem(AUTH_INTENT_KEY, intent);
+  } catch {
+    // Ignore storage unavailability (private browsing / restricted iframes).
+  }
+}
+
+export function consumeAuthIntent(): AuthIntent {
+  try {
+    const store = getSessionStorage();
+    if (store) {
+      const value = store.getItem(AUTH_INTENT_KEY);
+      store.removeItem(AUTH_INTENT_KEY);
+      if (value === 'admin') return 'admin';
+    }
+  } catch {
+    // Ignore storage unavailability.
+  }
+  return 'client';
+}
+
+/**
+ * Detects whether the current URL carries pending Supabase Auth recovery parameters
+ * (PKCE code, OTP token_hash, or implicit recovery hash) so the UI holds a loading
+ * state instead of flashing an "invalid or expired" error during token exchange.
+ */
+export function hasPendingRecoveryUrlParams(search: string, hash: string): boolean {
+  const cleanHash = hash.startsWith('#') ? hash.slice(1) : hash;
+  const searchParams = new URLSearchParams(search);
+  const hashParams = new URLSearchParams(cleanHash);
+  if (searchParams.get('error') || searchParams.get('error_code') || hashParams.get('error') || hashParams.get('error_code')) {
+    return false;
+  }
+  if (searchParams.get('code')) return true;
+  if (searchParams.get('token_hash') && searchParams.get('type') === 'recovery') return true;
+  if (hashParams.get('access_token') && hashParams.get('type') === 'recovery') return true;
+  return false;
+}
+
 /**
  * Reads Supabase Auth public settings to determine whether Google OAuth is actually enabled.
  * Fails closed to `false` on any network error, timeout, or unexpected response.

@@ -8,7 +8,7 @@ import {
 } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { SITE_CONFIG } from '@/data/site';
-import { fetchGoogleOAuthEnabled } from '@/lib/authHelpers';
+import { fetchGoogleOAuthEnabled, setAuthIntent } from '@/lib/authHelpers';
 import { apiFetch } from '@/lib/platformApi';
 import { getSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabaseClient';
 
@@ -123,7 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const signInWithGoogle = useCallback(async () => {
+  const signInWithGoogle = useCallback(async (intent: 'client' | 'admin' = 'client') => {
     const client = getSupabaseClient();
     if (!client) {
       return { error: 'Authentication is not configured in this environment.' };
@@ -131,6 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!googleOAuthEnabled) {
       return { error: 'Google sign-in is not enabled on this Supabase project yet. Use email and password.' };
     }
+    setAuthIntent(intent);
     const redirectOrigin =
       typeof window !== 'undefined' && window.location.origin
         ? window.location.origin

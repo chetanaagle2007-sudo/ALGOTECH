@@ -115,7 +115,7 @@ export default function ServicesPage() {
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald/35 bg-emerald/10 text-emerald-bright">
                         <ServiceIcon name={service.iconName} className="h-5 w-5" />
                       </span>
-                      <span className="rounded-full border border-line bg-[#0b111b] px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-muted">
+                      <span className="rounded-full border border-line bg-canvas px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-muted">
                         {service.group}
                       </span>
                     </div>

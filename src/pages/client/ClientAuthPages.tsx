@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -22,10 +22,12 @@ import { Button, LinkButton } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/useAuth';
 import { useTheme } from '@/contexts/useTheme';
 import {
+  hasPendingRecoveryUrlParams,
   parseOAuthCallbackError,
   resolveSafeAuthRedirect,
   validatePasswordPolicy,
 } from '@/lib/authHelpers';
+import { getSupabaseClient } from '@/lib/supabaseClient';
 import { cn } from '@/lib/utils';
 
 function GoogleMark() {
@@ -99,9 +101,11 @@ function PasswordInput({
 
 function GoogleAuthSection({
   onError,
+  intent = 'client',
   adminNote = false,
 }: {
   onError: (msg: string) => void;
+  intent?: 'client' | 'admin';
   adminNote?: boolean;
 }) {
   const { configured, googleOAuthEnabled, googleOAuthChecking, signInWithGoogle } = useAuth();
@@ -109,18 +113,10 @@ function GoogleAuthSection({
 
   const handleGoogleClick = async () => {
     setBusy(true);
-    const res = await signInWithGoogle();
+    const res = await signInWithGoogle(intent);
     setBusy(false);
     if (res.error) onError(res.error);
   };
-
-  if (adminNote) {
-    return (
-      <div className="mt-5 rounded-xl border border-line bg-canvas px-4 py-3 text-xs leading-relaxed text-slate-muted">
-        <span className="font-semibold text-ink">Strict role isolation:</span> Google OAuth never grants administrator permissions. Administrator access requires server-verified provisioning.
-      </div>
-    );
-  }
 
   return (
     <div className="mt-5">
@@ -164,6 +160,12 @@ function GoogleAuthSection({
               ? 'Google OAuth activates automatically once enabled in Supabase Auth with approved client credentials. Use email & password to sign in now.'
               : 'Google OAuth requires Supabase Auth configuration in this environment.'}
           </p>
+        </div>
+      )}
+
+      {adminNote && (
+        <div className="mt-3 rounded-xl border border-line bg-canvas px-4 py-3 text-xs leading-relaxed text-slate-muted">
+          <span className="font-semibold text-ink">Strict role isolation:</span> Only server-verified administrator accounts are granted Admin Workspace access. Google Sign-In never auto-grants administrator privileges.
         </div>
       )}
     </div>
@@ -604,13 +606,45 @@ export function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    return configured && Boolean(params.get('token_hash') && params.get('type') === 'recovery');
+  });
+  const [otpError, setOtpError] = useState<string | null>(null);
 
   const callbackError = useMemo(
     () => parseOAuthCallbackError(location.search, location.hash),
     [location.search, location.hash],
   );
+  const hasPendingParams = useMemo(
+    () => hasPendingRecoveryUrlParams(location.search, location.hash),
+    [location.search, location.hash],
+  );
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const tokenHash = params.get('token_hash');
+    const type = params.get('type');
+    if (!tokenHash || type !== 'recovery') return;
+    const client = getSupabaseClient();
+    if (!client) return;
+    let active = true;
+    void client.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' }).then(({ error: verifyErr }) => {
+      if (!active) return;
+      if (verifyErr) {
+        setOtpError('That verification or recovery link has expired or was already used. Request a new link to continue.');
+      }
+      setOtpVerifying(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [location.search]);
+
   const policy = validatePasswordPolicy(password, confirmPassword);
-  const linkInvalidOrMissing = Boolean(callbackError) || (configured && !loading && !session && !recoverySessionActive && !done);
+  const verifyingLink = otpVerifying || (configured && loading) || (configured && hasPendingParams && !session && !recoverySessionActive && !otpError && !callbackError);
+  const resolvedError = otpError ?? callbackError;
+  const linkInvalidOrMissing = !verifyingLink && !done && (Boolean(resolvedError) || (configured && !session && !recoverySessionActive));
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -653,12 +687,17 @@ export function ResetPasswordPage() {
               Go to Sign In
             </LinkButton>
           </div>
+        ) : verifyingLink ? (
+          <div className="flex items-center justify-center gap-3 rounded-xl border border-line bg-canvas p-6 text-sm text-slate-muted">
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-emerald-bright" aria-hidden="true" />
+            <span>Verifying secure recovery link...</span>
+          </div>
         ) : linkInvalidOrMissing ? (
           <div className="space-y-4">
-            <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs leading-relaxed text-rose-300">
+            <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs leading-relaxed text-rose-500 dark:text-rose-300">
               <p className="font-semibold">Recovery link invalid or expired</p>
               <p className="mt-1">
-                {callbackError || 'Open the latest recovery link directly from your email inbox, or request a fresh recovery link below.'}
+                {resolvedError || 'Open the latest recovery link directly from your email inbox, or request a fresh recovery link below.'}
               </p>
             </div>
             <LinkButton to="/client/forgot-password" variant="primary" size="md" className="w-full">
@@ -727,10 +766,17 @@ export function ResetPasswordPage() {
 export function AdminLoginPage() {
   const { signIn, configured } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const callbackError = useMemo(
+    () => parseOAuthCallbackError(location.search, location.hash),
+    [location.search, location.hash],
+  );
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const displayedError = error ?? callbackError;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -788,9 +834,9 @@ export function AdminLoginPage() {
             />
           </div>
 
-          {error && (
-            <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">
-              {error}
+          {displayedError && (
+            <div role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-500 dark:text-rose-300">
+              {displayedError}
             </div>
           )}
 
@@ -800,7 +846,7 @@ export function AdminLoginPage() {
           </Button>
         </form>
 
-        <GoogleAuthSection onError={setError} adminNote />
+        <GoogleAuthSection onError={setError} intent="admin" adminNote />
 
         <div className="mt-5 border-t border-line pt-4 text-center">
           <Link

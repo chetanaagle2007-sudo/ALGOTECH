@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { test } from 'node:test';
 import {
+  consumeAuthIntent,
   fetchGoogleOAuthEnabled,
+  hasPendingRecoveryUrlParams,
   parseOAuthCallbackError,
   resolveSafeAuthRedirect,
+  setAuthIntent,
   validatePasswordPolicy,
 } from '../src/lib/authHelpers.ts';
 
@@ -62,4 +66,26 @@ test('fetchGoogleOAuthEnabled checks Supabase external.google and fails closed o
     }),
     false,
   );
+});
+
+test('hasPendingRecoveryUrlParams detects PKCE, OTP token_hash, and implicit recovery tokens without masking errors', () => {
+  assert.equal(hasPendingRecoveryUrlParams('', ''), false);
+  assert.equal(hasPendingRecoveryUrlParams('?code=abc123', ''), true);
+  assert.equal(hasPendingRecoveryUrlParams('?token_hash=xyz&type=recovery', ''), true);
+  assert.equal(hasPendingRecoveryUrlParams('?token_hash=xyz&type=signup', ''), false);
+  assert.equal(hasPendingRecoveryUrlParams('', '#access_token=jwt&type=recovery'), true);
+  assert.equal(hasPendingRecoveryUrlParams('', '#error=access_denied&error_code=otp_expired'), false);
+  assert.equal(hasPendingRecoveryUrlParams('?code=abc&error=access_denied', ''), false);
+});
+
+test('auth intent defaults to client and degrades safely when sessionStorage is absent', () => {
+  setAuthIntent('admin');
+  assert.equal(consumeAuthIntent(), 'client');
+});
+
+test('recovery email template includes clickable ConfirmationURL button and plain fallback link', () => {
+  const html = fs.readFileSync(new URL('../supabase/templates/recovery.html', import.meta.url), 'utf8');
+  assert.match(html, /<a[^>]+href="\{\{\s*\.ConfirmationURL\s*\}\}"[^>]*>\s*Reset Password\s*<\/a>/i);
+  assert.match(html, /\{\{\s*\.ConfirmationURL\s*\}\}/);
+  assert.doesNotMatch(html, /<script/i);
 });

@@ -11,7 +11,7 @@ interface BrandLogoProps {
 export function BrandLogo({ className, showTagline = false }: BrandLogoProps) {
   return (
     <span className={cn('inline-flex items-center gap-3 select-none', className)}>
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald/45 bg-[#09111E] shadow-[0_1px_0_0_rgba(255,255,255,0.08)_inset]">
+      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald/45 bg-[#09111E] shadow-sm">
         <svg
           width="22"
           height="22"

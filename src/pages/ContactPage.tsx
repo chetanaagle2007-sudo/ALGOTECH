@@ -196,9 +196,9 @@ export default function ContactPage() {
 
                   <SubmissionFeedback result={result} formattedSummary={formattedSummary} />
 
-                  <div className="flex flex-col items-start justify-between gap-4 border-t border-[#1E293B] pt-5 sm:flex-row sm:items-center">
-                    <p className="text-xs text-[#94A3B8]">
-                      Fields marked with <span className="text-[#34D399]">*</span> are required.
+                  <div className="flex flex-col items-start justify-between gap-4 border-t border-line pt-5 sm:flex-row sm:items-center">
+                    <p className="text-xs text-slate-muted">
+                      Fields marked with <span className="text-emerald-bright">*</span> are required.
                     </p>
                     <Button type="submit" size="lg" variant="primary" disabled={isSubmitting} className="w-full sm:w-auto">
                       {isSubmitting ? (
@@ -219,17 +219,17 @@ export default function ContactPage() {
             </div>
             <aside aria-label="Other ways to get in touch" className="space-y-4 lg:col-span-4">
               <SurfaceCard>
-                <div className="flex items-center gap-3 text-[#34D399]">
+                <div className="flex items-center gap-3 text-emerald-bright">
                   <MessageSquare className="h-5 w-5" aria-hidden="true" />
-                  <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">General Enquiries</h2>
+                  <h2 className="font-display text-lg font-semibold text-ink">General Enquiries</h2>
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-muted">
                   Use this form for general questions, partnership discussions, or technical consultations without needing an account.
                 </p>
                 {SITE_CONFIG.publicEmail && (
                   <a
                     href={`mailto:${SITE_CONFIG.publicEmail}`}
-                    className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#34D399] hover:text-[#F8FAFC]"
+                    className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-emerald-bright hover:text-ink"
                   >
                     <Mail className="h-4 w-4" aria-hidden="true" />
                     {SITE_CONFIG.publicEmail}
@@ -238,11 +238,11 @@ export default function ContactPage() {
               </SurfaceCard>
 
               <SurfaceCard>
-                <div className="flex items-center gap-3 text-[#34D399]">
+                <div className="flex items-center gap-3 text-emerald-bright">
                   <Clock className="h-5 w-5" aria-hidden="true" />
-                  <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">Need a Detailed Project Scope?</h2>
+                  <h2 className="font-display text-lg font-semibold text-ink">Need a Detailed Project Scope?</h2>
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-muted">
                   If you already have a project title, target budget, and expected timeline, our structured quote form helps us review your requirements faster.
                 </p>
                 <div className="mt-4">
@@ -253,12 +253,12 @@ export default function ContactPage() {
                 </div>
               </SurfaceCard>
 
-              <SurfaceCard className="border-[#1E293B] bg-[#090B10]">
-                <div className="flex items-start gap-2.5 text-xs text-[#94A3B8]">
+              <SurfaceCard className="border-line bg-obsidian">
+                <div className="flex items-start gap-2.5 text-xs text-slate-muted">
                   <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
                   <p className="leading-relaxed">
                     Your details are validated before submission and handled strictly in line with our{' '}
-                    <Link to="/privacy-policy" className="text-[#34D399] underline hover:text-[#F8FAFC]">
+                    <Link to="/privacy-policy" className="text-emerald-bright underline hover:text-ink">
                       Privacy Policy
                     </Link>
                     .

@@ -48,7 +48,7 @@ const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage'));
 function RouteFallback() {
   return (
     <div className="mx-auto flex min-h-[50vh] max-w-7xl items-center justify-center px-4 py-16">
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#1E293B] border-t-[#34D399]" aria-label="Loading page" />
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-emerald-bright" aria-label="Loading page" />
     </div>
   );
 }

@@ -128,12 +128,14 @@ export default function ClientDashboardPage() {
           ].map((stat) => {
             const Icon = stat.icon;
             return (
-              <Link key={stat.label} to={stat.to} className="min-w-0 bg-panel p-4 transition-colors last:col-span-2 hover:bg-[#172e38] focus-visible:outline-offset-[-2px] sm:p-5 xl:last:col-span-1">
+              <Link key={stat.label} to={stat.to} className="group min-w-0 bg-panel p-4 transition-colors last:col-span-2 hover:bg-panel-elevated focus-visible:outline-offset-[-2px] sm:p-5 xl:last:col-span-1">
                 <div className="flex items-start justify-between gap-2 text-slate-muted">
                   <span className="text-xs font-medium">{stat.label}</span>
-                  <Icon className="size-4 shrink-0 text-emerald-bright" aria-hidden="true" />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald/25 bg-emerald/10 text-emerald-bright transition-colors group-hover:border-emerald/50">
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
                 </div>
-                <p className="mt-3 font-display text-2xl font-semibold text-ink tabular-nums">
+                <p className="mt-3 font-display text-3xl font-semibold tracking-tight text-ink tabular-nums">
                   {loading || (incomplete && stat.label !== 'Unread Alerts') ? '—' : stat.value}
                 </p>
               </Link>
@@ -179,17 +181,17 @@ export default function ClientDashboardPage() {
 
           {/* Pending Proposals & Open Invoices */}
           <SurfaceCard>
-            <div className="flex items-center justify-between border-b border-[#1E293B] pb-3">
-              <h2 className="font-display text-base font-semibold text-[#F8FAFC]">Proposals &amp; Billing</h2>
-              <Link to="/client/invoices" className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#34D399]">
+            <div className="flex items-center justify-between border-b border-line pb-3">
+              <h2 className="font-display text-base font-semibold text-ink">Proposals &amp; Billing</h2>
+              <Link to="/client/invoices" className="inline-flex min-h-[44px] items-center text-xs font-semibold text-emerald-bright">
                 View billing &rarr;
               </Link>
             </div>
             {loading ? (
-              <p className="py-8 text-center text-xs text-[#94A3B8]">Loading billing records...</p>
+              <p className="py-8 text-center text-xs text-slate-muted">Loading billing records...</p>
             ) : proposals.length === 0 && invoices.length === 0 ? (
               <div className="py-8 text-center">
-                <p className="text-sm text-[#94A3B8]">No proposals or invoices issued yet.</p>
+                <p className="text-sm text-slate-muted">No proposals or invoices issued yet.</p>
                 <LinkButton to="/client/messages" size="sm" variant="secondary" className="mt-4">
                   Message ALGOTECH Team
                 </LinkButton>
@@ -200,13 +202,13 @@ export default function ClientDashboardPage() {
                   <Link
                     key={prop.id}
                     to="/client/proposals"
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#1E293B] bg-[#090B10]/70 p-3 hover:border-[#10B981]/40"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas p-3 hover:border-emerald/40"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-[#F8FAFC]">
-                        {prop.title} <span className="font-mono text-xs text-[#94A3B8]">v{prop.current_version}</span>
+                      <p className="truncate text-sm font-medium text-ink">
+                        {prop.title} <span className="font-mono text-xs text-slate-muted">v{prop.current_version}</span>
                       </p>
-                      <p className="text-xs text-[#94A3B8]">{formatMinorCurrency(prop.total_minor, prop.currency)}</p>
+                      <p className="text-xs text-slate-muted">{formatMinorCurrency(prop.total_minor, prop.currency)}</p>
                     </div>
                     <StatusBadge status={prop.status} />
                   </Link>
@@ -215,11 +217,11 @@ export default function ClientDashboardPage() {
                   <Link
                     key={inv.id}
                     to="/client/invoices"
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#1E293B] bg-[#090B10]/70 p-3 hover:border-[#10B981]/40"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-line bg-canvas p-3 hover:border-emerald/40"
                   >
                     <div className="min-w-0">
-                      <p className="font-mono text-xs font-semibold text-[#F8FAFC]">{inv.invoice_number}</p>
-                      <p className="text-xs text-[#94A3B8]">
+                      <p className="font-mono text-xs font-semibold text-ink">{inv.invoice_number}</p>
+                      <p className="text-xs text-slate-muted">
                         Due {inv.due_date} &middot; {formatMinorCurrency(Math.max(0, inv.total_minor - inv.paid_minor), inv.currency)}
                       </p>
                     </div>

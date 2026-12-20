@@ -230,7 +230,7 @@ export default function QuotePage() {
         description="Share your goals, budget and delivery window. We use your brief to prepare a focused first discussion. No account is required."
         next={{ to: "/contact", label: "Ask a general question" }} />
 
-      <section className="bg-[#090B10]">
+      <section className="bg-obsidian">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-8">
@@ -402,7 +402,7 @@ export default function QuotePage() {
                                 'inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors',
                                 selected
                                   ? 'border-emerald/70 bg-emerald/15 text-emerald-bright'
-                                  : 'border-line bg-[#0b111b] text-slate-muted hover:border-line-strong hover:text-ink',
+                                  : 'border-line bg-canvas text-slate-muted hover:border-line-strong hover:text-ink',
                               )}
                             >
                               {platform}
@@ -553,7 +553,7 @@ export default function QuotePage() {
                             setConsentChecked(e.target.checked);
                             if (consentError) setConsentError(null);
                           }}
-                          className="mt-0.5 h-4 w-4 shrink-0 rounded border-line bg-[#0b111b] accent-emerald"
+                          className="mt-0.5 h-4 w-4 shrink-0 rounded border-line bg-canvas accent-emerald"
                         />
                         <span>
                           I consent to ALGOTECH Technologies reviewing this brief under the{' '}

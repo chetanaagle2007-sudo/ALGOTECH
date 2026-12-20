@@ -105,7 +105,7 @@ export default function HomePage() {
       />
 
       {/* 1. MONUMENTAL FULL-WIDTH EDITORIAL HERO */}
-      <section className="monument-hero -mt-[4.25rem] border-b border-line pt-[6.25rem] pb-14 sm:-mt-[4.75rem] sm:pt-[7.75rem] sm:pb-20 lg:pb-24">
+      <section className="monument-hero -mt-[4.25rem] border-b border-line pt-[5.75rem] pb-12 sm:-mt-[4.75rem] sm:pt-[7rem] sm:pb-16 lg:pb-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <span className="inline-flex items-center gap-2.5 rounded-full border border-emerald/35 bg-emerald/10 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-bright">
@@ -117,11 +117,11 @@ export default function HomePage() {
             </span>
           </div>
 
-          <h1 className="mt-7 max-w-[16ch] text-balance font-display text-[clamp(2.75rem,6.6vw,5.75rem)] font-semibold leading-[0.98] tracking-[-0.052em] text-ink">
+          <h1 className="mt-5 max-w-[16ch] text-balance font-display text-[clamp(2.65rem,6.2vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.052em] text-ink">
             Systems engineered to run <span className="text-emerald-bright">critical work</span> cleanly.
           </h1>
 
-          <div className="mt-8 grid grid-cols-1 items-end gap-8 border-t border-line pt-7 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
+          <div className="mt-6 grid grid-cols-1 items-end gap-6 border-t border-line pt-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
             <div>
               <p className="max-w-2xl text-base leading-relaxed text-slate-muted sm:text-lg">
                 We architect and build tailored software across web, mobile, desktop, AI-assisted workflows, intelligent automation, APIs, cloud databases, and analytics—grounded in strict security and transparent delivery.
@@ -150,7 +150,7 @@ export default function HomePage() {
           </div>
 
           {/* Full-width interactive SVG Architecture Topology centerpiece */}
-          <div className="mt-12 sm:mt-14">
+          <div className="mt-9 sm:mt-11">
             <ArchitectureShowcase />
           </div>
         </div>

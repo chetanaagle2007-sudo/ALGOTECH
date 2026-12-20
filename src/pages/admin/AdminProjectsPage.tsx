@@ -301,11 +301,11 @@ export default function AdminProjectsPage() {
             </form>
             </WorkspaceTask>
 
-            <h3 className="mt-6 border-t border-[#1E293B] pt-4 text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+            <h3 className="mt-6 border-t border-line pt-4 text-xs font-semibold uppercase tracking-wider text-slate-muted">
               Active Workspaces
             </h3>
             {loading ? (
-              <p className="py-4 text-xs text-[#94A3B8]">Loading...</p>
+              <p className="py-4 text-xs text-slate-muted">Loading...</p>
             ) : (
               <ul className="mt-2 space-y-2">
                 {projects.map((p) => (
@@ -316,11 +316,11 @@ export default function AdminProjectsPage() {
                       className={cn(
                         'flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl border p-3 text-left text-xs',
                         selectedId === p.id
-                          ? 'border-[#10B981]/50 bg-[#10B981]/10'
-                          : 'border-[#1E293B] bg-[#090B10]',
+                          ? 'border-emerald/50 bg-emerald/10'
+                          : 'border-line bg-obsidian',
                       )}
                     >
-                      <span className="truncate font-semibold text-[#F8FAFC]">{p.title}</span>
+                      <span className="truncate font-semibold text-ink">{p.title}</span>
                       <StatusBadge status={p.status} />
                     </button>
                   </li>
@@ -331,19 +331,19 @@ export default function AdminProjectsPage() {
 
           <SurfaceCard className="lg:col-span-8">
             {!selectedProject ? (
-              <p className="py-12 text-center text-sm text-[#94A3B8]">Select a project to manage status, milestones, and deliverables.</p>
+              <p className="py-12 text-center text-sm text-slate-muted">Select a project to manage status, milestones, and deliverables.</p>
             ) : (
               <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1E293B] pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
                   <div>
-                    <h2 className="font-display text-xl font-bold text-[#F8FAFC]">{selectedProject.title}</h2>
-                    <p className="mt-1 text-xs text-[#94A3B8]">Computed Progress: {selectedProject.progressPercent}%</p>
+                    <h2 className="font-display text-xl font-bold text-ink">{selectedProject.title}</h2>
+                    <p className="mt-1 text-xs text-slate-muted">Computed Progress: {selectedProject.progressPercent}%</p>
                   </div>
                   <select
                     aria-label="Project status transition"
                     value={selectedProject.status}
                     onChange={(e) => void handleStatusChange(e.target.value)}
-                    className="min-h-[44px] rounded-xl border border-[#1E293B] bg-[#090B10] px-3 py-2 text-xs font-medium text-[#34D399]"
+                    className="min-h-[44px] rounded-xl border border-line bg-obsidian px-3 py-2 text-xs font-medium text-emerald-bright"
                   >
                     {allowedNext.map((s) => (
                       <option key={s} value={s}>{s}</option>
@@ -355,8 +355,8 @@ export default function AdminProjectsPage() {
 
                 <ProjectWorkPlan key={selectedProject.id} projectId={selectedProject.id} onSaved={() => void load()} />
                 {workspace && !workspace.error && (
-                  <section className="space-y-3 rounded-xl border border-[#1E293B] bg-[#090B10] p-4" aria-label="Document workspace">
-                    <h3 className="text-sm font-semibold text-[#F8FAFC]">Document folders and access</h3>
+                  <section className="space-y-3 rounded-xl border border-line bg-obsidian p-4" aria-label="Document workspace">
+                    <h3 className="text-sm font-semibold text-ink">Document folders and access</h3>
                     <form className="flex flex-wrap items-end gap-2" onSubmit={async (event) => {
                       event.preventDefault();
                       const form = event.currentTarget;
@@ -379,7 +379,7 @@ export default function AdminProjectsPage() {
                       <Button size="sm" variant="secondary" type="submit">Create folder</Button>
                     </form>
                     {workspace.documents.map((document) => (
-                      <details key={document.id} className="border-t border-[#1E293B] pt-2 text-sm">
+                      <details key={document.id} className="border-t border-line pt-2 text-sm">
                         <summary className="cursor-pointer break-words">{document.title}</summary>
                         <form key={`${document.folder_id}:${document.access_mode}:${workspace.grantedDocumentIds.includes(document.id)}`}
                           className="mt-2 flex flex-wrap items-end gap-2" onSubmit={(event) => {
@@ -413,8 +413,8 @@ export default function AdminProjectsPage() {
                   </section>
                 )}
 
-                <form onSubmit={handlePostUpdate} className="space-y-3 rounded-xl border border-[#1E293B] bg-[#090B10] p-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#34D399]">Post Engineering Update</h3>
+                <form onSubmit={handlePostUpdate} className="space-y-3 rounded-xl border border-line bg-obsidian p-4">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-bright">Post Engineering Update</h3>
                   <textarea
                     rows={2}
                     value={updateSummary}
@@ -435,8 +435,8 @@ export default function AdminProjectsPage() {
                       </select>
                     </label>
                     {documentList?.projectId === selectedId && documentList.error && <p role="alert">{documentList.error}</p>}
-                    <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-[#1E293B] bg-[#101827] px-3.5 py-2 text-xs font-medium text-[#F8FAFC] hover:border-[#10B981]/50">
-                      <Upload className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
+                    <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-line bg-navy px-3.5 py-2 text-xs font-medium text-ink hover:border-emerald/50">
+                      <Upload className="h-4 w-4 text-emerald-bright" aria-hidden="true" />
                       Upload Private Deliverable
                       <input type="file" className="sr-only" onChange={handleUploadDoc} />
                     </label>
