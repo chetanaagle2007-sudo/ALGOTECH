@@ -1,10 +1,10 @@
 # ALGOTECH Technologies — Master Launch Tracker (19-Report Index)
 
-**Updated:** 25 December 2026 *(Mission 05 Maximum Autonomous Execution)*  
+**Updated:** 25 December 2026 *(Mission 06 — Complete 9/9 DB + Mailpit Verification & Staged Release Package)*  
 **Overall Readiness:** **`75%` (`15 / 20` defined launch checklist items Verified/Passed — kept honest; zero inflated counts)**  
-**Integrated Candidate Branch / SHA:** `preview/algotech-platform` @ `688e111e3510b7556524a390531735d9dd04ab52` *(plus Mission 03 doc commit; `origin/main` `8fc35c5` integrated non-destructively via `-s ours` — `0` regressions)*  
+**Integrated Candidate Branch / SHA:** `preview/algotech-platform` @ `2848c03158377129d2b236ff0f98149ecfa8c0d4` *(plus Mission 06 doc commit; `origin/main` `8fc35c5` integrated non-destructively via `-s ours` — `0` regressions)*  
 **Live Production (`main`):** `8fc35c554a51aed2b5efe34b21aa2727d985843a` (`aaa7e129-5609-403e-98ff-9b6c93121764` — public-only release)  
-**Final Commercial Decision:** **`NO-GO`** *(Pending Razorpay website submission/approval, INR 1,000 sandbox refund closure, Approvals A / B / C, and Production provider setup)*
+**Final Commercial Decision:** **`NO-GO`** *(Pending founder Test Card click on `order_UG9brVY6zpx2VC`, Razorpay website approval, Approvals A / B / Staged / C, and Production provider setup)*
 
 ---
 
@@ -15,10 +15,10 @@
 | **Gate 1** | Repository, isolation audit, branch integration & GitHub security | **`Passed`** (`main` protection, Dependabot, secret scan, `8fc35c5` integrated) |
 | **Gate 2** | Premium public website completed (`/solutions`, `/support`, 3D-depth stack) | **`Passed (Candidate)`** |
 | **Gate 3** | Client & administrator platforms verified (offline banner, `11/11` `403`, Brevo stats `200`) | **`Passed (Candidate)`** |
-| **Gate 4** | Payment & refund integration verified | **`Blocked — Founder Sandbox Approval & Live Website Submission`** |
-| **Gate 5** | Security, infrastructure & commercial prerequisites verified | **`Blocked — Approvals A / B & Production Config`** |
-| **Gate 6** | Complete end-to-end regression testing passed (`92/92`, `423/423` Chrome, Docker `0028` + `34/34` RLS + `MAILPIT_HTTP=200`) | **`Passed (Local + Docker)`** / *Live Refund Pending* |
-| **Gate 7** | Backup & rollback readiness verified | **`Partial (Off-Device Post-Refund Pending)`** |
+| **Gate 4** | Payment & refund integration verified | **`Blocked — Preserved `order_UG9brVY6zpx2VC` Awaits Test Card Click + Website Approval`** |
+| **Gate 5** | Security, infrastructure & commercial prerequisites verified | **`Blocked — Approvals A / B / Staged & Production Config`** |
+| **Gate 6** | Complete end-to-end regression testing passed (`92/92`, `423/423` Chrome, **`9/9 exit 0` Supabase-compatible DB + Mailpit**) | **`Passed (100% Local + Docker)`** / *Live Refund Pending* |
+| **Gate 7** | Backup & rollback readiness verified | **`Partial (Local Restore 9/9 Passed; Off-Device Post-Refund Pending)`** |
 | **Gate 8** | Founder production approval obtained (`Approval C`) | **`Blocked — Pending Founder GO`** |
 | **Gate 9** | Production deployment verified (`main`) | **`Blocked — Not Yet Promoted`** |
 | **Gate 10** | Commercial launch package completed (`LINKEDIN_LAUNCH_PACKAGE.md`) | **`Passed (Draft Ready — Hold Until Gate 9)`** |
@@ -30,24 +30,24 @@
 - **Completed / Verified (`15`):**
   1. Repo checkpoint, account isolation matrix & non-destructive `origin/main` integration (`688e111`) (`Passed`)
   2. TypeScript + ESLint green (`Passed`)
-  3. Automated unit/security/payment matrix tests `92/92` (`Passed`)
+  3. Automated unit/security/payment matrix tests `92/92` (`Passed`, incl. fail-closed `503`)
   4. Build (`692ms`), prerender (`22` public + `25` private) & `test:static` (`Passed`)
   5. `npm audit` (`0` vulnerabilities) & secret hygiene (`Passed`)
   6. Public website elevation (`/solutions`, `/support`, 3D-depth stack, dark/light) (`Passed`)
   7. Responsive & interactive Chrome QA (`423/423`, `22/22`, `0` findings) (`Passed`)
   8. Client Portal code, Google/recovery auth & offline banner (`Passed`)
   9. Admin Portal code, `11/11` `403` guards & segregation API filter (`Passed`)
-  10. Pre-conversion local DB backup & restore drill (`Verified`)
+  10. **Pre-conversion DB backup, `pyrage` drill & 9/9 authentic Supabase-compatible PG + Mailpit E2E** (`Passed — Mission 06`)
   11. Preview Access (`302`) & webhook Worker (`401` via `curl.exe`) isolation (`Verified`)
-  12. Legal draft policies & live `10/10` route compliance check (`Passed`)
+  12. Legal draft policies, `RESEND_API_KEY` `0`-ref audit & dual Production manifests (`Passed — Mission 06`)
   13. LinkedIn commercial launch package & safe non-PII screenshots (`Passed`)
-  14. **GitHub security configured (`$0`):** `main` branch protection, Dependabot alerts & security updates, `.github/dependabot.yml`, secret scanning + push protection (`Passed — Mission 03`)
-  15. **Brevo `403` root cause resolved:** least-privilege transactional API key verified `HTTP 200` on `/v3/smtp/statistics/*` (`8/8` delivered, `0` bounces/errors) (`Passed — Mission 03`)
+  14. GitHub security configured (`$0`): `main` branch protection, Dependabot, `.github/dependabot.yml`, secret scanning + push protection (`Passed`)
+  15. Brevo `403` root cause resolved: least-privilege transactional key verified `HTTP 200` on `/v3/smtp/statistics/*` (`8/8` delivered, `0` bounces/errors) (`Passed`)
 - **Open / Blocked (`5`):**
   16. Razorpay Live website submission/approval (`algotech-website.pages.dev` — `24–48h` review; `+ Generate Key` disabled) (`Blocked`)
-  17. Razorpay Test-Mode refund closure (`#22458275` closed; needs 1 approved `INR 1,000` Test payment + immediate pre-settlement refund) (`Blocked`)
+  17. Razorpay Test-Mode refund closure (`order_UG9brVY6zpx2VC` preserved at `http://127.0.0.1:49173/` awaiting 1 founder Test Card click → immediate full refund) (`Blocked`)
   18. Post-refund off-device `.tar.gz.age` backup (`Approval A`) (`Blocked`)
-  19. Hosted DB cutover (`0028`, QA ban, outbox clear, Preview unbinding — `Approval B`) & Production env/Live keys/webhook/`billing_settings`/legal sign-off (`Blocked`)
+  19. Hosted DB cutover (`0028`, QA ban, outbox clear, Preview unbinding — `Approval B`), Staged Review deploy (Manifest 1) & Production env/Live keys/webhook/`billing_settings`/legal sign-off (`Blocked`)
   20. Production `main` fast-forward promotion (`Approval C`) & live post-deploy smoke suite (`Blocked`)
 
 ---
