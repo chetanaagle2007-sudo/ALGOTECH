@@ -1,35 +1,32 @@
 # Razorpay Refund Investigation Report
 
-**Date:** 25 December 2026  
-**Support Ticket:** `#22458275` (expected response: 22 Dec 2026, 13:28 IST)  
-**Status:** **`Blocked — External Provider Action & Founder Dashboard Login Required`**
+**Updated:** 25 December 2026 *(Post Read-Only Verified Dashboard Inspection — Merchant `TVphy662FfnKUH`)*  
+**Support Ticket:** **`#22458275` — `Closed` (`Resolved` by Razorpay Support)**  
+**Status:** **`Root Cause Verified — Fresh Test-Mode Payment + Pre-Settlement Refund Required`**
 
 ---
 
-## 1. Preserved Transaction Evidence (Verified Read-Only, 25 Dec 2026)
+## 1. Preserved Transaction Evidence (Verified via API + Dashboard, 25 Dec 2026)
 
-| Field | Live Razorpay API (`rzp_test_`) | Hosted Supabase (`xmcakbwypqgccwrghjqd`) |
+| Field | Razorpay Test Mode (`TVphy662FfnKUH` / `acc_TVphy662FfnKUH`) | Hosted Supabase (`xmcakbwypqgccwrghjqd`) |
 | --- | --- | --- |
-| **Order ID** | `order_UDw38IFbcLBhY0` (`status: "paid"`, `amount: 10000`, `amount_paid: 10000`, `amount_due: 0`, `attempts: 1`) | Linked to `ALG-G4TEST-100INR` |
-| **Payment ID** | `pay_UDwYEpkohXXvNC` (`status: "captured"`, `captured: true`, `amount: 10000`, `amount_refunded: 0`, `refund_status: null`, `fee: 200`, `tax: 0`) | `48ac684f-0280-414e-bdb1-1a2da9045e04` (`RCPT-48ac684f-0280-414e-bdb1-1a2da9045e04`) |
-| **Invoice** | — | `ALG-G4TEST-100INR` (`status: "paid"`, `total_minor: 10000`, `paid_minor: 10000`, `refunded_minor: 0`, `currency: "INR"`) |
-| **Webhook Events** | `UDvWQF0J8A6KwC` → Preview Worker | `5` immutable rows in `public.payment_events` (`signature_verified: true`) |
-| **Refunds** | **`count: 0`, `items: []`** | **`0` rows** (nothing fabricated) |
-| **Settlement *(NEW 25 Dec)*** | **`setl_UF0nm40q1oL0nv`** (`amount: 9800`, `status: "processed"`, `fees: 0`, `tax: 0`, `created_at: 1797924925` = **`2026-12-22T07:35:25Z` / `13:05:25 IST`**) | Not tracked in app ledger |
-| **Primary Test Balance *(NEW 25 Dec)*** | **`balance: 0`** (`credits: 0`, `refund_credits: 0`, `locked_balance: 0`) | — |
+| **Order ID** | `order_UDw38IFbcLBhY0` (`paid`, `10000` paise, `amount_due: 0`) | Linked to `ALG-G4TEST-100INR` |
+| **Payment ID** | `pay_UDwYEpkohXXvNC` (`captured`, `₹100.00`, 19 Dec 2026 8:17 PM IST, fee `₹2.00`) | `48ac684f-0280-414e-bdb1-1a2da9045e04` (`RCPT-48ac684f-0280-414e-bdb1-1a2da9045e04`) |
+| **Invoice** | — | `ALG-G4TEST-100INR` (`status: "paid"`, `total_minor: 10000`, `paid_minor: 10000`, `refunded_minor: 0`) |
+| **Webhook Events** | `UDvWQF0J8A6KwC` (`Enabled`, 7 events, updated 19 Dec 7:37 PM IST) | `5` immutable rows (`signature_verified: true`) |
+| **Refunds** | **`0` issued** (`Issue refund` button enabled on page — **NOT clicked**) | **`0` rows** (nothing fabricated) |
+| **Settlement** | **`setl_UF0nm40q1oL0nv`** (`Processed`, **22 Dec 2026, 1:05 PM IST**, net **`₹98.00`**, UTR `dcl2hf9q7kqc716u1al0`, schedule **`T+2`**) | Not tracked in app ledger |
+| **Test Mode Balance** | **`₹0.00`** *(net `₹98.00` already swept by `T+2` settlement)* | — |
 
 ---
 
-## 2. Diagnostic Conclusions
-1. **Payment genuinely captured** in Test Mode (`rzp_test_`) — no Live/Test credential mixing occurred in our API requests. (ChatGPT's earlier `@Razorpay` connector returned `"The id provided does not exist"` because Razorpay partitions Test and Live objects.)
-2. **No refund exists anywhere** in Razorpay (`count: 0`) or our database (`0` rows).
-3. **Why both API & Dashboard rejected refunds earlier:** Prior 6 API calls returned `HTTP 400 BAD_REQUEST_ERROR: "invalid request sent"` (and `/refunds` `404`), and the official Razorpay Test-Mode Dashboard returned `"invalid request sent"` with instant refund disabled due to insufficient balance.
-4. **Critical new timeline correlation (25 Dec 2026):** Razorpay **auto-settled** `pay_UDwYEpkohXXvNC` (`INR 100.00` minus `INR 2.00` fee = `INR 98.00`) on **`2026-12-22 13:05:25 IST`** — 23 minutes before the expected Ticket `#22458275` response (`13:28 IST`) — sweeping the primary Test Mode balance back to **`INR 0.00`**.
-5. **Browser Dashboard Inspection (25 Dec 2026):** Automated read-only browser navigation to `https://dashboard.razorpay.com` redirected to **`https://accounts.razorpay.com/auth/` (`LOGIN_REQUIRED`)**. No login bypass or credential request was attempted.
+## 2. Ticket `#22458275` Resolution & Confirmed Root Cause
+- **Created:** `Sat, Dec 19, 2026, 09:28 PM IST` | **Status:** **`Closed` (`Resolved`)** | **Latest Reply:** ~5 days ago.
+- **Razorpay Support Finding:** In **Test Mode**, refunds can only be processed when sufficient **test balance** is available in the Test Mode account (**settlement balance does not apply**). Razorpay suggested creating a **new Test Mode payment** (e.g., `₹1,000`, or sufficient captured balance) and retrying the refund on that payment **before `T+2` auto-settlement sweeps the Test Mode balance back to `₹0.00`**.
+- **Conclusion:** This is a **Razorpay Test-Mode balance mechanic**, NOT a defect in ALGOTECH's webhook/reconciliation code (which passed `razorpayRefundWebhook.test.ts` and `paymentMatrixComplete.test.ts`).
 
 ---
 
-## 3. Required Next Steps (Zero Blind Retries)
-- **Do NOT retry rejected refund API requests** until Razorpay explains/clears the restriction.
-- Founder signs in directly at `https://dashboard.razorpay.com`, opens **Support → Ticket `#22458275`**, and shares the latest Razorpay reply (citing **`setl_UF0nm40q1oL0nv`** / **`balance: 0`** if unresolved).
-- Once Razorpay confirms standard refund eligibility, run **exactly one** full `INR 100.00` Test Mode refund and verify real `rfnd_...` + live signed webhooks + `ALG-G4TEST-100INR` → `status = 'refunded'`.
+## 3. Recommended Resolution Path (Requires Explicit Founder Approval)
+- **Do NOT touch or delete `pay_UDwYEpkohXXvNC` / `ALG-G4TEST-100INR`**, and do **NOT** retry refunding `pay_UDwYEpkohXXvNC` while Test balance is `₹0.00`.
+- When founder approves: execute **1** controlled fresh Test Mode checkout (`rzp_test_`, e.g., `₹1,000.00` per Razorpay support's example — zero real money!) on a synthetic invoice, verify capture & webhooks, and immediately execute **1** full Test Mode refund **before `T+2` settlement sweeps the balance**, verifying real `rfnd_...` + live signed `refund.created` / `refund.processed` webhooks reconciled in `xmcakbwypqgccwrghjqd`.

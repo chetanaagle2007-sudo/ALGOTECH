@@ -1,8 +1,10 @@
 # Razorpay Payment Verification & Controlled Live Plan
 
-**Date:** 25 December 2026  
+**Date:** 25 December 2026 *(Updated post verified `TVphy662FfnKUH` Dashboard inspection)*  
 **Scope:** Phase F03 engineering audit, Phase F04 18-scenario matrix, and Phase F05 controlled live verification plan  
-**Live Provider Status:** Test-Mode order/capture/webhook **`Verified`** · Test-Mode refund **`Blocked (#22458275)`** · Live Mode **`Not Tested / Pending Founder Approval`**
+**Live Provider Status:** Test-Mode order/capture/webhook **`Verified`** · Test-Mode refund **`Ticket #22458275 Closed — Needs Fresh Pre-Settlement Test Balance`** · Live Mode **`Blocked (Website Not Submitted/Approved; + Generate Key Disabled; 0 Live Webhooks)`**
+
+> **Live Mode Blocker Discovered 25 Dec 2026 (Dashboard `TVphy662FfnKUH`):** Although `easy.razorpay.com/onboarding/activated` shows KYC approved, the Live Dashboard reads **`0 / 3 COMPLETED`**, **`Account Access: Limited`**, and **`Business website detail` (`Skipped` during onboarding)**. **`+ Generate Key` is DISABLED** until `https://algotech-website.pages.dev` is submitted and approved by Razorpay. Live webhooks: **`0`**. Settlement schedule: active **`T+2` (`0%` fee)**.
 
 ---
 

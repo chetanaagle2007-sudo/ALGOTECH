@@ -13,11 +13,12 @@
 
 All **independently actionable engineering, UI/UX, payment-matrix, documentation, and launch-package tasks are complete and verified green** on `preview/algotech-platform`. Full commercial launch remains **`NO-GO`** strictly pending external provider, founder-only account, database-cutover, and final `Approval C` gates:
 
-1. **Razorpay Test-Mode refund (`#22458275`)** — **`Blocked`:** `refunds: 0`; auto-settled `setl_UF0nm40q1oL0nv` (`INR 98.00`, `2026-12-22 13:05:25 IST`), Test `balance: 0`; Razorpay Dashboard requires manual login (`accounts.razorpay.com/auth/`).
-2. **Post-refund off-device `.tar.gz.age` backup (`Approval A`)** — **`Blocked`**.
-3. **Hosted `xmcakbwypqgccwrghjqd` conversion (`0028` + QA ban + outbox clear + Preview unbinding, `Approval B`)** — **`Blocked`**.
-4. **Account hardening & Production config** — GitHub `main` branch protection (`404`) & Dependabot (`403 disabled`); Brevo `.dev.vars` key returned `403` on `/v3/account` & `/v3/senders` (check scopes/sender in Dashboard); Cloudflare Production env vars/secrets; Razorpay Live keys/webhook; `billing_settings` save; legal/AI draft sign-off; 1 non-admin Google spot-check.
-5. **Non-destructive `main` promotion (`Approval C`) & live post-deploy smoke suite** — **`Blocked`**.
+1. **Account Isolation Gate (`NEW 25 Dec`):** CLI (`gh`, `wrangler`, `supabase`) & Razorpay browser (`TVphy662FfnKUH`) verified as **ALGOTECH**, **but** both Cloudflare/Supabase **MCP plugins** and **browser dashboards** are signed into the separate **`VS Designs`** client account (`vsdesigns.classes@gmail.com`). All Cloudflare/Supabase mutations are **SUSPENDED** and both MCPs are **hard-blocked** (zero client changes made).
+2. **Razorpay Test-Mode Refund & Live Website Approval (`TVphy662FfnKUH`):** Ticket **`#22458275` is `Closed / Resolved`** (Test Mode refunds require available Test balance before `T+2` settlement sweeps it to `₹0.00` — approve 1 fresh Test payment + immediate refund). **Live Mode blocker found:** `"Add your Website and App links"` was **`Skipped`** during onboarding, so **`+ Generate Key` is DISABLED** (`0/3 COMPLETED`, `Account Access: Limited`, `0` Live webhooks) until `https://algotech-website.pages.dev` is submitted & approved.
+3. **Post-refund off-device `.tar.gz.age` backup (`Approval A`)** — **`Blocked`**.
+4. **Hosted `xmcakbwypqgccwrghjqd` conversion (`0028` + QA ban + outbox clear + Preview unbinding, `Approval B`)** — **`Blocked`**.
+5. **Account hardening & Production config** — GitHub `main` branch protection (`404`) & Dependabot (`403 disabled`); Brevo `.dev.vars` key returned `403` on `/v3/account` & `/v3/senders` (check scopes/sender in Dashboard); Cloudflare Production env vars/secrets; Razorpay Live keys/webhook; `billing_settings` save; legal/AI draft sign-off; 1 non-admin Google spot-check.
+6. **Non-destructive `main` promotion (`Approval C`) & live post-deploy smoke suite** — **`Blocked`**.
 
 ---
 
