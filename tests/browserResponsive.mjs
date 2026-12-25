@@ -144,7 +144,7 @@ try {
   const routes = fixture ? ['/client/dashboard', '/client/profile', '/client/messages', '/client/proposals', '/client/projects',
     '/client/invoices', '/client/notifications', '/client/trust', '/admin', '/admin/dashboard', '/admin/clients', '/admin/enquiries',
     '/admin/messages', '/admin/proposals', '/admin/projects', '/admin/invoices', '/admin/payments', '/admin/settings',
-    '/admin/notifications'] : ['/', '/about', '/services', '/projects', '/technology', '/contact', '/quote',
+    '/admin/notifications'] : ['/', '/about', '/services', '/solutions', '/projects', '/technology', '/support', '/contact', '/quote',
     '/privacy-policy', '/terms', '/refund-policy', '/delivery-policy', '/page-not-found', '/client/login', '/client/register',
     '/client/forgot-password', '/client/reset-password', '/admin/login',
     ...SERVICES.map(({ slug }) => `/services/${slug}`)];

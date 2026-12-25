@@ -5,7 +5,7 @@ import { PUBLIC_ORIGIN, portalPaths, servicePath } from '../src/data/publicRoute
 import { SERVICES } from '../src/data/services.ts';
 import { PROJECTS } from '../src/data/projects.ts';
 
-const publicPaths = ['/', '/about', '/services', '/projects', '/technology', '/contact', '/quote',
+const publicPaths = ['/', '/about', '/services', '/solutions', '/projects', '/technology', '/support', '/contact', '/quote',
   '/privacy-policy', '/terms', '/refund-policy', '/delivery-policy', ...SERVICES.map(({ slug }) => servicePath(slug))];
 assert.deepEqual(PROJECTS.map(({ slug }) => slug), ['notsopedia', 'pdf-malware-analysis']);
 assert.ok(PROJECTS.every(({ engagementType }) => engagementType === 'Independent engineering project'));

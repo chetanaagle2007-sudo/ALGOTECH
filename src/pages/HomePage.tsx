@@ -349,6 +349,10 @@ export default function HomePage() {
                 {SITE_CONFIG.brandNotice} Every client engagement shares one dedicated portal for versioned proposals, project milestones, private files, messages, and auditable billing.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
+                <LinkButton to="/solutions" variant="primary" size="md">
+                  Solutions &amp; Industries
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </LinkButton>
                 <LinkButton to="/about" variant="secondary" size="md">
                   About ALGOTECH
                 </LinkButton>

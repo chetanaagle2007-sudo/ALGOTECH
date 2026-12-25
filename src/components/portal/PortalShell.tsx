@@ -47,11 +47,23 @@ export function PortalShell({
   children: ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isOffline, setIsOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false));
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerButton = useRef<HTMLButtonElement>(null);
   const { profile, user, role, unreadNotifications, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   const clientNav: PortalNavItem[] = [
     { label: 'Overview', to: '/client/dashboard', icon: LayoutDashboard },
@@ -290,6 +302,16 @@ export function PortalShell({
               </div>
             </div>
           </header>
+
+          {isOffline && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="border-b border-amber-500/45 bg-amber-500/15 px-4 py-2.5 text-center text-xs font-medium text-ink sm:px-6"
+            >
+              You appear to be offline. Changes and form submissions cannot be saved until your connection returns.
+            </div>
+          )}
 
           <main id="portal-content" tabIndex={-1} className="portal-content mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</main>
         </div>

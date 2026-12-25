@@ -100,8 +100,10 @@ const DOMAINS: DomainSpec[] = [
 
 export function ArchitectureShowcase() {
   const [selectedId, setSelectedId] = useState<DomainKey>('web');
+  const [activeLayerIndex, setActiveLayerIndex] = useState<number>(0);
   const active = DOMAINS.find((d) => d.id === selectedId) ?? DOMAINS[0];
   const ActiveIcon = active.icon;
+  const activeLayer = active.layers[activeLayerIndex] ?? active.layers[0];
 
   return (
     <div className="studio-surface-elevated overflow-hidden rounded-3xl">
@@ -126,7 +128,10 @@ export function ArchitectureShowcase() {
                 id={`arch-tab-${domain.id}`}
                 aria-selected={selected}
                 aria-controls={`arch-panel-${domain.id}`}
-                onClick={() => setSelectedId(domain.id)}
+                onClick={() => {
+                  setSelectedId(domain.id);
+                  setActiveLayerIndex(0);
+                }}
                 className={cn(
                   'inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition-all',
                   selected
@@ -142,14 +147,14 @@ export function ArchitectureShowcase() {
         </div>
       </div>
 
-      {/* Main SVG Architecture Flow + Engineering Readout */}
+      {/* Main 3D-Depth Architecture Stack + Engineering Readout */}
       <div
         role="tabpanel"
         id={`arch-panel-${active.id}`}
         aria-labelledby={`arch-tab-${active.id}`}
         className="topo-canvas grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.85fr)] lg:items-center lg:gap-8"
       >
-        {/* Left: Crisp interconnected 4-layer architecture schematic */}
+        {/* Left: Interactive 3D-perspective isometric architectural stack */}
         <div className="min-w-0">
           <div className="mb-4 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-emerald-bright">
@@ -157,65 +162,115 @@ export function ArchitectureShowcase() {
               {active.eyebrow}
             </span>
             <span className="hidden rounded-full border border-line bg-panel px-2.5 py-0.5 font-mono text-[10px] text-slate-muted sm:inline-flex">
-              End-to-End Verified Pattern
+              Interactive 4-Layer Stack
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {active.layers.map((layer, index) => (
-              <div
-                key={layer.code}
-                className="relative rounded-2xl border border-line bg-panel/95 p-4 transition-colors hover:border-emerald/55"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2">
-                    <span className="inline-flex size-7 items-center justify-center rounded-lg border border-emerald/40 bg-emerald/10 font-mono text-[11px] font-semibold text-emerald-bright">
-                      {layer.code}
+          <div
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+            style={{ perspective: '1100px' }}
+          >
+            {active.layers.map((layer, index) => {
+              const isFocused = index === activeLayerIndex;
+              return (
+                <button
+                  key={layer.code}
+                  type="button"
+                  onClick={() => setActiveLayerIndex(index)}
+                  onMouseEnter={() => setActiveLayerIndex(index)}
+                  onFocus={() => setActiveLayerIndex(index)}
+                  aria-pressed={isFocused}
+                  className={cn(
+                    'group relative cursor-pointer rounded-2xl border p-4 text-left transition-all duration-300 motion-reduce:transform-none motion-reduce:transition-none',
+                    isFocused
+                      ? 'border-emerald/75 bg-panel shadow-[0_18px_38px_-18px_rgba(16,185,129,0.35)]'
+                      : 'border-line bg-panel/90 hover:border-emerald/50',
+                  )}
+                  style={{
+                    transform: isFocused
+                      ? 'rotateX(2deg) rotateY(-2deg) translateY(-3px) translateZ(14px)'
+                      : 'rotateX(1deg) rotateY(-1deg) translateZ(0px)',
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2">
+                      <span
+                        className={cn(
+                          'inline-flex size-7 items-center justify-center rounded-lg border font-mono text-[11px] font-semibold transition-colors',
+                          isFocused
+                            ? 'border-emerald bg-emerald/20 text-emerald-bright'
+                            : 'border-emerald/40 bg-emerald/10 text-emerald-bright',
+                        )}
+                      >
+                        {layer.code}
+                      </span>
+                      <span className="font-display text-sm font-semibold text-ink">{layer.name}</span>
                     </span>
-                    <span className="font-display text-sm font-semibold text-ink">{layer.name}</span>
-                  </span>
-                  <span className="font-mono text-[10px] text-emerald-bright">{layer.metric}</span>
-                </div>
-                <p className="mt-2.5 font-mono text-xs text-slate-muted">{layer.tech}</p>
-                {index < active.layers.length - 1 && (
+                    <span className="font-mono text-[10px] text-emerald-bright">{layer.metric}</span>
+                  </div>
+                  <p className="mt-2.5 font-mono text-xs text-slate-muted">{layer.tech}</p>
                   <span
                     aria-hidden="true"
-                    className="absolute -right-2 top-1/2 hidden size-1.5 -translate-y-1/2 rounded-full bg-emerald/70 sm:block"
-                    style={{ display: index % 2 === 1 ? 'none' : undefined }}
+                    className={cn(
+                      'mt-3 block h-0.5 rounded-full transition-all duration-300 motion-reduce:transition-none',
+                      isFocused ? 'w-full bg-emerald-bright' : 'w-8 bg-line-strong group-hover:w-14 group-hover:bg-emerald/70',
+                    )}
                   />
-                )}
-              </div>
-            ))}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Crisp SVG signal pipeline connector */}
+          {/* Crisp SVG signal pipeline connector synced to active layer */}
           <div className="mt-4 overflow-hidden rounded-xl border border-line bg-panel/80 px-4 py-3">
             <svg
               viewBox="0 0 640 36"
               className="h-8 w-full"
               role="img"
-              aria-label="Encrypted request flow across Edge, Application, Data, and Audit layers"
+              aria-label={`Encrypted request flow highlighting ${activeLayer.code} ${activeLayer.name}`}
             >
               <line x1="28" y1="18" x2="612" y2="18" stroke="currentColor" className="text-line-strong" strokeWidth="1.5" strokeDasharray="4 4" />
-              <line x1="28" y1="18" x2="612" y2="18" stroke="currentColor" className="text-emerald" strokeWidth="2" opacity="0.55" />
-              {[28, 222, 418, 612].map((cx, i) => (
-                <g key={cx}>
-                  <circle cx={cx} cy="18" r="7" className="fill-panel stroke-emerald-bright" strokeWidth="2" />
-                  <circle cx={cx} cy="18" r="2.5" className="fill-emerald-bright" />
-                  <text x={cx} y="34" textAnchor="middle" className="fill-slate-muted font-mono text-[9px]">
-                    L{i + 1}
-                  </text>
-                </g>
-              ))}
+              <line
+                x1="28"
+                y1="18"
+                x2={[28, 222, 418, 612][activeLayerIndex] ?? 612}
+                y2="18"
+                stroke="currentColor"
+                className="text-emerald-bright transition-all duration-300"
+                strokeWidth="2.5"
+              />
+              {[28, 222, 418, 612].map((cx, i) => {
+                const activeNode = i === activeLayerIndex;
+                return (
+                  <g key={cx}>
+                    <circle
+                      cx={cx}
+                      cy="18"
+                      r={activeNode ? '8' : '6'}
+                      className={cn('fill-panel', activeNode ? 'stroke-emerald-bright' : 'stroke-emerald/60')}
+                      strokeWidth={activeNode ? '2.5' : '1.5'}
+                    />
+                    <circle cx={cx} cy="18" r={activeNode ? '3' : '2'} className={activeNode ? 'fill-emerald-bright' : 'fill-emerald/60'} />
+                    <text
+                      x={cx}
+                      y="34"
+                      textAnchor="middle"
+                      className={cn('font-mono text-[9px]', activeNode ? 'fill-emerald-bright font-semibold' : 'fill-slate-muted')}
+                    >
+                      L{i + 1}
+                    </text>
+                  </g>
+                );
+              })}
             </svg>
-            <div className="mt-1 flex items-center justify-between gap-2 font-mono text-[10px] text-slate-muted">
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-slate-muted">
               <span className="inline-flex items-center gap-1">
                 <Lock className="size-3 text-emerald" aria-hidden="true" />
-                TLS 1.3 · HMAC-SHA256
+                Active: {activeLayer.code} · {activeLayer.name}
               </span>
               <span className="inline-flex items-center gap-1">
                 <Cpu className="size-3 text-emerald" aria-hidden="true" />
-                Server-Authoritative Roles
+                TLS 1.3 · HMAC-SHA256 · Zero-Trust
               </span>
             </div>
           </div>

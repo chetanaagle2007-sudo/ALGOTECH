@@ -37,10 +37,11 @@ export const SITE_CONFIG = {
     'ALGOTECH Technologies is an independent software development business founded and owned by Chetan Aagle in Pune, Maharashtra, India.',
   navItems: [
     { label: 'Home', to: '/' },
-    { label: 'About Us', to: '/about' },
+    { label: 'About', to: '/about' },
     { label: 'Services', to: '/services' },
+    { label: 'Solutions', to: '/solutions' },
     { label: 'Projects', to: '/projects' },
-    { label: 'Our Technology', to: '/technology' },
+    { label: 'Technology', to: '/technology' },
     { label: 'Contact', to: '/contact' },
   ] satisfies NavItem[],
   legalItems: [

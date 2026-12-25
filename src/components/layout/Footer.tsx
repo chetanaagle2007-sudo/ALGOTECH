@@ -62,6 +62,14 @@ export function Footer() {
               ))}
               <li>
                 <Link
+                  to="/support"
+                  className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
+                >
+                  Support Hub
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/quote"
                   className="inline-flex min-h-8 items-center font-medium text-emerald-bright transition-colors hover:text-ink"
                 >
