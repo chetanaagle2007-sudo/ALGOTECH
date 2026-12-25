@@ -1,44 +1,56 @@
 # Account & Infrastructure Configuration Report
 
-**Updated:** 25 December 2026 *(Post Critical Account Isolation Audit)*  
-**Mutation Status:** **ALL Cloudflare and Supabase mutations SUSPENDED** until browser & MCP sessions are isolated from client accounts. Zero cross-project modifications performed.
+**Updated:** 25 December 2026 *(Mission 03 Final Configuration & Verification)*  
+**Isolation Posture:** `cloudflare_cloudflare` MCP, `supabase_mcp`, and both `VS Designs` client browser dashboards remain **HARD-BLOCKED** and untouched. All verified operations used authorized ALGOTECH CLI / Razorpay `TVphy662FfnKUH` channels exclusively.
 
 ---
 
-## 1. Account & Channel Isolation Verification Matrix (Verified Read-Only, 25 Dec 2026)
+## 1. Account & Channel Isolation Matrix (Verified 25 Dec 2026)
 
-| Service / Channel | Authenticated Identity | Account / Org / Project ID | Ownership Match | Operational Rule |
-| --- | --- | --- | --- | --- |
-| **GitHub CLI (`gh`)** | `chetanaagle2007-sudo` | `chetanaagle2007-sudo/ALGOTECH` | **AUTHORIZED — ALGOTECH** | Allowed (never push/merge to `main` without `Approval C`). |
-| **Cloudflare CLI (`wrangler`)** | `chetanaagle2007@gmail.com` | Account `b830451d217b6b03cfb214db75b8606e` → Pages **`algotech-website`** | **AUTHORIZED — ALGOTECH** | Read-only until founder clears isolation gate. |
-| **Supabase CLI (`npx supabase`)** | ALGOTECH account session | Org **`ALGOTECH`** (`pipbxaxsdpbhuhdfesdd`) → Project **`xmcakbwypqgccwrghjqd`** | **AUTHORIZED — ALGOTECH** | Read-only until `Approval B` *(never touch `Notesopedia` `txuyyazekegdiityhcwi` in org `Notsopedia`)*. |
-| **Local Env Files** (`.env.local`, `.dev.vars`, `workers/.../wrangler.toml`) | `chetanaagle2007@gmail.com` | `https://xmcakbwypqgccwrghjqd.supabase.co`, `rzp_test_*`, `OUTBOUND_COMMUNICATIONS_PAUSED=true` | **AUTHORIZED — ALGOTECH** | Verified zero cross-project client refs. |
-| **Razorpay Browser** (`dashboard.razorpay.com`) | `Chetan Aagle` (`Chetan Namdeo Agale`) | Merchant **`TVphy662FfnKUH`** (`acc_TVphy662FfnKUH`, Individual/Unregistered) | **AUTHORIZED — ALGOTECH** | Read-only inspection complete; no Live mutations without approval. |
-| **Cloudflare MCP** (`cloudflare_cloudflare`) | `vsdesigns.classes@gmail.com` | Separate client account (**VS Designs**) | **MISMATCH — CLIENT ACCOUNT** | **HARD-BLOCKED — DO NOT USE FOR ALGOTECH.** |
-| **Supabase MCP** (`supabase_mcp`) | `vsdesigns.classes@gmail.com` | Org `VS designs` (`jberqdvzygdbknhdnebd`) | **MISMATCH — CLIENT ACCOUNT** | **HARD-BLOCKED — DO NOT USE FOR ALGOTECH.** |
-| **Cloudflare Browser** (`dash.cloudflare.com`) | `vsdesigns.classes@gmail.com` | Account `92ab2137b9789286d229c0bf735da483` (`VS Designs`) | **MISMATCH — CLIENT ACCOUNT** | **HARD-BLOCKED — Founder must switch browser profile.** |
-| **Supabase Browser** (`supabase.com/dashboard`) | `vsdesigns.classes@gmail.com` | Org `VS designs` (`jberqdvzygdbknhdnebd`) | **MISMATCH — CLIENT ACCOUNT** | **HARD-BLOCKED — Founder must switch browser profile.** |
-
-### Protected Projects (Zero Modifications Verified)
-- **VS Intelligence** — Untouched.
-- **VS Designs** (`vsdesigns.classes@gmail.com` / org `jberqdvzygdbknhdnebd` / Cloudflare `92ab2137b9789286d229c0bf735da483`) — Zero zones, projects, settings, or databases opened or modified.
-- **Notesopedia** (`txuyyazekegdiityhcwi`, org `Notsopedia` `ikkgaltrwostshayispi`) — `ACTIVE_HEALTHY`, untouched.
-- **Aarya Messenger** & all other unrelated projects — Untouched.
-- Legacy inactive Supabase projects (`ddlqlpmjisrqafcjyjfi`, `asunyhgqmveyzrzezkbj`) — Untouched.
-
----
-
-## 2. Service Readiness & Configuration Gaps
-
-| Service | Status | Verified 25 Dec 2026 Findings | Remaining Actions |
+| Service / Channel | Identity | Target / ID | Status |
 | --- | --- | --- | --- |
-| **GitHub** (`chetanaagle2007-sudo/ALGOTECH`) | `Partial / Verified` | CI workflow `CI` (`460336136`) active & green on `d1fc1b1` (`51724279142`, `35s`). **`main` branch protection = `404`**, **Dependabot alerts = `403` disabled**. | Founder enables branch protection on `main` & Dependabot/Secret scanning. |
-| **Cloudflare Pages** (`algotech-website`) | `Verified (CLI) / Blocked (Browser/MCP)` | Production `8fc35c5` (`aaa7e129`) public-only; Preview `d1fc1b1` (`ac26c1d5`) behind Access (`302`). Preview Worker unsigned POST `401` / `GET /` `404`. | Switch browser/reconnect MCP to `chetanaagle2007@gmail.com` before UI edits; unbind Preview & populate Production envs at `Approval B`. |
-| **Supabase** (`xmcakbwypqgccwrghjqd`) | `Verified (CLI) / Blocked (Browser/MCP)` | `ACTIVE_HEALTHY`, PG `17.12.0.002`, `15 MB`, `27/27` migs (`0028` pending), `33/33` forced RLS, `2` private buckets (`0` objects), `external.google: true`. At day 5 of 7-day auto-pause window. | Switch browser/reconnect MCP to org `ALGOTECH` (`pipbxaxsdpbhuhdfesdd`) before UI edits; execute `0028` + cutover at `Approval B`. |
-| **Brevo** (Email API & SMTP) | `Partial / Blocked` | Prior Gate 3 emails (`2/2`) passed 19 Dec; `.dev.vars` `BREVO_API_KEY` returned `403 Forbidden` on `/v3/account` & `/v3/senders` (likely scoped key / IP restriction). | Verify active key scope & Production no-cost sender (`chetanaagle2007@gmail.com` / `*.brevosend.com` note) in Brevo Dashboard. |
-| **Razorpay** (`TVphy662FfnKUH`) | `Verified (Identity & Test) / Blocked (Live Website)` | Owner `Chetan Aagle` (`Individual` / `Unregistered`, `T+2` settlement active). **KYC approved on `easy.razorpay.com`, BUT Dashboard shows `Account Access: Limited` because `"Add your Website and App links"` was `Skipped`!** **`+ Generate Key` is DISABLED until `https://algotech-website.pages.dev` is submitted & approved.** Live webhooks: `0`. Test webhook `UDvWQF0J8A6KwC`: `Enabled` (7 events). Ticket `#22458275`: **`Closed / Resolved`**. | 1. Submit `https://algotech-website.pages.dev` under **Business website detail** for Razorpay Live approval. 2. Approve 1 fresh Test Mode payment + immediate refund (before `T+2` settlement) to close Gate 4. |
+| **GitHub CLI (`gh`)** | `chetanaagle2007-sudo` | `chetanaagle2007-sudo/ALGOTECH` (`public`) | **AUTHORIZED — CONFIGURED** |
+| **Cloudflare CLI (`wrangler`)** | `chetanaagle2007@gmail.com` | `b830451d217b6b03cfb214db75b8606e` → Pages **`algotech-website`** | **AUTHORIZED — READ-ONLY** |
+| **Supabase CLI (`npx supabase`)** | ALGOTECH session | Org **`ALGOTECH`** (`pipbxaxsdpbhuhdfesdd`) → **`xmcakbwypqgccwrghjqd`** | **AUTHORIZED — READ-ONLY** |
+| **Local Env Files** | `chetanaagle2007@gmail.com` | `xmcakbwypqgccwrghjqd.supabase.co`, `rzp_test_*`, outbound paused | **AUTHORIZED** |
+| **Razorpay Browser** | `Chetan Aagle` (`Chetan Namdeo Agale`) | Merchant **`TVphy662FfnKUH`** (`acc_TVphy662FfnKUH`) | **AUTHORIZED — READ-ONLY** |
+| **Cloudflare / Supabase MCPs** | `vsdesigns.classes@gmail.com` | `VS Designs` client account / org `jberqdvzygdbknhdnebd` | **HARD-BLOCKED — UNTOUCHED** |
+| **Cloudflare / Supabase Browsers** | `vsdesigns.classes@gmail.com` | `92ab2137b9789286d229c0bf735da483` / `jberqdvzygdbknhdnebd` | **HARD-BLOCKED — UNTOUCHED** |
 
-## Environment Isolation Policy
-- Never transfer credentials or configuration between ALGOTECH and client projects.
-- Never use `cloudflare_cloudflare` MCP or `supabase_mcp` for ALGOTECH until reconnected under `chetanaagle2007@gmail.com` / org `ALGOTECH`.
-- Keep all Cloudflare and Supabase **mutations suspended** until the founder confirms account isolation readiness.
+*(Protected projects untouched: `VS Intelligence`, `VS Designs`, `Notesopedia` `txuyyazekegdiityhcwi`, `Aarya Messenger`.)*
+
+---
+
+## 2. Mission 03 Completed Configurations & Resolved Findings
+
+### GitHub Security (`chetanaagle2007-sudo/ALGOTECH`, `$0/mo` — `Configured & Verified`)
+- **Vulnerability alerts:** **`Enabled`** (`PUT /vulnerability-alerts` → `204`, verified `204`).
+- **Dependabot automated security fixes:** **`Enabled`** (`PUT /automated-security-fixes` → `204`).
+- **Dependabot config:** Added [`.github/dependabot.yml`](../../.github/dependabot.yml) (weekly `npm` & `github-actions` updates, `Asia/Kolkata`, grouped minor/patch).
+- **Secret scanning & push protection:** **`Enabled`**.
+- **`main` branch protection:** **`Enabled`** (`strict: true`, required check **`Typecheck, Lint, Test & Build`**, `allow_force_pushes: false`, `allow_deletions: false`, `enforce_admins: false` preserving sole-founder release/recovery access).
+- *Note:* Free/public-repo plan supports all controls above; `secret_scanning_validity_checks` & `secret_scanning_non_provider_patterns` remain `disabled` (optional/plan-dependent — no paid upgrade required).
+
+### Brevo Email (`$0/mo` Free Tier — **`403` Root Cause RESOLVED**)
+- **Verified 25 Dec 2026 (zero emails sent):**
+  - `GET /v3/smtp/statistics/aggregatedReport` → **`HTTP 200 OK`** (`requests: 8, delivered: 8, hardBounces: 0, softBounces: 0, spamReports: 0, blocked: 0, error: 0`, range `2026-09-26|2026-12-25`).
+  - `GET /v3/smtp/statistics/events?limit=3` → **`HTTP 200 OK`** (latest event `2026-12-19T23:30:26+05:30`, `"Reset Your ALGOTECH Password"`, `from: chetanaagle2007@12984566.brevosend.com`).
+  - `/v3/account`, `/v3/senders`, and `/v3/transactionalSMS` return `403 permission_denied` because the `.dev.vars` key is **least-privilege scoped to transactional email only** (expected & healthy — **NOT a broken key**).
+- *Pending before Production un-pause:* Confirm sender display in Brevo Dashboard (`*.brevosend.com` envelope caveat on `@gmail.com`) and do NOT release historical queued rows (`ec66910a`, `48ac684f`).
+
+### Razorpay Website Approval Form (`TVphy662FfnKUH`, Live Mode — `Inspected Read-Only, Not Submitted`)
+- **Review Timeline:** **`24–48 hours`**. **Required Category:** `"It And Software"`.
+- **Form Fields (`Submit details for verification`):**
+  1. `Where do you want to accept payments?` → `Website` (default) / `App`
+  2. `Add your website link` → `https://algotech-website.pages.dev`
+  3. `Does your website require users to login to complete a payment?` → `Yes` / `No` *(if `Yes`, requires test reviewer username/email + password)*
+  4. **No dropdowns, no declaration checkboxes, and no separate policy URL inputs** — Razorpay reviews policy pages directly on the submitted URL.
+- **Two Critical Pre-Submission Checks Flagged for Founder:**
+  1. **Business Name Match:** Razorpay account shows legal name **`Chetan Namdeo Agale`** (Display Name: `--`). Website shows **`ALGOTECH Technologies`** (owner **`Chetan Aagle`** — note spelling `Agale` vs `Aagle` and blank Display Name). Confirm Display Name or wording alignment before submitting.
+  2. **Login-Required Checkout Mismatch:** Commercial portal requires login (`/client/login` → `/client/invoices`), whereas live `8fc35c5` currently returns `404` for `/client/login`. Coordinate submission timing with commercial promotion (or provide reviewer instructions).
+
+### Docker & Local Database
+- Docker Desktop binary **exists** at `C:\Users\Pramod\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe` (daemon **not running**; no WSL distro installed). Fresh local PG/Mailpit suites remain **`Not Tested (25 Dec)`** until Docker Desktop is launched interactively by the founder (20 Dec local PG/Mailpit verification remains recorded separately).
+
+### Cloudflare Preview Worker (`algotech-razorpay-webhook-preview`)
+- Verified via `curl.exe` on 25 Dec: unsigned `POST /api/webhooks/razorpay` → **`HTTP 401`** (earlier Python `urllib` `403` was default User-Agent bot filter).

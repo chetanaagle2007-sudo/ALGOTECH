@@ -1,9 +1,10 @@
 # Production Deployment Plan
 
-**Date:** 25 December 2026  
+**Updated:** 25 December 2026 *(Mission 03 Integrated Candidate Ready)*  
 **Target Production URL:** `https://algotech-website.pages.dev`  
+**Integrated Release Candidate (`preview/algotech-platform`):** `688e111e3510b7556524a390531735d9dd04ab52` *(integrates `origin/main` `8fc35c5` ancestry via `-s ours` with **0 files regressed** vs `406b756`; `git merge-base --is-ancestor origin/main 688e111` = `exit 0`)*  
 **Rollback Anchor (`origin/main`):** `8fc35c554a51aed2b5efe34b21aa2727d985843a` (Cloudflare Pages deploy `aaa7e129-5609-403e-98ff-9b6c93121764`)  
-**Status:** **`Blocked — Pending Gates 4, 5 & Explicit Founder Approval C (GO)`**
+**Status:** **`Blocked — Pending Razorpay Website Approval, Sandbox Refund Closure & Approvals A / B / C`**
 
 ## 1. Mandatory Pre-Deployment Prerequisites
 1. Razorpay Ticket `#22458275` resolved + **1** real Test Mode refund (`rfnd_...`) reconciled (`ALG-G4TEST-100INR` → `refunded`).
