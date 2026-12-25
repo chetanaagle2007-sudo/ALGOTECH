@@ -46,11 +46,21 @@
   3. `Does your website require users to login to complete a payment?` → `Yes` / `No` *(if `Yes`, requires test reviewer username/email + password)*
   4. **No dropdowns, no declaration checkboxes, and no separate policy URL inputs** — Razorpay reviews policy pages directly on the submitted URL.
 - **Two Critical Pre-Submission Checks Flagged for Founder:**
-  1. **Business Name Match:** Razorpay account shows legal name **`Chetan Namdeo Agale`** (Display Name: `--`). Website shows **`ALGOTECH Technologies`** (owner **`Chetan Aagle`** — note spelling `Agale` vs `Aagle` and blank Display Name). Confirm Display Name or wording alignment before submitting.
-  2. **Login-Required Checkout Mismatch:** Commercial portal requires login (`/client/login` → `/client/invoices`), whereas live `8fc35c5` currently returns `404` for `/client/login`. Coordinate submission timing with commercial promotion (or provide reviewer instructions).
+  1. **Business Name vs. Display Name (Verified Read-Only 25 Dec 2026):**
+     - **Account Details `Display Name`** (`--`) has an independent `Edit` button, **but** is **internal to the Razorpay dashboard only**.
+     - **Business Details `Business Name` (Legal)** = **`Chetan Namdeo Agale`** (locked PAN/KYC).
+     - **Business Details `Brand Name` (Customer-Facing)** = **`Chetan Namdeo Agale`** (locked on Business details; styling via **Checkout Styling → Brand Name and Logo**).
+     - Therefore, keep KYC untouched and add the accurate proprietor legal-name disclosure (`Chetan Namdeo Agale`, trade name `ALGOTECH Technologies`, publicly styled `Chetan Aagle`) across site policies & footer before submitting.
+  2. **Login-Required Checkout Mismatch:** Commercial portal requires login (`/client/login` → `/client/invoices`), whereas live `8fc35c5` currently returns `404` for `/client/login`. Use **Recommended Option 3 (Limited Staged Production Review with Live keys unset `503` + 1 restricted `client` reviewer account)** upon separate approval.
 
-### Docker & Local Database
-- Docker Desktop binary **exists** at `C:\Users\Pramod\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe` (daemon **not running**; no WSL distro installed). Fresh local PG/Mailpit suites remain **`Not Tested (25 Dec)`** until Docker Desktop is launched interactively by the founder (20 Dec local PG/Mailpit verification remains recorded separately).
+### Cloudflare Pages `algotech-website` Secret Inventory *(Verified via `wrangler pages secret list`, Names Only, 25 Dec 2026)*
+- **Production Secrets Currently Present:** `CONTACT_RECIPIENT_EMAIL`, `CONTACT_SENDER_EMAIL`, `ENQUIRY_RATE_LIMIT_SECRET`, **`RESEND_API_KEY` (legacy!)**.
+- **Production Secrets Missing (Must Set at Cutover):** `BREVO_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` *(plus plaintext vars `VITE_SUPABASE_*`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PUBLIC_PORTAL_URL`, `VITE_PUBLIC_CONTACT_EMAIL`, `VITE_PUBLIC_CONTACT_EMAIL_APPROVED`, outbound pause flags, `RAZORPAY_LIVE_RECOVERY_ENABLED=false`)*.
+- **Preview Secrets Currently Present:** `BREVO_API_KEY`, `ENQUIRY_RATE_LIMIT_SECRET`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY` *(unbind at `Approval B`)*.
+
+### Docker & Local Database (`Recovered & Verified 25 Dec 2026`)
+- Docker Desktop **started automatically** (`SERVER=29.10.1` in `3s`). `supabase_db_algotech-isolated-testing` (`PG_READY_AT=4s`) and `supabase_inbucket_algotech-isolated-testing` (**`MAILPIT_HTTP=200`**) are **UP & healthy**. Unrelated `vsi-*` containers preserved untouched.
+- Fresh isolated scratch restore (`algotech_m5_drill_20261225`, dropped cleanly): `SCHEMA_RESTORE_EXIT=0`, `DATA_RESTORE_EXIT=0`, **`MIG_0028_EXIT=0`**, `PLATFORM_EXIT=0`, `PAYMENT_EXIT=0`, **`34/34 forced_rls`**. *(Note: `linterHardening.sql` & `cutover` dry-run require `roles.sql` + `auth` schema rows loaded into bare scratch DB — 20 Dec full-dump drill remains valid evidence.)*
 
 ### Cloudflare Preview Worker (`algotech-razorpay-webhook-preview`)
 - Verified via `curl.exe` on 25 Dec: unsigned `POST /api/webhooks/razorpay` → **`HTTP 401`** (earlier Python `urllib` `403` was default User-Agent bot filter).

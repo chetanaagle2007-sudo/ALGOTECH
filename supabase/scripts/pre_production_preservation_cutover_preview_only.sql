@@ -121,19 +121,27 @@ VALUES
   ('invoice', 'c7c7d2e8-83ed-495f-aa85-674d5e3fc75e', 'gate2_draft_test_invoice'),
   ('invoice', '3fd0f86b-9e90-4c1b-9ec0-8461cf37134b', 'gate2_issued_test_invoice'),
   ('invoice', '9da4a2f0-366b-4a9c-8d21-17f7876c4f84', 'gate4_testmode_100inr_invoice'),
-  ('payment', '48ac684f-0280-414e-bdb1-1a2da9045e04', 'gate4_testmode_pay_UDwYEpkohXXvNC')
+  ('payment', '48ac684f-0280-414e-bdb1-1a2da9045e04', 'gate4_testmode_pay_UDwYEpkohXXvNC'),
+  ('invoice', '1000dbc1-7cfb-48bc-8e3c-58f06d24d5d7', 'mission04_testmode_1000inr_invoice'),
+  ('payment', '6bd58e27-189e-42e3-a13e-ac5dc65c9a65', 'mission04_testmode_order_UG9brVY6zpx2VC')
 ON CONFLICT (entity_type, entity_id) DO NOTHING;
 
 INSERT INTO public.production_segregated_entities (entity_type, entity_id, reason)
-SELECT 'payment_event', id, 'gate4_testmode_payment_event'
+SELECT 'payment_event', id, 'gate4_mission04_testmode_payment_event'
 FROM public.payment_events
-WHERE payment_id = '48ac684f-0280-414e-bdb1-1a2da9045e04'
+WHERE payment_id IN (
+  '48ac684f-0280-414e-bdb1-1a2da9045e04',
+  '6bd58e27-189e-42e3-a13e-ac5dc65c9a65'
+)
 ON CONFLICT (entity_type, entity_id) DO NOTHING;
 
 INSERT INTO public.production_segregated_entities (entity_type, entity_id, reason)
-SELECT 'refund', id, 'gate4_testmode_refund_event'
+SELECT 'refund', id, 'gate4_mission04_testmode_refund_event'
 FROM public.refunds
-WHERE payment_id = '48ac684f-0280-414e-bdb1-1a2da9045e04'
+WHERE payment_id IN (
+  '48ac684f-0280-414e-bdb1-1a2da9045e04',
+  '6bd58e27-189e-42e3-a13e-ac5dc65c9a65'
+)
 ON CONFLICT (entity_type, entity_id) DO NOTHING;
 
 INSERT INTO public.production_segregated_entities (entity_type, entity_id, reason)
@@ -157,9 +165,12 @@ OR id IN (
 )
 ON CONFLICT (entity_type, entity_id) DO NOTHING;
 
--- 3. Prevent synthetic test payment receipt email from ever dispatching on un-pause
+-- 3. Prevent synthetic test payment receipt emails from ever dispatching on un-pause
 DELETE FROM public.payment_email_outbox
-WHERE payment_id = '48ac684f-0280-414e-bdb1-1a2da9045e04';
+WHERE payment_id IN (
+  '48ac684f-0280-414e-bdb1-1a2da9045e04',
+  '6bd58e27-189e-42e3-a13e-ac5dc65c9a65'
+);
 
 -- 4. OPTIONAL: Segregate owner demo enquiry ec66910a (uncomment after owner choice)
 /*

@@ -34,3 +34,24 @@ git diff --stat origin/preview/algotech-platform..HEAD   # MUST be empty (zero r
 6. Verify owner admin login + TOTP MFA, default admin dashboard shows `0` live synthetic records (`?includeArchivedTest=true` shows preserved archive), and `billing_settings` PDF renders `ALGOTECH Technologies`.
 7. Execute staged outbound un-pause (`OUTBOUND_COMMUNICATIONS_PAUSED=false`, enabling dispatch flags one by one) after founder confirms.
 8. Capture real **Production** screenshots and prepare LinkedIn launch approval.
+
+## 4. Decision 2 — Razorpay Website Approval Pathway Evaluation (`TVphy662FfnKUH`)
+
+Because ALGOTECH's intended commercial payment workflow **requires client login** (`/client/login` → `/client/invoices`), answering `No` to Razorpay's login-required question would be inaccurate. Evaluation of all 5 options:
+
+| Option | Mechanism | Assessment | Recommendation |
+| --- | --- | --- | --- |
+| **1. Protected Preview Access** | Point Razorpay reviewers to Cloudflare Access-protected Preview URL | Reviewers cannot bypass Access SSO without issuing external Access seats or weakening Access. | **Not Recommended** |
+| **2. Unrestricted Preview Access** | Remove Cloudflare Access on Preview | Exposes pre-production environment & breaks isolation policy. | **Rejected (Unsafe)** |
+| **3. Dedicated Restricted Reviewer Credentials on Staged Production** | Promote commercial platform to `https://algotech-website.pages.dev` with Auth enabled, **`RAZORPAY_*` Live keys UNSET (fail-closed `503`)**, `OUTBOUND_COMMUNICATIONS_PAUSED=true`, **1 lowest-privilege `client` reviewer account** (`user_roles = 'client'`, 0 admin access) viewing **1 synthetic sample invoice**, truthful **`Login Required = Yes`** | Reviewers verify the **exact real Production domain**, real policy pages, real `/client/login`, and real invoice UX with **zero risk of live financial charges**, **zero real client data**, **zero admin access**, and **zero email dispatch**. | **`RECOMMENDED` (Requires Separate Limited-Release Founder Approval)** |
+| **4. Razorpay Support-Assisted Review** | Open ticket asking manual review of Preview screenshots/demo video | Slow, unpredictable, often still requires live reachable login URL before `+ Generate Key` unlocks. | **Fallback Only** (if staged release declined) |
+| **5. Full Live Launch Before Approval** | Promote commercial site with Live payments active | Impossible — **`+ Generate Key` is disabled** until website approval succeeds. | **Not Possible** |
+
+### Recommended Limited Staged Production Review Package *(Separate Founder Approval Required)*
+- **Target URL:** `https://algotech-website.pages.dev` (fast-forward integrated SHA `688e111+` after `Approval B` cleans/segregates DB).
+- **Safety Flags During Review (`24–48 hours`):**
+  - `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET`: **UNSET** (checkout endpoints return fail-closed `503` — zero live charges possible).
+  - `OUTBOUND_COMMUNICATIONS_PAUSED=true`, all 3 dispatch flags `false`, `RAZORPAY_LIVE_RECOVERY_ENABLED=false`.
+- **Reviewer Account:** 1 dedicated disposable `client` account (e.g. `razorpay-reviewer@...`), `role = 'client'` ONLY, linked solely to 1 synthetic sample invoice/project. **Immediately ban/revoke** after approval completes.
+- **Razorpay Submission Details:** Platform `Website`, Category `"It And Software"`, URL `https://algotech-website.pages.dev`, Display Name `ALGOTECH Technologies` (with legal-name disclosure `"Chetan Namdeo Agale"` on policies), **`Login Required = Yes`** + reviewer client credentials entered **directly inside Razorpay Dashboard** (never posted publicly).
+- **Rollback Anchor:** `8fc35c554a51aed2b5efe34b21aa2727d985843a` / deploy `aaa7e129-5609-403e-98ff-9b6c93121764`.

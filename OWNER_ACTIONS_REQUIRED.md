@@ -6,6 +6,10 @@
 
 ---
 
+## Immediate Unavoidable Action 0 — 15-Second Test Card Click in Open Browser Pane *(Gate 4)*
+- Official **Razorpay Test Checkout** modal is **already open** at `http://127.0.0.1:49173/` for **`ALG-M4TEST-1000INR` / `order_UG9brVY6zpx2VC`** (`INR 1,000.00`, `rzp_test_`, **`$0.00` real money**). Browser subagent paused per `PAYMENT_REQUIRED` iframe rule.
+- **Click once:** Card → `4111 1111 1111 1111` · `12/30` · `123` → Pay → **`Success`**. Reply **`done`** and engineering will automatically verify capture, Test balance, issue the **1** authorized full **`INR 1,000.00`** refund, verify signed webhooks & DB reconciliation, and test replay idempotency.
+
 ## Immediate Approval Request 1 — Razorpay Live Website Submission (`TVphy662FfnKUH`)
 *(Required to unlock `+ Generate Key` and clear `Account Access: Limited` — Review timeline: **24–48 hours**)*
 
