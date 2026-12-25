@@ -172,8 +172,8 @@ WHERE payment_id IN (
   '6bd58e27-189e-42e3-a13e-ac5dc65c9a65'
 );
 
--- 4. OPTIONAL: Segregate owner demo enquiry ec66910a (uncomment after owner choice)
-/*
+-- 4. Founder-confirmed disposition: preserve and segregate demo enquiry ec66910a
+--    (Zero deletions of customer, financial, or audit records; clears ONLY unsent outbox row)
 INSERT INTO public.production_segregated_entities (entity_type, entity_id, reason)
 VALUES
   ('enquiry', 'ec66910a-d225-4d23-b7aa-ae5538caaf87', 'owner_prelaunch_demo_enquiry'),
@@ -182,7 +182,6 @@ ON CONFLICT (entity_type, entity_id) DO NOTHING;
 
 DELETE FROM public.enquiry_email_outbox
 WHERE enquiry_id = 'ec66910a-d225-4d23-b7aa-ae5538caaf87';
-*/
 
 -- 5. Post-cutover preservation & segregation assertions (ALL immutable rows intact!)
 DO $$
@@ -232,9 +231,19 @@ BEGIN
     RAISE EXCEPTION 'ASSERTION FAILED: Synthetic payment email outbox row was not cleared.';
   END IF;
 
+  IF NOT EXISTS (SELECT 1 FROM public.enquiries WHERE id = 'ec66910a-d225-4d23-b7aa-ae5538caaf87') THEN
+    RAISE EXCEPTION 'ASSERTION FAILED: Preserved demo enquiry ec66910a was unexpectedly deleted.';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.enquiry_email_outbox WHERE enquiry_id = 'ec66910a-d225-4d23-b7aa-ae5538caaf87') THEN
+    RAISE EXCEPTION 'ASSERTION FAILED: Queued demo enquiry email outbox row was not cleared.';
+  END IF;
+
   v_overview := public.admin_operational_overview();
   v_metrics := v_overview->'metrics';
-  IF (v_metrics->>'registeredClients')::int <> 0
+  IF (v_metrics->>'totalEnquiries')::int <> 0
+    OR (v_metrics->>'newEnquiries')::int <> 0
+    OR (v_metrics->>'registeredClients')::int <> 0
     OR (v_metrics->>'activeProjects')::int <> 0
     OR (v_metrics->>'acceptedProposals')::int <> 0
     OR (v_metrics->>'pendingInvoices')::int <> 0

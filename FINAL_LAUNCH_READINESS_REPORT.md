@@ -1,9 +1,9 @@
 # ALGOTECH Technologies — Final Launch Readiness Report
 
-**Updated:** 25 December 2026 *(Mission 06 — Complete 9/9 DB + Mailpit Verification & Dual Production Manifests)*  
+**Updated:** 25 December 2026 *(Final Launch Gate Execution — Legal Disclosures, `ec66910a` Preserve-and-Segregate & Consolidated Decision Package)*  
 **Overall Readiness:** **`75%` (`15 / 20` defined checklist items Verified/Passed — see [MASTER_LAUNCH_TRACKER.md](MASTER_LAUNCH_TRACKER.md))**  
 **Repository:** `chetanaagle2007-sudo/ALGOTECH` (`D:\Projects\software-agency`)  
-**Integrated Candidate Branch:** `preview/algotech-platform` @ `2848c03158377129d2b236ff0f98149ecfa8c0d4` *(plus Mission 06 doc commit; `origin/main` `8fc35c5` integrated non-destructively via `-s ours` — `0` regressions)*  
+**Integrated Candidate Branch:** `preview/algotech-platform` (base `f6e19c320358db3ab14d43ae5922374637073b6d` + legal disclosure & `ec66910a` commit; `origin/main` `8fc35c5` integrated non-destructively via `-s ours` — `0` regressions)  
 **Live Public Production (`main`):** `8fc35c554a51aed2b5efe34b21aa2727d985843a` (Cloudflare Pages deploy `aaa7e129-5609-403e-98ff-9b6c93121764` — restricted public-only release)  
 **Approved Business Contact:** `chetanaagle2007@gmail.com`
 

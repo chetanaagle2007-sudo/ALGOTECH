@@ -1,8 +1,8 @@
 # Production Deployment Plan
 
-**Updated:** 25 December 2026 *(Mission 06 — Dual Production Manifests & Limited Staged Release Approval Package)*  
+**Updated:** 25 December 2026 *(Final Launch Gate Execution — Consolidated Package Ready)*  
 **Target Production URL:** `https://algotech-website.pages.dev`  
-**Integrated Release Candidate (`preview/algotech-platform`):** `2848c03158377129d2b236ff0f98149ecfa8c0d4` *(plus Mission 06 doc commit; integrates `origin/main` `8fc35c5` ancestry via `-s ours` with **0 files regressed** vs `406b756`; `git merge-base --is-ancestor origin/main 688e111` = `exit 0`)*  
+**Integrated Release Candidate (`preview/algotech-platform`):** `f6e19c320358db3ab14d43ae5922374637073b6d` *(plus Final Gate legal disclosure & `ec66910a` preserve-and-segregate commit; integrates `origin/main` `8fc35c5` ancestry via `-s ours` with **0 files regressed** vs `406b756`; `git merge-base --is-ancestor origin/main 688e111` = `exit 0`)*  
 **Rollback Anchor (`origin/main`):** `8fc35c554a51aed2b5efe34b21aa2727d985843a` (Cloudflare Pages deploy `aaa7e129-5609-403e-98ff-9b6c93121764`)  
 **Status:** **`Blocked — Pending Sandbox Refund (`order_UG9brVY6zpx2VC`), Razorpay Website Review Pathway/Approval & Approvals A / B / Staged / C`**
 
@@ -81,10 +81,11 @@ Because ALGOTECH's intended commercial payment workflow **requires client authen
 | **5. Full Live Launch Before Approval** | Enable Live payments before approval | Impossible — `+ Generate Key` disabled until website approval. | **Not Possible** |
 
 ### Exact Scope Requiring Separate Founder Sign-Off (Staged Review Approval)
-- **Release SHA:** `2848c03158377129d2b236ff0f98149ecfa8c0d4` *(plus Mission 06 doc commit)*
+- **Single Consolidated Approval Table:** See [OWNER_ACTIONS_REQUIRED.md](../../OWNER_ACTIONS_REQUIRED.md) for the full 10-item consolidated decision table combining `Approval A` (recommended `$0` private GitHub repo `chetanaagle2007-sudo/algotech-encrypted-backups`; local `OneDrive` belongs to `pramodaagle007@outlook.com` and is excluded), `Approval B` (B1–B4, including founder-confirmed `ec66910a` preserve-and-segregate), and Limited Staged Production Deployment (Manifest 1 + S1–S4).
 - **Required `Approval B` Subset BEFORE Staged Review:**
   - Apply migration `0028_production_test_data_segregation.sql` on `xmcakbwypqgccwrghjqd`
-  - Commit `pre_production_preservation_cutover_preview_only.sql` (bans 3 QA accounts, preserves all immutable financial/audit records, clears synthetic `payment_email_outbox`, applies `ec66910a` disposition)
+  - Commit `pre_production_preservation_cutover_preview_only.sql` (bans 3 QA accounts, preserves and segregates `ec66910a` + all immutable financial/audit records with `0` deletions, clears unsent synthetic outbox rows)
+  - Save `billing_settings` (`ALGOTECH Technologies`, `chetanaagle2007@gmail.com`, blank GST fields, `0` tax)
   - Unbind `SUPABASE_*` / `VITE_SUPABASE_*` / `RAZORPAY_*` from **Cloudflare Pages Preview** so Preview cannot touch Production data
   - *Deferred until AFTER `order_UG9brVY6zpx2VC` refund closes:* retiring `algotech-razorpay-webhook-preview` Worker and Test webhook `UDvWQF0J8A6KwC`
 - **Restricted Reviewer Account:** `1` dedicated synthetic account (`role = 'client'` ONLY, `0` admin rights, `0` access to real client data), viewing `1` synthetic sample invoice (`Live` payment buttons return fail-closed `503`). **Revoke/ban immediately** after Razorpay approval completes.

@@ -3,7 +3,7 @@ import { LegalPolicyPage } from '@/components/layout/LegalPolicyPage';
 const sections = [
   [
     "Business and website use",
-    "ALGOTECH Technologies is an independent software development business owned by Chetan Aagle and based in Pune, Maharashtra, India. Portfolio demonstrations are independently developed engineering work. Use the website lawfully and respect access controls and other users’ information.",
+    "ALGOTECH Technologies (Individual / Unregistered; legal proprietor: Chetan Namdeo Agale, publicly styled as Chetan Aagle) is an independent software development business based in Pune, Maharashtra, India. Portfolio demonstrations are independently developed engineering work. Use the website lawfully and respect access controls and other users’ information.",
   ],
   [
     "Quotes and electronic acceptance",

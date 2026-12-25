@@ -1,8 +1,8 @@
 # ALGOTECH Technologies — Master Launch Tracker (19-Report Index)
 
-**Updated:** 25 December 2026 *(Mission 06 — Complete 9/9 DB + Mailpit Verification & Staged Release Package)*  
+**Updated:** 25 December 2026 *(Final Launch Gate Execution — Legal Disclosures, `ec66910a` Segregate & Consolidated Decision Package)*  
 **Overall Readiness:** **`75%` (`15 / 20` defined launch checklist items Verified/Passed — kept honest; zero inflated counts)**  
-**Integrated Candidate Branch / SHA:** `preview/algotech-platform` @ `2848c03158377129d2b236ff0f98149ecfa8c0d4` *(plus Mission 06 doc commit; `origin/main` `8fc35c5` integrated non-destructively via `-s ours` — `0` regressions)*  
+**Integrated Candidate Branch / SHA:** `preview/algotech-platform` (base `f6e19c320358db3ab14d43ae5922374637073b6d` + legal disclosure & `ec66910a` commit; `origin/main` `8fc35c5` integrated non-destructively via `-s ours` — `0` regressions)  
 **Live Production (`main`):** `8fc35c554a51aed2b5efe34b21aa2727d985843a` (`aaa7e129-5609-403e-98ff-9b6c93121764` — public-only release)  
 **Final Commercial Decision:** **`NO-GO`** *(Pending founder Test Card click on `order_UG9brVY6zpx2VC`, Razorpay website approval, Approvals A / B / Staged / C, and Production provider setup)*
 

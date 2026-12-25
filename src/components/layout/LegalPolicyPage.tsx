@@ -28,7 +28,9 @@ export function LegalPolicyPage({ title, description, path, sections }: {
             <p className="mt-2">{copy}</p>
           </section>)}
           <address className="not-italic">
-            <p>{SITE_CONFIG.businessName} · Pune, Maharashtra, India</p>
+            <p className="font-medium text-ink">{SITE_CONFIG.businessName} · Individual / Unregistered</p>
+            <p>Legal proprietor (verified PAN/KYC): Chetan Namdeo Agale (publicly styled as Chetan Aagle)</p>
+            <p>Pune, Maharashtra, India</p>
             {SITE_CONFIG.publicEmail && (
               <a href={`mailto:${SITE_CONFIG.publicEmail}`} className="inline-flex min-h-11 items-center break-all text-emerald-bright underline">
                 {SITE_CONFIG.publicEmail}
