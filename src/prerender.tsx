@@ -4,11 +4,12 @@ import { StaticRouter } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { Layout } from '@/components/layout/Layout';
 import { getSeoTags, SeoCollector, type SeoMetadata } from '@/components/seoMetadata';
-import { publicPages, PUBLIC_ORIGIN } from '@/data/publicRoutes';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { publicPages, portalPaths, PUBLIC_ORIGIN } from '@/data/publicRoutes';
 import NotFoundPage from '@/pages/NotFoundPage';
 
 export const paths = Object.keys(publicPages);
-export { PUBLIC_ORIGIN };
+export { portalPaths, PUBLIC_ORIGIN };
 
 export async function renderPublicPage(path: string) {
   const Page = path === '/404' ? NotFoundPage : (await publicPages[path]()).default;
@@ -16,9 +17,11 @@ export async function renderPublicPage(path: string) {
   const markup = renderToStaticMarkup(
     <StaticRouter location={path}>
       <MotionConfig reducedMotion="always">
+        <AuthProvider>
           <SeoCollector.Provider value={(value) => { metadata = value; }}>
             <Layout><Page /></Layout>
           </SeoCollector.Provider>
+        </AuthProvider>
       </MotionConfig>
     </StaticRouter>,
   );

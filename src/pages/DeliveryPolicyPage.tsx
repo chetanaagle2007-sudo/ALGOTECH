@@ -11,7 +11,7 @@ const sections = [
   ],
   [
     "Review and acceptance",
-    "Review each deliverable against the agreed acceptance criteria and report discrepancies through the project channel. Confirm acceptance in writing through the agreed project channel. Review of a delivered milestone follows the engagement terms.",
+    "Review each deliverable against the agreed acceptance criteria and report discrepancies through the project channel. The proposal decision in the client workspace records acceptance of a proposal version. Review of a delivered milestone follows the engagement terms.",
   ],
   [
     "Handover and ongoing maintenance",

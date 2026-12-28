@@ -26,9 +26,12 @@ function createHtml(shell, markup, seo) {
   if (seo.structuredData) {
     tags.push(`<script id="algotech-route-jsonld" type="application/ld+json">${JSON.stringify(seo.structuredData).replace(/</g, '\\u003c')}</script>`);
   }
+  // Forms are inert in static HTML. Live React forms replace them when JS starts.
+  // A pre-hydration submission must never put an enquiry into the URL.
+  const safeMarkup = markup.replace(/<form(?=\s|>)/g, '<form inert');
   return cleanShell.replace('</head>', `<title>${escape(seo.title)}</title>\n${tags.join('\n')}\n</head>`)
     .replace('<div id="root"></div>', () => {
-      const content = markup ? `<div data-static-page style="display:contents">${markup}</div>` : '';
+      const content = safeMarkup ? `<div data-static-page style="display:contents">${safeMarkup}</div>` : '';
       return `<div id="root">${content}</div>`;
     });
 }
@@ -57,9 +60,14 @@ try {
     assert.match(markup, /<h1\b/);
     await emit(route, createHtml(shell, markup, seo));
   }
+  const portal = createHtml(shell, '', {
+    title: 'Workspace | ALGOTECH',
+    tags: [{ attr: 'name', key: 'robots', value: 'noindex, nofollow' }],
+  });
+  for (const route of renderer.portalPaths) await emit(route, portal);
   const sitemap = renderer.paths.map((route) => `  <url><loc>${escape(renderer.PUBLIC_ORIGIN + route)}</loc></url>`);
   await writeFile(path.join(output, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.join('\n')}\n</urlset>\n`);
-  console.log(`Prerendered ${renderer.paths.length} public routes and custom 404.`);
+  console.log(`Prerendered ${renderer.paths.length} public routes and custom 404. Emitted ${renderer.portalPaths.length} private shells.`);
 } finally {
   await rm(rendererDir, { recursive: true, force: true });
 }

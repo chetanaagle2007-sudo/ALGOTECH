@@ -70,12 +70,12 @@ export default function AboutPage() {
       </PublicIntro>
 
       {/* Who We Are */}
-      <section className="border-b border-[#1E293B]/70 bg-[#101827]/35">
+      <section className="border-b border-line bg-canvas">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <h2 className="font-display text-2xl font-bold text-[#F8FAFC] sm:text-3xl">Who We Are</h2>
-              <p className="mt-3 text-sm font-medium text-[#34D399]">
+              <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Who We Are</h2>
+              <p className="mt-3 text-sm font-medium text-emerald-bright">
                 Technology clarity paired with practical business thinking.
               </p>
             </div>
@@ -92,25 +92,25 @@ export default function AboutPage() {
       </section>
 
       {/* Mission & Vision */}
-      <section className="border-b border-[#1E293B]/70 bg-[#090B10]">
+      <section className="border-b border-line bg-obsidian">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <SurfaceCard className="border-[#10B981]/30">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#10B981]/15 text-[#34D399]">
+            <SurfaceCard className="border-emerald/30">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald/15 text-emerald-bright">
                 <Target className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h2 className="mt-5 font-display text-2xl font-bold text-[#F8FAFC]">Our Mission</h2>
-              <p className="mt-3 text-base leading-relaxed text-[#94A3B8]">
+              <h2 className="mt-5 font-display text-2xl font-bold text-ink">Our Mission</h2>
+              <p className="mt-3 text-base leading-relaxed text-slate-muted">
                 {SITE_CONFIG.mission}
               </p>
             </SurfaceCard>
 
-            <SurfaceCard className="border-[#1E293B]">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#10B981]/15 text-[#34D399]">
+            <SurfaceCard className="border-line">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald/15 text-emerald-bright">
                 <Eye className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h2 className="mt-5 font-display text-2xl font-bold text-[#F8FAFC]">Our Vision</h2>
-              <p className="mt-3 text-base leading-relaxed text-[#94A3B8]">
+              <h2 className="mt-5 font-display text-2xl font-bold text-ink">Our Vision</h2>
+              <p className="mt-3 text-base leading-relaxed text-slate-muted">
                 {SITE_CONFIG.vision}
               </p>
             </SurfaceCard>
@@ -119,21 +119,21 @@ export default function AboutPage() {
       </section>
 
       {/* Our Approach & Values */}
-      <section className="border-b border-[#1E293B]/70 bg-[#101827]/35">
+      <section className="border-b border-line bg-canvas">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#34D399]">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-bright">
                 <Compass className="h-4 w-4" aria-hidden="true" />
                 Our Approach
               </div>
-              <h2 className="mt-2 font-display text-2xl font-bold text-[#F8FAFC] sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
                 Pragmatic engineering from discovery to support.
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-[#94A3B8]">
+              <p className="mt-4 text-base leading-relaxed text-slate-muted">
                 Instead of forcing every client into the same rigid stack, we evaluate performance requirements, integration surfaces, security posture, and future team maintainability before writing production code.
               </p>
-              <ul className="mt-6 space-y-3 text-sm text-[#94A3B8]">
+              <ul className="mt-6 space-y-3 text-sm text-slate-muted">
                 <li className="flex items-start gap-2.5">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
                   <span>Direct collaboration with the engineers building your product</span>
@@ -150,15 +150,15 @@ export default function AboutPage() {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#34D399]">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-bright">
                 <HeartHandshake className="h-4 w-4" aria-hidden="true" />
                 Our Values
               </div>
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {VALUES.map((val) => (
                   <SurfaceCard key={val.title}>
-                    <h3 className="font-display text-lg font-semibold text-[#F8FAFC]">{val.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">{val.description}</p>
+                    <h3 className="font-display text-lg font-semibold text-ink">{val.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-muted">{val.description}</p>
                   </SurfaceCard>
                 ))}
               </div>
@@ -168,7 +168,7 @@ export default function AboutPage() {
       </section>
 
       {/* How We Work */}
-      <section className="bg-[#090B10]">
+      <section className="bg-obsidian">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <SectionHeading
             eyebrow="Collaboration Model"
@@ -179,11 +179,11 @@ export default function AboutPage() {
           <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
             {HOW_WE_WORK.map((step) => (
               <SurfaceCard key={step.title}>
-                <div className="flex items-center gap-2.5 text-[#34D399]">
+                <div className="flex items-center gap-2.5 text-emerald-bright">
                   <Layers className="h-4 w-4" aria-hidden="true" />
-                  <h3 className="font-display text-lg font-semibold text-[#F8FAFC]">{step.title}</h3>
+                  <h3 className="font-display text-lg font-semibold text-ink">{step.title}</h3>
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">{step.description}</p>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-muted">{step.description}</p>
               </SurfaceCard>
             ))}
           </div>

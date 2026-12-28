@@ -19,10 +19,10 @@ export function SurfaceCard({
       className={cn(
         'relative min-w-0 rounded-xl border border-line p-4 sm:p-6',
         variant === 'default' && 'studio-surface',
-        variant === 'elevated' && 'bg-panel-elevated shadow-[0_8px_24px_-12px_rgba(0,0,0,0.55)]',
+        variant === 'elevated' && 'studio-surface-elevated',
         variant === 'accent' && 'studio-surface studio-top-accent',
         interactive &&
-          'transition-colors duration-200 hover:border-emerald/70 hover:bg-[#142033] focus-within:border-emerald/70',
+          'transition-all duration-200 hover:border-emerald/60 hover:bg-[#131f31] focus-within:border-emerald/70',
         className,
       )}
       {...props}

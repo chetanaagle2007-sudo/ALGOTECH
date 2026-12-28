@@ -3,11 +3,11 @@ import { LegalPolicyPage } from '@/components/layout/LegalPolicyPage';
 const sections = [
   [
     "Business and website use",
-    "ALGOTECH Technologies is an independent software development business owned by Chetan Aagle and based in Pune, Maharashtra, India. Portfolio demonstrations are independently developed engineering work. Use the website lawfully and respect access controls and other users’ information.",
+    "ALGOTECH Technologies (Individual / Unregistered; legal proprietor: Chetan Namdeo Agale, publicly styled as Chetan Aagle) is an independent software development business based in Pune, Maharashtra, India. Portfolio demonstrations are independently developed engineering work. Use the website lawfully and respect access controls and other users’ information.",
   ],
   [
-    "Quotes and acceptance",
-    "An enquiry or estimate starts a discussion. Review the scope and commercial terms before accepting a proposal. Confirm acceptance in writing under the terms of the proposal. Any additional signature or statement of work requirement remains applicable under the engagement terms.",
+    "Quotes and electronic acceptance",
+    "An enquiry or estimate starts a discussion. Review the scope and commercial terms before accepting a proposal. The client workspace records a signed-in client’s decision against the exact proposal version and stores its timestamp. Any additional signature or statement of work requirement remains applicable under the engagement terms.",
   ],
   [
     "Scope, milestones and client responsibilities",
@@ -23,7 +23,7 @@ const sections = [
   ],
   [
     "Support, disputes and statutory rights",
-    "Maintenance, service levels and ongoing support apply as agreed for the engagement. Raise disputes through the support email or channel in your agreement. Applicable law, the agreed dispute process and any mandatory statutory rights continue to apply.",
+    "Maintenance, service levels and ongoing support apply as agreed for the engagement. Raise disputes through the support email, Contact form or channel in your agreement. Applicable law, the agreed dispute process and any mandatory statutory rights continue to apply.",
   ],
 ] as const;
 

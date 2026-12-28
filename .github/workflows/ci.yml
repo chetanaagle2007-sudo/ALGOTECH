@@ -37,8 +37,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Unit & security tests
+        run: npm test
+
       - name: Production build & prerender
         run: npm run build
 
-      - name: Public content, routes and isolation checks
-        run: npm test
+      - name: Static SEO & output checks
+        run: npm run test:static

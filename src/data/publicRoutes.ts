@@ -1,4 +1,3 @@
-import { lazy } from 'react';
 import { SERVICES } from './services.ts';
 
 export const PUBLIC_ORIGIN = 'https://algotech-website.pages.dev';
@@ -10,8 +9,10 @@ export const publicPages: Record<string, () => Promise<{ default: React.Componen
   '/': () => import('@/pages/HomePage'),
   '/about': () => import('@/pages/AboutPage'),
   '/services': () => import('@/pages/ServicesPage'),
+  '/solutions': () => import('@/pages/SolutionsPage'),
   '/projects': () => import('@/pages/ProjectsPage'),
   '/technology': () => import('@/pages/TechnologyPage'),
+  '/support': () => import('@/pages/SupportPage'),
   '/contact': () => import('@/pages/ContactPage'),
   '/quote': () => import('@/pages/QuotePage'),
   '/privacy-policy': () => import('@/pages/PrivacyPolicyPage'),
@@ -21,4 +22,10 @@ export const publicPages: Record<string, () => Promise<{ default: React.Componen
   ...Object.fromEntries(SERVICES.map(({ slug }) => [servicePath(slug), loadService])),
 };
 
-export const publicRoutes = Object.entries(publicPages).map(([path, loadPage]) => ({ path, Page: lazy(loadPage) }));
+export const portalPaths = [
+  '/workspace', '/client/login', '/client/register', '/client/forgot-password', '/client/reset-password',
+  '/client/dashboard', '/client/profile', '/client/messages', '/client/proposals', '/client/projects',
+  '/client/invoices', '/client/notifications', '/client/trust',
+  '/admin', '/admin/login', '/admin/dashboard', '/admin/clients', '/admin/enquiries', '/admin/messages',
+  '/admin/proposals', '/admin/projects', '/admin/invoices', '/admin/payments', '/admin/settings', '/admin/notifications',
+] as const;

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Search } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
+import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formStyles';
 import { PublicIntro } from '@/components/layout/PublicIntro';
 import { LinkButton } from '@/components/ui/Button';
 import { ServiceIcon } from '@/components/ui/ServiceIcon';
@@ -8,6 +9,7 @@ import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { EmptyState, FilterPills } from '@/components/ui/WorkspacePrimitives';
 import { SERVICE_GROUPS, SERVICES, type ServiceGroupFilter } from '@/data/services';
 import { servicePath } from '@/data/publicRoutes';
+import { cn } from '@/lib/utils';
 
 export default function ServicesPage() {
   const [group, setGroup] = useState<ServiceGroupFilter>('All');
@@ -48,7 +50,7 @@ export default function ServicesPage() {
       >
         <div className="mt-8 space-y-4 border-t border-line pt-6">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <FilterPills<ServiceGroupFilter>
+            <FilterPills
               options={groupOptions}
               value={group}
               onChange={setGroup}
@@ -62,13 +64,13 @@ export default function ServicesPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label="Search services"
                 placeholder="Filter capabilities…"
-                className="min-h-11 w-full min-w-0 rounded-md border border-line-strong bg-panel py-2.5 pr-3.5 pl-10 text-ink placeholder:text-slate-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-bright"
+                className={cn(inputBaseClasses, getInputBorderClass(false), 'pl-10')}
               />
             </div>
           </div>
 
           <nav aria-label="Service sections" className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((service) => (
+            {SERVICES.map((service) => (
               <a
                 key={service.id}
                 href={`#${service.slug}`}
@@ -113,7 +115,7 @@ export default function ServicesPage() {
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald/35 bg-emerald/10 text-emerald-bright">
                         <ServiceIcon name={service.iconName} className="h-5 w-5" />
                       </span>
-                      <span className="rounded-full border border-line bg-[#0b111b] px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-muted">
+                      <span className="rounded-full border border-line bg-canvas px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-muted">
                         {service.group}
                       </span>
                     </div>

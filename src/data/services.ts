@@ -129,9 +129,9 @@ export const SERVICES: ServiceItem[] = [
     description:
       'When off-the-shelf tools force awkward workarounds, we architect bespoke software that aligns with your business rules, approvals, reporting, and security requirements.',
     offerings: [
-      'Business software',
+      'Desktop & business software',
       'Internal management systems',
-      'Workflow applications',
+      'API & workflow applications',
       'Enterprise solutions',
     ],
     benefits: [
@@ -256,7 +256,7 @@ export const SERVICES: ServiceItem[] = [
       'Resilient database schemas, backend APIs, cloud deployment setups, and structured data management.',
     description:
       'We design relational and document data models, RESTful backend services, and containerized cloud environments focused on security, predictable performance, and clean backups.',
-    offerings: ['Database architecture', 'Cloud integration', 'Backend systems', 'Data management'],
+    offerings: ['Database architecture', 'Cloud & API integration', 'Analytics dashboards', 'Security-conscious backends'],
     benefits: [
       'Normalized schemas, proper indexing, and row-level access discipline',
       'Environment-isolated deployments with CI/CD pipelines',

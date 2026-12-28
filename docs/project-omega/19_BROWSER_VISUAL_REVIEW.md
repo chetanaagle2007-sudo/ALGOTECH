@@ -1,0 +1,16 @@
+# Browser visual & accessibility review (19 December 2026)
+
+Captured **21 BEFORE** screenshots (base commit `de98e4e`) and **21 AFTER** screenshots (Project Omega Next-Level Upgrade) in headless Chrome across **phone (`390×844`)**, **tablet (`768×1024`)**, and **desktop (`1440×900`)** for Home, Services, Projects, Quote, Client Login, Client Dashboard, and Admin Dashboard.
+
+## Inspected visual improvements (pixel-verified)
+- **Home (`home-desktop.png`, `home-mobile.png`):** Entire hero headline, concise studio positioning, CTAs, summary strip (`9 Services · 7-Stage QA · Role-Isolated`), interactive 4-stage `DeliveryBlueprint` (`01 Public intake` → `04 Verified billing`), and 4-column capability shortcut bar fit inside the first desktop viewport without crowding; mobile buttons stack cleanly full-width.
+- **Services (`services-desktop.png`):** Live count filter pills (`All 9`, `Build 4`, `Automate 2`, `Design & Scale 3`), capability search input, and crisp 3×3 section jump grid.
+- **Projects (`projects-desktop.png`):** Added explicit `Live demo & source verified` provenance badge alongside genuine Notsopedia and PDF Malware Analysis Toolkit captures, preserving native `<dialog>` modal and keyboard gallery.
+- **Quote (`quote-desktop.png`):** Added sticky emerald-accented **Brief readiness** rail with live `0 / 6` progress bar and selected service/budget/timeline recap.
+- **Client Dashboard (`client-dashboard-desktop.png`, `client-dashboard-mobile.png`):** Replaced wrapped corner border with clean `.studio-left-accent` rail displaying concrete counts (`1 pending proposal · 1 open invoice`), added `ProgressBar` per active project, and added workspace breadcrumb.
+- **Admin Dashboard (`admin-dashboard-desktop.png`, `admin-dashboard-mobile.png`):** Eliminated left-sidebar scrollbar at 900 px height, added live **Action queue** bar with 5 one-click deep links, and balanced the Work queue into a crisp **4×2 grid** by surfacing `Pending Milestones` (no orphan spanning tile).
+
+## Automated responsive & accessibility matrix
+- **Public + Visual (`browserResponsive.mjs --visual`):** 26 routes × 9 widths (`320–1920 px`) = 234 renders, `findings: []`, `keyboardNavigation: true`, **9/9 interactions passed** (AX tree main landmark & heading, reduced-motion CSS check, 200% CSS zoom reflow @ 640 px, skip link, contact labels, refund anchor, portfolio problem/approach/service link, gallery Enter, dialog Escape focus return, service→quote preselection).
+- **Portal + Visual (`browserResponsive.mjs --portal --visual`):** 19 scenarios × 9 widths = 171 renders, `findings: []`, `keyboardNavigation: true`, `unknown: []`, **20/20 interactions passed** (AX tree, reduced motion, 200% zoom, drawer focus return, document history, proposal accept, invoice PDF/table focus, password verify, messaging, milestone editor, payment recovery, client directory retry, notifications, NDA, dashboard failure, enquiry pagination/retry, outbox review, settings fail-closed/paused, client dashboard retry, client blocked from admin shell).
+- **Real-stack Chrome E2E (`127.0.0.1:8788`):** **0 console errors, 0 failed requests** across public routes, `/projects` `<dialog>` (`imgCount=2`, `dialogImgs=3`), real Contact submission, HTTP `404` + custom UI, real Client A (8 routes), and real Admin (10 routes + outbound pause banner).
