@@ -23,7 +23,7 @@ export default function TechnologyPage() {
         <div className="mx-auto max-w-7xl space-y-8 px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {TECHNOLOGY_CATEGORIES.map((category) => (
-              <SurfaceCard key={category.id} className="flex h-full flex-col border-t-emerald/75">
+              <SurfaceCard key={category.id} variant="accent" interactive className="flex h-full flex-col">
                 <div className="border-b border-line pb-4">
                   <h2 className="font-display text-2xl font-bold text-ink">{category.title}</h2>
                   <p className="mt-2 text-sm text-slate-muted">{category.description}</p>

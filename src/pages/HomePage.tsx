@@ -105,34 +105,32 @@ export default function HomePage() {
       />
 
       {/* 1. MONUMENTAL FULL-WIDTH EDITORIAL HERO */}
-      <section className="monument-hero -mt-[4.25rem] border-b border-line pt-[5.75rem] pb-12 sm:-mt-[4.75rem] sm:pt-[7rem] sm:pb-16 lg:pb-20">
+      <section className="monument-hero -mt-[4.25rem] border-b border-line pt-[5.5rem] pb-12 sm:-mt-[4.75rem] sm:pt-[6.25rem] sm:pb-16 lg:pb-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-2.5 rounded-full border border-emerald/35 bg-emerald/10 px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-bright">
+            <span className="inline-flex items-center gap-2.5 rounded-full border border-emerald/30 bg-emerald/10 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-bright">
               <span className="size-1.5 rounded-full bg-emerald-bright" aria-hidden="true" />
               ALGOTECH Technologies · Pune, India
             </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-muted">
+            <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-slate-muted">
               Independent Software Engineering
             </span>
           </div>
 
-          <h1 className="mt-5 max-w-[16ch] text-balance font-display text-[clamp(2.65rem,6.2vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.052em] text-ink">
+          <h1 className="mt-5 max-w-[15ch] text-balance font-display text-[clamp(2.65rem,5.4vw,4.9rem)] font-semibold leading-[1.01] tracking-[-0.048em] text-ink">
             Systems engineered to run <span className="text-emerald-bright">critical work</span> cleanly.
           </h1>
 
-          <div className="mt-6 grid grid-cols-1 items-end gap-6 border-t border-line pt-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
+          <div className="mt-6 grid grid-cols-1 items-end gap-6 border-t border-line pt-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
             <div>
-              <p className="max-w-2xl text-base leading-relaxed text-slate-muted sm:text-lg">
+              <p className="max-w-2xl text-[15px] leading-relaxed text-slate-muted sm:text-[17px]">
                 We architect and build tailored software across web, mobile, desktop, AI-assisted workflows, intelligent automation, APIs, cloud databases, and analytics—grounded in strict security and transparent delivery.
               </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {DISCIPLINES.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-lg border border-line bg-panel/90 px-2.5 py-1 font-mono text-[11px] text-slate-muted"
-                  >
-                    {tag}
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[11px] tracking-wide text-slate-muted">
+                {DISCIPLINES.map((tag, idx) => (
+                  <span key={tag} className="inline-flex items-center gap-3">
+                    {idx > 0 && <span className="size-1 rounded-full bg-emerald/60" aria-hidden="true" />}
+                    <span>{tag}</span>
                   </span>
                 ))}
               </div>
@@ -150,7 +148,7 @@ export default function HomePage() {
           </div>
 
           {/* Full-width interactive SVG Architecture Topology centerpiece */}
-          <div className="mt-9 sm:mt-11">
+          <div className="mt-8 sm:mt-10">
             <ArchitectureShowcase />
           </div>
         </div>
@@ -180,12 +178,12 @@ export default function HomePage() {
               </div>
             </div>
 
-            <ol className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-panel lg:col-span-8">
+            <ol className="studio-surface-elevated divide-y divide-line overflow-hidden rounded-3xl lg:col-span-8">
               {SERVICES.map((service, idx) => (
                 <li key={service.id}>
                   <Link
                     to={servicePath(service.slug)}
-                    className="group grid grid-cols-1 gap-3 px-5 py-5 transition-colors hover:bg-navy sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-7 sm:py-6"
+                    className="group grid grid-cols-1 gap-3 px-5 py-5 transition-colors duration-150 hover:bg-navy/75 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:gap-5 sm:px-7 sm:py-6"
                   >
                     <div className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-1">
                       <span className="font-mono text-xs font-semibold text-emerald-bright tabular-nums">
@@ -244,7 +242,7 @@ export default function HomePage() {
               const reversed = index % 2 === 1;
               return (
                 <Reveal key={project.id}>
-                  <article className="studio-surface-elevated overflow-hidden rounded-3xl">
+                  <article className="studio-surface-elevated group overflow-hidden rounded-3xl transition-all duration-200 hover:border-emerald/45 hover:shadow-[0_32px_68px_-32px_rgba(16,185,129,0.18)]">
                     <div className="grid grid-cols-1 lg:grid-cols-12">
                       <div
                         className={`bg-canvas p-5 sm:p-7 lg:col-span-7 ${reversed ? 'lg:order-2 lg:border-l' : 'lg:border-r'} border-b border-line lg:border-b-0`}
@@ -319,7 +317,7 @@ export default function HomePage() {
             {PROCESS_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="studio-surface studio-top-accent flex flex-col justify-between rounded-2xl p-4"
+                className="studio-surface studio-top-accent flex flex-col justify-between rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald/45"
               >
                 <span className="font-mono text-xs font-semibold text-emerald-bright tabular-nums">
                   {item.step}

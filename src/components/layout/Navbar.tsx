@@ -45,7 +45,7 @@ export function Navbar() {
             <span className="sr-only">Home</span>
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 xl:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 xl:flex">
             {SITE_CONFIG.navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -53,10 +53,10 @@ export function Navbar() {
                 end={item.to === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'inline-flex min-h-[40px] items-center rounded-xl px-3 py-1.5 text-sm font-medium transition-all',
+                    'inline-flex min-h-[38px] items-center rounded-xl px-3.5 py-1.5 text-[13.5px] font-medium transition-all duration-150',
                     isActive
-                      ? 'bg-emerald/12 text-emerald-bright'
-                      : 'text-slate-muted hover:bg-navy hover:text-ink',
+                      ? 'bg-emerald/14 text-emerald-bright ring-1 ring-emerald/25'
+                      : 'text-slate-muted hover:bg-navy/85 hover:text-ink',
                   )
                 }
               >
@@ -65,31 +65,23 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 xl:flex">
+          <div className="hidden items-center gap-2.5 xl:flex">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-line bg-navy text-slate-muted transition-colors hover:border-emerald/55 hover:text-emerald-bright"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-line bg-navy/80 text-slate-muted transition-colors hover:border-emerald/50 hover:text-emerald-bright"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
             </button>
-            <LinkButton to={portalTarget} size="sm" variant="secondary" className="min-h-[40px] rounded-xl px-3.5">
-              <UserCheck className="h-4 w-4 text-emerald-bright" aria-hidden="true" />
+            <LinkButton to={portalTarget} size="sm" variant="secondary" className="min-h-[40px] rounded-xl px-3.5 text-[13px]">
+              <UserCheck className="h-3.5 w-3.5 text-emerald-bright" aria-hidden="true" />
               {portalLabel}
             </LinkButton>
-            {!user && (
-              <Link
-                to="/admin/login"
-                className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-xl px-2.5 text-xs font-medium text-slate-muted transition-colors hover:bg-navy hover:text-emerald-bright"
-              >
-                Admin Login
-              </Link>
-            )}
-            <LinkButton to="/quote" size="sm" variant="primary" className="min-h-[40px] rounded-xl px-4">
+            <LinkButton to="/quote" size="sm" variant="primary" className="min-h-[40px] rounded-xl px-4 text-[13px]">
               Request a Quote
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </LinkButton>
           </div>
 

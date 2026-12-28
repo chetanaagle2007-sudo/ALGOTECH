@@ -69,16 +69,16 @@ export default function ServicesPage() {
             </div>
           </div>
 
-          <nav aria-label="Service sections" className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <nav aria-label="Service sections" className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map((service) => (
               <a
                 key={service.id}
                 href={`#${service.slug}`}
-                className="group flex min-h-11 items-center gap-3 bg-[#101a28] px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-[#192d37] focus-visible:outline-offset-[-2px]"
+                className="group flex min-h-12 items-center gap-3 bg-panel px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-navy focus-visible:outline-offset-[-2px]"
               >
-                <ServiceIcon name={service.iconName} className="h-3.5 w-3.5 shrink-0 text-emerald" />
-                <span className="flex-1 truncate">{service.name}</span>
-                <ArrowRight className="size-3.5 shrink-0 text-emerald-bright" aria-hidden="true" />
+                <ServiceIcon name={service.iconName} className="h-4 w-4 shrink-0 text-emerald-bright" />
+                <span className="flex-1 truncate transition-colors group-hover:text-emerald-bright">{service.name}</span>
+                <ArrowRight className="size-3.5 shrink-0 text-slate-muted transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-emerald-bright" aria-hidden="true" />
               </a>
             ))}
           </nav>

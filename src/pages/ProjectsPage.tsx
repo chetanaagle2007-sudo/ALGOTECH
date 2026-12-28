@@ -52,8 +52,8 @@ export default function ProjectsPage() {
                   className={cn(
                     'min-h-[44px] cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition-colors',
                     isSelected
-                      ? 'border-emerald-bright/50 bg-emerald/15 text-emerald-bright'
-                      : 'border-line bg-navy text-slate-muted hover:border-line-strong hover:text-ink',
+                      ? 'border-emerald/65 bg-emerald/14 text-emerald-bright ring-1 ring-emerald/30'
+                      : 'border-line bg-navy/85 text-slate-muted hover:border-line-strong hover:bg-panel-elevated hover:text-ink',
                   )}
                 >
                   {category}

@@ -13,14 +13,17 @@ export function Footer() {
     <footer className="border-t border-line bg-canvas">
       <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
         {/* Top architectural CTA banner inside footer */}
-        <div className="studio-surface-elevated mb-12 flex flex-col items-start justify-between gap-6 rounded-3xl p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="studio-surface-elevated studio-top-accent architecture-grid mb-12 flex flex-col items-start justify-between gap-6 rounded-3xl p-7 sm:flex-row sm:items-center sm:p-9">
           <div className="max-w-xl">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-bright">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-bright">
               Ready when you are
             </p>
             <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
               Scope your software system with clarity.
             </h2>
+            <p className="mt-2 text-sm text-slate-muted">
+              Direct founder-led scoping — clear architecture, milestones, and honest trade-offs.
+            </p>
           </div>
           <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
             <LinkButton to="/quote" size="md" variant="primary">
@@ -164,7 +167,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-line pt-8 text-xs text-slate-muted sm:flex-row sm:items-center">
           <p>
-            &copy; {currentYear} {SITE_CONFIG.businessName}. All rights reserved.
+            &copy; {currentYear} {SITE_CONFIG.businessName} · Pune, Maharashtra, India · Individual / Unregistered. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-5">
             <Link

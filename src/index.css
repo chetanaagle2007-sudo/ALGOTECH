@@ -2,24 +2,24 @@
 
 :root,
 [data-theme="dark"] {
-  --surface-obsidian: #070A0F;
-  --surface-canvas: #0B1018;
-  --surface-navy: #0F1726;
-  --surface-panel: #0D1421;
-  --surface-elevated: #121C2E;
-  --surface-glass: rgba(9, 13, 21, 0.84);
+  --surface-obsidian: #090B10;
+  --surface-canvas: #0C1018;
+  --surface-navy: #101827;
+  --surface-panel: #0E1523;
+  --surface-elevated: #131D2F;
+  --surface-glass: rgba(9, 11, 16, 0.86);
   --accent-emerald: #10B981;
   --accent-emerald-bright: #34D399;
   --accent-emerald-soft: rgba(16, 185, 129, 0.14);
   --accent-emerald-ink: #04140E;
   --text-ink: #F8FAFC;
-  --text-muted: #94A3B8;
-  --border-line: #1C293B;
-  --border-strong: #2C3F59;
-  --grid-dot: rgba(148, 163, 184, 0.12);
-  --grid-line: rgba(52, 70, 91, 0.18);
-  --ambient-emerald: rgba(16, 185, 129, 0.11);
-  --ambient-blue: rgba(56, 189, 248, 0.06);
+  --text-muted: #A0AEC4;
+  --border-line: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
+  --grid-dot: rgba(148, 163, 184, 0.11);
+  --grid-line: rgba(148, 163, 184, 0.065);
+  --ambient-emerald: rgba(16, 185, 129, 0.095);
+  --ambient-blue: rgba(56, 189, 248, 0.045);
 }
 
 [data-theme="light"] {
@@ -128,23 +128,25 @@
   background-color: var(--surface-glass);
   border: 1px solid var(--border-line);
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
-    0 18px 42px -28px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+    0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
+    0 20px 48px -28px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
 
 .monument-hero {
   background-color: var(--surface-obsidian);
   background-image:
-    radial-gradient(ellipse 68% 52% at 50% -10%, var(--ambient-emerald), transparent 68%),
-    radial-gradient(ellipse 46% 40% at 88% 22%, var(--ambient-blue), transparent 66%),
+    radial-gradient(ellipse 64% 48% at 50% -14%, var(--ambient-emerald), transparent 68%),
+    radial-gradient(ellipse 42% 38% at 88% 18%, var(--ambient-blue), transparent 66%),
+    radial-gradient(ellipse 38% 30% at 12% 32%, rgba(16, 24, 39, 0.7), transparent 72%),
     radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 28px 28px;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 30px 30px;
 }
 
 .editorial-band {
   background-color: var(--surface-canvas);
+  background-image: linear-gradient(180deg, rgba(16, 24, 39, 0.32) 0%, transparent 120px);
   border-block: 1px solid var(--border-line);
 }
 
@@ -178,7 +180,7 @@
   border-block-end: 1px solid var(--border-line);
   background-color: var(--surface-canvas);
   background-image:
-    radial-gradient(ellipse 62% 85% at 10% 0%, var(--ambient-emerald), transparent 62%),
+    radial-gradient(ellipse 56% 78% at 12% 0%, var(--ambient-emerald), transparent 64%),
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 100% 100%, 40px 40px, 40px 40px;
@@ -188,16 +190,17 @@
   background-color: var(--surface-panel);
   border: 1px solid var(--border-line);
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
-    0 16px 36px -26px rgba(0, 0, 0, 0.45);
+    0 1px 0 0 rgba(255, 255, 255, 0.05) inset,
+    0 18px 40px -28px rgba(0, 0, 0, 0.52);
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
 }
 
 .studio-surface-elevated {
   background-color: var(--surface-elevated);
   border: 1px solid var(--border-strong);
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.055) inset,
-    0 24px 52px -28px rgba(0, 0, 0, 0.55);
+    0 1px 0 0 rgba(255, 255, 255, 0.07) inset,
+    0 28px 60px -30px rgba(0, 0, 0, 0.62);
 }
 
 .studio-top-accent {
@@ -211,7 +214,8 @@
   inset-inline: 0;
   inset-block-start: 0;
   block-size: 2px;
-  background-color: var(--accent-emerald);
+  background-image: linear-gradient(90deg, transparent 0%, var(--accent-emerald) 28%, var(--accent-emerald-bright) 52%, transparent 100%);
+  opacity: 0.9;
 }
 
 .studio-left-accent {

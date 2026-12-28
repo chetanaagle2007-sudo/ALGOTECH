@@ -91,8 +91,8 @@ export default function SolutionsPage() {
                 className={cn(
                   'inline-flex min-h-[42px] cursor-pointer items-center rounded-xl border px-4 py-2 text-sm font-medium transition-colors',
                   active
-                    ? 'border-emerald/70 bg-emerald/15 text-emerald-bright'
-                    : 'border-line bg-panel text-slate-muted hover:border-line-strong hover:text-ink',
+                    ? 'border-emerald/65 bg-emerald/14 text-emerald-bright ring-1 ring-emerald/30'
+                    : 'border-line bg-panel text-slate-muted hover:border-line-strong hover:bg-navy/70 hover:text-ink',
                 )}
               >
                 {category}
