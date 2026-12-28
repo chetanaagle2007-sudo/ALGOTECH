@@ -1,33 +1,19 @@
-# ALGOTECH Technologies — Minimum Founder Actions to Launch Today (28 Dec 2026)
+# ALGOTECH Technologies — Remaining Actions (Post Track A1 Public Launch)
 
-**Google Drive Backup Folder (`Approval A` — Already Created & Verified Owner-Only):**  
-`chetanaagle2007@gmail.com` → `ALGOTECH Technologies / Encrypted Infrastructure Backups` (`1mmLG5mLeWgKgtpfIx-AMcO6MzkeNJySg`)
+**Track A1 Public Launch:** **`LIVE`** at **`https://algotech-website.pages.dev`** (`08ffe90` / `1362a2b9-a0f0-49e3-a321-76fddac29c81`, Brevo `9/9 delivered`).
 
-**Razorpay Support Ticket (Monitored Read-Only):** **`#22549896`** (`In Progress`, SLA `28 Dec`, no reply yet; Checkout Brand Name stays `Chetan Namdeo Agale`)
+## 1. Publish LinkedIn Launch Today *(Founder Action)*
+- Copy the ready-to-post Founder Announcement and Company Intro from [LINKEDIN_LAUNCH_PACKAGE.md](LINKEDIN_LAUNCH_PACKAGE.md).
+- Attach your preferred live Production screenshots from `screenshots/production-live-20261228/` (zero PII/secrets).
 
----
+## 2. Unlock Track A2 — Full Client / Admin Portal (Already Authorized)
+- Open **`http://127.0.0.1:49173/`** (`order_UG9brVY6zpx2VC`, `ALG-M4TEST-1000INR`, **`\$0.00` real money**) → click **Pay INR 1,000.00 (Test Mode)** → Card `4111 1111 1111 1111` · `12/30` · `123` → **Pay** → **`Success`** → reply **`done`**.
+- Triggers automatically: `Refund → Webhook/DB Verify → Encrypted .tar.gz.age Backup → Upload to Google Drive 1mmLG5mLeWgKgtpfIx-AMcO6MzkeNJySg → Migration 0028 → Cutover (ec66910a segregated) → Billing Settings → Preview Isolation → Manifest 1 Staged Deploy`.
 
-## Option A1 — Fastest Public Business & LinkedIn Launch TODAY (Zero DB / Razorpay Dependency)
-1. Reply **`Approve Track A1`**.
-2. I will immediately:
-   - Set Cloudflare Pages **Production** env vars: `BREVO_API_KEY`, `VITE_CONTACT_ENDPOINT=/api/submit`, `VITE_QUOTE_ENDPOINT=/api/submit`, `OUTBOUND_COMMUNICATIONS_PAUSED=false` *(keeping `SUPABASE_*` & `RAZORPAY_*` **UNSET**; removing unused `RESEND_API_KEY`)*.
-   - Open & merge a normal protected-branch PR (`preview/algotech-platform` → `main`) preserving rollback anchor `8fc35c5`.
-   - Smoke-verify live `https://algotech-website.pages.dev` (`/`, `/quote`, `/contact`, `/solutions`, `/support`, `/terms`, `/privacy-policy`, `/refund-policy`, `/delivery-policy` + 1 real Brevo test check).
-   - Capture fresh live Production screenshots for your LinkedIn launch post ([LINKEDIN_LAUNCH_PACKAGE.md](LINKEDIN_LAUNCH_PACKAGE.md)).
-3. **You publish** the LinkedIn Founder Announcement once live Production screenshots are verified.
+## 3. External Provider Watch
+- **Razorpay Support Ticket `#22549896`:** `In Progress` (SLA `28 Dec`, no reply yet; Checkout Brand Name stays `Chetan Namdeo Agale`). Website submission waits until provider replies & staged portal is live.
 
----
-
-## Option A2 — Full Authorized Limited Staged Release Chain (Already Approved)
-1. Open **`http://127.0.0.1:49173/`** (`order_UG9brVY6zpx2VC`, `ALG-M4TEST-1000INR`, **`\$0.00` real money**) → click **Pay INR 1,000.00 (Test Mode)** → Card `4111 1111 1111 1111` · `12/30` · `123` → **Pay** → **`Success`** → reply **`done`**.
-2. I will immediately execute the entire pre-authorized chain without asking again:
-   `Refund & Webhook/DB Verify → Encrypted .tar.gz.age Backup → Upload to 1mmLG5mLeWgKgtpfIx-AMcO6MzkeNJySg & Verify → Migration 0028 → Cutover (ec66910a segregated) → Billing Settings → Preview Isolation → Manifest 1 → Protected PR → Staged Production Smoke Verify → Restricted Reviewer Account → Monitor #22549896`
-
----
-
-## Subsequent Separate Gate — `Approval C` (Full Payment-Enabled Commercial Launch)
-*(Held until Razorpay replies to `#22549896` & approves `https://algotech-website.pages.dev`)*
+## 4. Subsequent Separate Gate — `Approval C` (Live Payments)
 - Generate `rzp_live_` API keys & register Live webhook (`POST https://algotech-website.pages.dev/api/webhooks/razorpay`, 7 events).
-- Apply **Manifest 2** on Cloudflare Pages **Production** (`RAZORPAY_LIVE_RECOVERY_ENABLED=false`).
+- Apply **Manifest 2** on Cloudflare Pages **Production** (keep `RAZORPAY_LIVE_RECOVERY_ENABLED=false`).
 - Optional `INR 10.00` Live smoke payment/refund (~`INR 0.24` non-refundable MDR) under separate explicit approval.
-- Verify non-admin Google Sign-In on `/admin/login` (`403`) & intentional outbound email un-pause.
