@@ -17,12 +17,12 @@ export function SurfaceCard({
   return (
     <div
       className={cn(
-        'relative min-w-0 rounded-xl border border-line p-4 sm:p-6',
+        'relative min-w-0 rounded-2xl border border-line p-5 sm:p-6',
         variant === 'default' && 'studio-surface',
         variant === 'elevated' && 'studio-surface-elevated',
         variant === 'accent' && 'studio-surface studio-top-accent',
         interactive &&
-          'transition-all duration-200 hover:border-emerald/60 hover:bg-[#131f31] focus-within:border-emerald/70',
+          'transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald/50 hover:bg-panel-elevated hover:shadow-[0_24px_48px_-28px_rgba(16,185,129,0.16)] focus-within:border-emerald/70',
         className,
       )}
       {...props}

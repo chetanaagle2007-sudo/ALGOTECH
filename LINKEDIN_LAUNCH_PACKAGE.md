@@ -1,7 +1,7 @@
 # ALGOTECH Technologies — LinkedIn & Commercial Launch Package (`ALGOTECH 100 — 60 DAYS`)
 
-**Updated:** 28 December 2026  
-**Publication Status:** **`DO NOT PUBLISH`** until Production promotion deploys the updated site (eliminating the legacy email-only `/quote` contradiction and 404s on `/solutions` & `/support`) and the founder explicitly authorizes posting.  
+**Updated:** 28 December 2026 *(Live Production Screenshots Captured — Ready for Founder Publish)*  
+**Publication Status:** **`READY FOR FOUNDER PUBLISH APPROVAL`** *(Do NOT auto-post — live Production `08ffe90` / deploy `1362a2b9-a0f0-49e3-a321-76fddac29c81` verified green on `https://algotech-website.pages.dev`)*  
 **Brand Identity:** **ALGOTECH Technologies** · `Individual / Unregistered`  
 **Founder / Legal Proprietor:** Publicly styled **Chetan Aagle** (verified PAN/KYC legal proprietor: **Chetan Namdeo Agale**) · Pune, Maharashtra, India  
 **Website:** `https://algotech-website.pages.dev`  
@@ -55,23 +55,21 @@
 
 ---
 
-## 3. Premium Website Screenshots *(Safe Non-PII Inventory)*
+## 3. Premium Live Production Screenshots *(Captured 28 Dec 2026 from `https://algotech-website.pages.dev`)*
 
-> **Notice:** Existing captures below were rendered from the verified candidate build using zero real customer PII, credentials, or confidential data. Replace public hero/quote captures with **live Production screenshots** immediately after deploying to `https://algotech-website.pages.dev`.
+> **Verified Live Production Captures (`CONSOLE_ERRORS=0`, `PAGE_ERRORS=0`, `DEFECTS=0`, zero PII/secrets):**
 
 | # | Asset | Resolution / Theme | Artifact Path |
 | --- | --- | --- | --- |
-| 1 | Homepage (Hero & 3D Architecture Stack) | `1440×900` · Dark | `.../screenshots/launch-20261225/01-home-dark-1440.png` |
-| 2 | Homepage (Light Theme) | `1440×900` · Light | `.../screenshots/launch-20261225/02-home-light-1440.png` |
-| 3 | Solutions & Industry Blueprints (`/solutions`) | `1440×900` · Dark | `.../screenshots/launch-20261225/03-solutions-dark-1440.png` |
-| 4 | Support Hub (`/support`) | `1440×900` · Dark | `.../screenshots/launch-20261225/04-support-dark-1440.png` |
-| 5 | Solutions Mobile | `390×844` · Dark | `.../screenshots/launch-20261225/05-solutions-mobile-390.png` |
-| 6 | Homepage Mobile | `390×844` · Dark | `.../screenshots/launch-20261225/06-home-mobile-390.png` |
-| 7 | Client Dashboard *(Synthetic Fixture)* | `1440×900` · Dark | `.../screenshots/final/05-client-dashboard-1440.png` |
-| 8 | Admin Dashboard *(Synthetic Fixture)* | `1440×900` · Dark | `.../screenshots/final/07-admin-dashboard-1440.png` |
+| 1 | Live Homepage (Hero & 4-Layer Architecture Stack) | `1440×900` · Dark | `.../screenshots/production-live-20261228/01-prod-home-dark-1440.png` |
+| 2 | Live Homepage (Light Theme) | `1440×900` · Light | `.../screenshots/production-live-20261228/02-prod-home-light-1440.png` |
+| 3 | Live Request a Quote Form (`/quote`) | `1440×900` · Dark | `.../screenshots/production-live-20261228/03-prod-quote-dark-1440.png` |
+| 4 | Live Solutions & Architecture Blueprints (`/solutions`) | `1440×900` · Dark | `.../screenshots/production-live-20261228/04-prod-solutions-dark-1440.png` |
+| 5 | Live Projects Portfolio (`/projects`) | `1440×900` · Dark | `.../screenshots/production-live-20261228/05-prod-projects-dark-1440.png` |
+| 6 | Live Homepage Mobile | `390×844` · Dark | `.../screenshots/production-live-20261228/06-prod-home-mobile-390.png` |
+| 7 | Live Request a Quote Mobile | `390×844` · Dark | `.../screenshots/production-live-20261228/07-prod-quote-mobile-390.png` |
 
-*(Base artifact dir: `C:/Users/Pramod/.gemini/antigravity/brain/13f53b6a-47a6-4884-a3bf-3a48eb482bdc/`)*  
-**Post-Deploy Capture Checklist:** Re-capture `/`, `/quote`, `/solutions`, `/projects`, and mobile `/` directly from live `https://algotech-website.pages.dev` before attaching to the LinkedIn launch post.
+*(Base artifact dir: `C:/Users/Pramod/.gemini/antigravity/brain/13f53b6a-47a6-4884-a3bf-3a48eb482bdc/`)*
 
 ---
 
