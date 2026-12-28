@@ -10,7 +10,7 @@ import {
 } from './emailService.ts';
 import { buildContactEmail, buildQuoteEmail, stripHeaderBreaks, type RenderedEmail } from './emailTemplates.ts';
 import { onRequest as recordEnquiry } from './enquiries.ts';
-import type { PlatformEnv } from '../_lib/supabase.ts';
+import { hasSupabaseServerConfig, type PlatformEnv } from '../_lib/supabase.ts';
 
 export { parseSenderConfig, sanitizeProviderMessage };
 
@@ -172,7 +172,10 @@ export async function onRequest(context: {
       { Allow: 'POST' },
     );
   }
-  return recordEnquiry(context);
+  if (hasSupabaseServerConfig(context.env)) {
+    return recordEnquiry(context);
+  }
+  return deliverLegacySubmission(context);
 }
 
 export async function deliverLegacySubmission(context: {

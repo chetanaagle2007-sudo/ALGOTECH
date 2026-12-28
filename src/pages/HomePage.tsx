@@ -346,7 +346,7 @@ export default function HomePage() {
                 Built like serious commercial infrastructure.
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-slate-muted sm:text-base">
-                {SITE_CONFIG.brandNotice} Every client engagement shares one dedicated portal for versioned proposals, project milestones, private files, messages, and auditable billing.
+                {SITE_CONFIG.brandNotice} Approved clients are onboarded to one dedicated portal for versioned proposals, project milestones, private files, messages, and auditable billing.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <LinkButton to="/solutions" variant="primary" size="md">
@@ -410,7 +410,7 @@ export default function HomePage() {
                 Transparent delivery from enquiry to final invoice.
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-muted">
-                Every approved client receives a private, role-isolated workspace for versioned proposal decisions, milestone tracking, document sharing, messaging, and verified payment records.
+                Approved clients are onboarded to a private, role-isolated workspace for versioned proposal decisions, milestone tracking, document sharing, messaging, and verified payment records.
               </p>
               <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {['Versioned proposals & PDFs', 'Milestone & task tracking', 'Private encrypted documents', 'Minor-unit invoices & receipts'].map((feat) => (

@@ -874,6 +874,43 @@ describe('ALGOTECH P0 Brevo Email Service & Submission Suite', () => {
     assert.equal(quoteRes.status, 200);
   });
 
+  it('20. routes submit.onRequest to Brevo fallback without Supabase config and fails closed when paused or routed to Supabase', async () => {
+    const pausedRes = await onRequest({
+      request: makeJsonRequest(validContactBody()),
+      env: { ...configuredEnv, OUTBOUND_COMMUNICATIONS_PAUSED: 'true' },
+    });
+    assert.equal(pausedRes.status, 503);
+    assert.equal(((await pausedRes.json()) as { code: string }).code, 'DELIVERY_PAUSED');
+
+    let brevoCalled = 0;
+    globalThis.fetch = (async () => {
+      brevoCalled += 1;
+      return new Response(JSON.stringify({ messageId: '<msg-20@brevo.invalid>' }), {
+        status: 201,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    const fallbackRes = await onRequest({
+      request: makeJsonRequest(validContactBody()),
+      env: configuredEnv,
+    });
+    assert.equal(fallbackRes.status, 200);
+    assert.equal(brevoCalled, 1);
+
+    const supabasePathRes = await onRequest({
+      request: makeJsonRequest(validContactBody()),
+      env: {
+        ...configuredEnv,
+        SUPABASE_URL: 'https://xmcakbwypqgccwrghjqd.supabase.co',
+        SUPABASE_SERVICE_ROLE_KEY: 'mock-service-key-for-routing-test',
+      },
+    });
+    assert.equal(supabasePathRes.status, 503);
+    assert.equal(((await supabasePathRes.json()) as { code: string }).code, 'INTEGRATION_NOT_CONFIGURED');
+    assert.equal(brevoCalled, 1);
+  });
+
   it('19. renders clickable safe HTTPS CTA and portal footer in transactional emails while neutralizing unsafe URLs', () => {
     const safeRendered = buildTransactionalNotificationEmail({
       subject: 'Invoice Paid',
