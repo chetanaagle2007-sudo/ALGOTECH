@@ -1,0 +1,64 @@
+name: IndexNow
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Submission mode (changed files only or all sitemap URLs)
+        required: true
+        type: choice
+        default: changed
+        options:
+          - changed
+          - all
+      dry_run:
+        description: Preview URLs without calling api.indexnow.org
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    name: Submit Public URLs to IndexNow
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Run IndexNow submission (post-production deploy)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              node scripts/indexnow.mjs --mode=${{ inputs.mode }} --dry-run
+            else
+              node scripts/indexnow.mjs --mode=${{ inputs.mode }} --submit
+            fi
+          else
+            node scripts/indexnow.mjs \
+              --mode=changed \
+              --base="${{ github.event.before }}" \
+              --head="${{ github.sha }}" \
+              --wait-cloudflare-sha="${{ github.sha }}" \
+              --submit
+          fi
