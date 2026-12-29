@@ -84,7 +84,7 @@ export default function SupportPage() {
     <>
       <SeoHead
         title="Support Hub | ALGOTECH"
-        description="Get direct support for active ALGOTECH Technologies projects, billing and invoice questions, refund guidance, new project consultations, and responsible security disclosures."
+        description="Direct founder support for active projects, billing, invoices, refunds, consultations & security disclosures at ALGOTECH Technologies."
         path="/support"
         structuredData={structuredData}
       />

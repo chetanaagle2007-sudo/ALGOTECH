@@ -2,48 +2,64 @@
 
 > Turning Ideas Into Intelligent Software. ALGOTECH Technologies is an independent software development agency based in Pune, Maharashtra, India. Business status: Individual / Unregistered. Founder and Owner: Chetan Aagle.
 
-ALGOTECH Technologies builds custom websites, web applications, mobile apps, software systems, AI-assisted automation workflows, e-commerce platforms, UI/UX design systems, cloud/database backends, and ongoing software maintenance. All portfolio projects listed below are independent engineering projects.
+ALGOTECH Technologies designs and builds custom software, websites, web applications, mobile apps, desktop software, CRM/ERP internal management systems, AI-assisted business automation workflows (with human review gates), e-commerce platforms, UI/UX design systems, cloud/database backends, and ongoing software maintenance. All portfolio entries listed below are verified independent engineering projects.
+
+## Service Areas & Engagement Model
+
+- **Location:** Pune, Maharashtra, India
+- **Availability:** Serving businesses in Pune, across India, and international remote clients worldwide
+- **Quoting Currencies:** INR, USD, EUR, GBP (project-based scoping with explicit milestones)
+- **Accountability:** Direct founder-led engineering from discovery, schema design, and build through QA and handover
+- **Privacy & Security:** Role-based access control, row-level isolation, input validation, secret isolation, and consent-based public analytics only (zero ads or client data exposure)
 
 ## Company & Contact
 
 - Website: https://algotech-website.pages.dev/
 - Support Email: chetanaagle2007@gmail.com
-- Location: Pune, Maharashtra, India
-- [Home](https://algotech-website.pages.dev/): Overview of capabilities, delivery workflow, and featured independent engineering projects.
-- [About](https://algotech-website.pages.dev/about): Agency mission, vision, and founder-led engineering approach.
-- [Solutions](https://algotech-website.pages.dev/solutions): Solution blueprints for businesses across web, software, SaaS, and automation.
-- [Technology](https://algotech-website.pages.dev/technology): Engineering stack and architecture practices.
-- [Support](https://algotech-website.pages.dev/support): Maintenance, handover, and client support information.
+- [Home](https://algotech-website.pages.dev/): Overview of capabilities, delivery workflow, FAQs, and verified independent engineering projects.
+- [About](https://algotech-website.pages.dev/about): Mission, vision, founder accountability, values, and engineering process.
+- [Solutions](https://algotech-website.pages.dev/solutions): Reusable architecture blueprints for SaaS, AI automation, enterprise systems, billing reconciliation, e-commerce, security tooling, education, and cloud modernization.
+- [Technology](https://algotech-website.pages.dev/technology): React, TypeScript, Vite, Tailwind CSS, Node.js, Python, PostgreSQL, Supabase, mobile, AI, and cloud stack choices.
+- [Support](https://algotech-website.pages.dev/support): Direct support channels, policy guidance, and responsible security disclosure.
 - [Contact](https://algotech-website.pages.dev/contact): Direct contact form and public support email.
-- [Request a Quote](https://algotech-website.pages.dev/quote): Project scoping and quotation request form.
+- [Request a Quote](https://algotech-website.pages.dev/quote): Structured scoping and quotation form (no account required).
 
-## Services
+## Services & Core Capabilities
 
-- [All Services](https://algotech-website.pages.dev/services): Complete catalog of software engineering services.
-- [Website Development](https://algotech-website.pages.dev/services/website-development): High-speed, responsive, SEO-ready business and corporate websites engineered for clarity and conversion.
-- [Web Application Development](https://algotech-website.pages.dev/services/web-application-development): Interactive SaaS platforms, operational dashboards, and role-based management systems built to scale.
-- [Mobile Application Development](https://algotech-website.pages.dev/services/mobile-application-development): Responsive Android, iOS, and cross-platform mobile applications engineered with React Native and Flutter.
-- [Custom Software Development](https://algotech-website.pages.dev/services/custom-software-development): Tailored business software, internal tools, and workflow systems designed around exact operational processes.
-- [AI & Automation](https://algotech-website.pages.dev/services/ai-automation): Practical AI-assisted features, workflow automation, and API integrations with human review controls.
-- [E-commerce Development](https://algotech-website.pages.dev/services/ecommerce-development): Online storefronts, catalog management, checkout flows, and secure payment gateway integrations.
-- [UI/UX Design](https://algotech-website.pages.dev/services/ui-ux-design): Research-informed user flows, wireframes, interactive prototypes, and accessible interface systems.
-- [Cloud & Database Solutions](https://algotech-website.pages.dev/services/cloud-database-solutions): Resilient database schemas, backend APIs, cloud deployment setups, and structured data management.
-- [Software Maintenance & Support](https://algotech-website.pages.dev/services/software-maintenance-support): Ongoing bug resolution, performance tuning, dependency updates, and dependable technical support.
+- [All Services](https://algotech-website.pages.dev/services): Complete catalog of 9 software engineering capabilities.
+- [Website Development](https://algotech-website.pages.dev/services/website-development): Fast, responsive, SEO-ready business and corporate websites built with clean semantic HTML and Core Web Vitals focus.
+- [Web Application Development](https://algotech-website.pages.dev/services/web-application-development): Interactive SaaS platforms, operational dashboards, and role-based management systems built with TypeScript and PostgreSQL/Supabase.
+- [Mobile Application Development](https://algotech-website.pages.dev/services/mobile-application-development): Android, iOS, and cross-platform mobile apps engineered with React Native and Flutter.
+- [Custom Software Development](https://algotech-website.pages.dev/services/custom-software-development): Bespoke business software, desktop apps, CRM/ERP workflows, internal management systems, and API integrations.
+- [AI & Automation](https://algotech-website.pages.dev/services/ai-automation): Practical AI-assisted request classification, document extraction, backend workflow automation, and human-approval review gates.
+- [E-commerce Development](https://algotech-website.pages.dev/services/ecommerce-development): Online storefronts, catalog management, checkout flows, and verified payment gateway integrations.
+- [UI/UX Design](https://algotech-website.pages.dev/services/ui-ux-design): User flows, wireframes, interactive prototypes, and WCAG-conscious design systems.
+- [Cloud & Database Solutions](https://algotech-website.pages.dev/services/cloud-database-solutions): PostgreSQL/Supabase schemas, row-level security, REST APIs, CI/CD, and environment-isolated cloud deployments.
+- [Software Maintenance & Support](https://algotech-website.pages.dev/services/software-maintenance-support): Bug resolution, performance tuning, security updates, dependency maintenance, and codebase stabilization.
 
 ## Verified Independent Engineering Projects
 
-- [Projects Portfolio](https://algotech-website.pages.dev/projects): Verified showcase of independent engineering projects.
+- [Projects Portfolio](https://algotech-website.pages.dev/projects): Showcase of verified independent engineering projects (live demos and public repositories).
 - [Notsopedia](https://notsopedia.vercel.app/): Independent engineering project — multi-subject learning workspace with searchable notes, study hub, and AI study tools (React, TypeScript, Vite, Tailwind CSS, Express, Supabase, PptxGenJS). Source: https://github.com/chetanaagle2007-sudo/notsopedia-vercel
 - [PDF Malware Analysis Toolkit](https://pdfmalwareanalysisnew-fbrkbgddzhyv9wkas2kee7.streamlit.app/): Independent engineering project — Python and Streamlit static-analysis security toolkit for inspecting suspicious PDF structures without executing embedded content (Python 3, pikepdf, Streamlit). Source: https://github.com/chetanaagle2007-sudo/PDF_Malware_Analysis_New
 
+## Frequently Asked Questions
+
+- **Can we start with a small scope?** Yes. Start with the workflow or release you most need to improve. Each enquiry defines scope, dependencies, and delivery milestones clearly.
+- **Can you integrate with existing software, CRMs, or APIs?** Yes. Share the tools and APIs you already use so we can recommend what to keep, connect, automate, or modernize.
+- **Do you work with clients outside Pune or India?** Yes. ALGOTECH Technologies is based in Pune, Maharashtra, India and supports remote engagements across India and internationally, quoting in INR, USD, EUR, or GBP.
+- **How are security and confidentiality handled?** Enquiries are validated server-side, privileged credentials stay isolated on the backend, and client engagements use role-isolated access and documented handover notes. Never include passwords or live secrets in an initial brief.
+- **How are pricing and timelines estimated?** Scope, effort, and delivery milestones are quoted per project after reviewing your requirements—no fabricated fixed packages or unverified SLA guarantees.
+- **What should I include in my project brief?** Describe the users, the operational problem today, preferred platforms, and your target outcome or timeline.
+
 ## Legal & Policies
 
-- [Privacy Policy](https://algotech-website.pages.dev/privacy-policy): How ALGOTECH handles enquiry, account, project, and payment information.
+- [Privacy Policy](https://algotech-website.pages.dev/privacy-policy): Handling of enquiries, accounts, projects, payments, and consent-based public analytics (GA4).
 - [Terms & Conditions](https://algotech-website.pages.dev/terms): Terms governing website use and software services.
 - [Cancellation & Refunds](https://algotech-website.pages.dev/refund-policy): Cancellation and refund policy for engagements.
 - [Digital Delivery](https://algotech-website.pages.dev/delivery-policy): Software and digital deliverable handover policy.
 
 ## Machine-Readable Discovery
 
-- [Sitemap](https://algotech-website.pages.dev/sitemap.xml): Canonical list of indexable public URLs.
-- [Robots](https://algotech-website.pages.dev/robots.txt): Crawler directives and sitemap reference.
+- [Sitemap](https://algotech-website.pages.dev/sitemap.xml): Canonical list of 22 indexable public URLs.
+- [Robots](https://algotech-website.pages.dev/robots.txt): Crawler directives separating search/AI retrieval bots from bulk AI training crawlers.

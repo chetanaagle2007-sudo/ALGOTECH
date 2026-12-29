@@ -41,11 +41,35 @@ export default function ServiceDetailPage() {
         path={path}
         structuredData={{
           '@context': 'https://schema.org',
-          '@type': 'Service',
-          name: service.name,
-          description: service.shortSummary,
-          provider: { '@type': 'Organization', name: 'ALGOTECH', url: PUBLIC_ORIGIN },
-          url: PUBLIC_ORIGIN + path,
+          '@graph': [
+            {
+              '@type': 'Service',
+              name: service.name,
+              serviceType: service.name,
+              description: service.shortSummary,
+              provider: {
+                '@type': 'Organization',
+                name: 'ALGOTECH Technologies',
+                url: PUBLIC_ORIGIN,
+                address: {
+                  '@type': 'PostalAddress',
+                  addressLocality: 'Pune',
+                  addressRegion: 'Maharashtra',
+                  addressCountry: 'IN',
+                },
+              },
+              areaServed: ['India', 'Worldwide'],
+              url: PUBLIC_ORIGIN + path,
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${PUBLIC_ORIGIN}/` },
+                { '@type': 'ListItem', position: 2, name: 'Services', item: `${PUBLIC_ORIGIN}/services` },
+                { '@type': 'ListItem', position: 3, name: service.name, item: PUBLIC_ORIGIN + path },
+              ],
+            },
+          ],
         }}
       />
       <section className="intro-frame">

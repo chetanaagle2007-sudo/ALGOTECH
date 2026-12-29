@@ -57,7 +57,7 @@ export default function SolutionsPage() {
     <>
       <SeoHead
         title="Solutions & Industry Blueprints | ALGOTECH"
-        description="Explore custom software, SaaS, AI automation, enterprise systems, e-commerce, cybersecurity tooling, education, and cloud architecture blueprints built by ALGOTECH Technologies."
+        description="Custom SaaS, AI automation, CRM/ERP, e-commerce, security tooling, education & cloud architecture blueprints by ALGOTECH Technologies."
         path="/solutions"
         structuredData={structuredData}
       />

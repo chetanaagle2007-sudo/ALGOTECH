@@ -60,11 +60,57 @@ try {
     assert.match(markup, /<h1\b/);
     await emit(route, createHtml(shell, markup, seo));
   }
+  const AUTH_ENTRY_SHELLS = {
+    '/client/login': {
+      title: 'Client Portal Sign In | ALGOTECH',
+      description: 'Sign in to your ALGOTECH client workspace.',
+      heading: 'Sign in to your workspace',
+      subtitle: 'Track proposals, milestones, deliverables, messages, documents, and invoices securely.',
+    },
+    '/client/register': {
+      title: 'Create Client Account | ALGOTECH',
+      description: 'Register for an ALGOTECH client workspace account.',
+      heading: 'Create your ALGOTECH account',
+      subtitle: 'Standard client permissions only. Your workspace stays strictly isolated from every other account.',
+    },
+    '/client/forgot-password': {
+      title: 'Recover Password | ALGOTECH',
+      description: 'Reset your ALGOTECH portal password.',
+      heading: 'Reset your password',
+      subtitle: 'Enter your account email and we will send a secure one-time recovery link if an account exists.',
+    },
+    '/client/reset-password': {
+      title: 'Set New Password | ALGOTECH',
+      description: 'Set a new password for your ALGOTECH account.',
+      heading: 'Choose a new password',
+      subtitle: 'Set a strong password of at least 8 characters to regain access to your account.',
+    },
+    '/admin/login': {
+      title: 'Administrator Sign In | ALGOTECH',
+      description: 'Protected ALGOTECH administrator login.',
+      heading: 'Administrator Sign In',
+      subtitle: 'Access requires a server-verified administrator role assigned through owner provisioning.',
+    },
+  };
   const portal = createHtml(shell, '', {
     title: 'Workspace | ALGOTECH',
     tags: [{ attr: 'name', key: 'robots', value: 'noindex, nofollow' }],
   });
-  for (const route of renderer.portalPaths) await emit(route, portal);
+  for (const route of renderer.portalPaths) {
+    const authShell = AUTH_ENTRY_SHELLS[route];
+    if (authShell) {
+      const markup = `<main class="mx-auto max-w-xl px-5 py-16 text-ink"><h1>${escape(authShell.heading)}</h1><p>${escape(authShell.subtitle)}</p></main>`;
+      await emit(route, createHtml(shell, markup, {
+        title: authShell.title,
+        tags: [
+          { attr: 'name', key: 'description', value: authShell.description },
+          { attr: 'name', key: 'robots', value: 'noindex, nofollow' },
+        ],
+      }));
+    } else {
+      await emit(route, portal);
+    }
+  }
   const sitemap = renderer.paths.map((route) => `  <url><loc>${escape(renderer.PUBLIC_ORIGIN + route)}</loc></url>`);
   await writeFile(path.join(output, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap.join('\n')}\n</urlset>\n`);
   console.log(`Prerendered ${renderer.paths.length} public routes and custom 404. Emitted ${renderer.portalPaths.length} private shells.`);

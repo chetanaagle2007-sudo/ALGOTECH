@@ -14,16 +14,48 @@ const workspaceRoutes = [...app.matchAll(/<Route path="(\/(?:client|admin|worksp
   .map((entry) => entry[1]);
 assert.deepEqual(workspaceRoutes.sort(), [...portalPaths].sort(), 'Every workspace route must have a static entry.');
 const load = (route) => readFile(route === '/' ? 'dist/index.html' : `dist${route}.html`, 'utf8');
+const authEntryRoutes = new Set([
+  '/client/login',
+  '/client/register',
+  '/client/forgot-password',
+  '/client/reset-password',
+  '/admin/login',
+]);
+const routesWithJsonLd = new Set([
+  '/',
+  '/about',
+  '/services',
+  '/solutions',
+  '/projects',
+  '/technology',
+  '/support',
+  '/contact',
+  '/quote',
+  ...SERVICES.map(({ slug }) => servicePath(slug)),
+]);
+const knownInternalPaths = new Set([...publicPaths, ...portalPaths]);
 const titles = new Set();
 for (const route of publicPaths) {
   const html = await load(route);
   const title = /<title>([^<]+)<\/title>/.exec(html)?.[1];
   assert.ok(title && !titles.has(title), `Unique title required for ${route}`);
   titles.add(title);
+  const description = /<meta name="description" content="([^"]*)">/.exec(html)?.[1] ?? '';
+  assert.ok(description.length > 0 && description.length <= 160, `Description length ${description.length} out of range (1..160) on ${route}`);
   assert.ok(html.includes(`<link rel="canonical" href="${PUBLIC_ORIGIN + route}">`), route);
   assert.match(html, /<meta name="robots" content="index, follow">/);
   assert.match(html, /<meta property="og:image" content="https:\/\//);
   assert.match(html, /<h1\b/);
+  if (routesWithJsonLd.has(route)) {
+    assert.match(html, /<script id="algotech-route-jsonld" type="application\/ld\+json">/, `Missing JSON-LD on ${route}`);
+  }
+  for (const img of html.match(/<img\b[^>]*>/g) ?? []) {
+    assert.match(img, /\balt="[^"]+"/, `Missing alt attribute on ${route}: ${img}`);
+  }
+  for (const match of html.matchAll(/<a\b[^>]*href="(\/[^"#?]*)/g)) {
+    const targetPath = match[1];
+    assert.ok(knownInternalPaths.has(targetPath), `Broken internal link ${targetPath} on ${route}`);
+  }
   for (const form of html.match(/<form\b[^>]*>/g) ?? []) assert.match(form, /\binert\b/);
   console.log(`${route} — ${Buffer.byteLength(html)} bytes HTML, ${gzipSync(html).length} bytes gzip`);
 }
@@ -31,12 +63,18 @@ for (const service of SERVICES) {
   const detail = await load(servicePath(service.slug));
   assert.ok(detail.includes(`/quote?service=${encodeURIComponent(service.quoteOptionValue)}`));
   assert.match(detail, /"@type":"Service"/);
+  assert.match(detail, /"@type":"BreadcrumbList"/);
 }
 for (const route of portalPaths) {
   const html = await load(route);
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(html, /<div id="root"><\/div>/);
   assert.doesNotMatch(html, /rel="canonical"/);
+  if (authEntryRoutes.has(route)) {
+    assert.match(html, /<h1\b/, `Auth entry route must include semantic H1 in static shell: ${route}`);
+    assert.match(html, /<meta name="description" content="[^"]+">/, `Auth entry route must include meta description: ${route}`);
+  } else {
+    assert.match(html, /<div id="root"><\/div>/);
+  }
 }
 assert.match(await load('/404'), /<meta name="robots" content="noindex, nofollow">/);
 const home = await load('/');
@@ -60,6 +98,16 @@ assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((entry) => en
   publicPaths.map((route) => PUBLIC_ORIGIN + route));
 const robots = await readFile('dist/robots.txt', 'utf8');
 assert.ok(robots.includes(`Sitemap: ${PUBLIC_ORIGIN}/sitemap.xml`));
+assert.ok(robots.includes('User-agent: OAI-SearchBot'), 'robots.txt must distinguish OAI-SearchBot');
+assert.ok(robots.includes('User-agent: PerplexityBot'), 'robots.txt must distinguish PerplexityBot');
+assert.ok(robots.includes('User-agent: Claude-SearchBot'), 'robots.txt must distinguish Claude-SearchBot');
+assert.match(robots, /User-agent:\s*GPTBot\r?\nDisallow:\s*\//, 'robots.txt must opt out GPTBot training');
+assert.match(robots, /User-agent:\s*ClaudeBot\r?\nDisallow:\s*\//, 'robots.txt must opt out ClaudeBot training');
+assert.match(robots, /User-agent:\s*Google-Extended\r?\nDisallow:\s*\//, 'robots.txt must opt out Google-Extended training');
+assert.ok(robots.includes('Disallow: /api/'), 'robots.txt must disallow /api/');
+const publicSitemap = await readFile('public/sitemap.xml', 'utf8');
+assert.deepEqual([...publicSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((entry) => entry[1]),
+  publicPaths.map((route) => PUBLIC_ORIGIN + route), 'public/sitemap.xml must stay synced with dist/sitemap.xml');
 const socialImage = await readFile('dist/social-preview.png');
 assert.equal(socialImage.readUInt32BE(16), 1200);
 assert.equal(socialImage.readUInt32BE(20), 630);

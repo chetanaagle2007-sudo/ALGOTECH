@@ -8,7 +8,7 @@ import { ServiceIcon } from '@/components/ui/ServiceIcon';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { EmptyState, FilterPills } from '@/components/ui/WorkspacePrimitives';
 import { SERVICE_GROUPS, SERVICES, type ServiceGroupFilter } from '@/data/services';
-import { servicePath } from '@/data/publicRoutes';
+import { PUBLIC_ORIGIN, servicePath } from '@/data/publicRoutes';
 import { cn } from '@/lib/utils';
 
 export default function ServicesPage() {
@@ -34,12 +34,26 @@ export default function ServicesPage() {
     });
   }, [group, query]);
 
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'ALGOTECH Technologies Software Engineering Services',
+    url: `${PUBLIC_ORIGIN}/services`,
+    itemListElement: SERVICES.map((service, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: service.name,
+      url: `${PUBLIC_ORIGIN}${servicePath(service.slug)}`,
+    })),
+  };
+
   return (
     <>
       <SeoHead
-        title="Software Development Services"
-        description="Explore ALGOTECH services: Website Development, Web Applications, Mobile Apps, Custom Software, AI & Automation, E-commerce, UI/UX Design, Cloud & Databases, and Maintenance."
+        title="Custom Software, Web, Mobile & AI Services | ALGOTECH"
+        description="Explore 9 ALGOTECH services: websites, web & mobile apps, custom CRM/ERP software, AI automation, e-commerce, UI/UX, cloud databases, and support."
         path="/services"
+        structuredData={structuredData}
       />
 
       <PublicIntro

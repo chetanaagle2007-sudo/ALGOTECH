@@ -127,10 +127,10 @@ export const SERVICES: ServiceItem[] = [
     shortSummary:
       'Tailored business software, internal tools, and workflow systems designed around your exact processes.',
     description:
-      'When off-the-shelf tools force awkward workarounds, we architect bespoke software that aligns with your business rules, approvals, reporting, and security requirements.',
+      'When off-the-shelf tools force awkward workarounds, we architect bespoke software—including CRM, ERP, desktop, and internal operations systems—that aligns with your business rules, approvals, reporting, and security requirements.',
     offerings: [
       'Desktop & business software',
-      'Internal management systems',
+      'CRM, ERP & internal management systems',
       'API & workflow applications',
       'Enterprise solutions',
     ],
