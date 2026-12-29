@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { AuthGuard, WorkspaceLanding } from '@/components/portal/AuthGuard';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { AnalyticsConsentProvider } from '@/contexts/AnalyticsConsentContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { publicPages } from '@/data/publicRoutes';
 
@@ -57,6 +58,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
+        <AnalyticsConsentProvider>
         <AuthProvider>
         <BrowserRouter>
           <Suspense fallback={<RouteFallback />}>
@@ -100,6 +102,7 @@ export default function App() {
           </Suspense>
         </BrowserRouter>
         </AuthProvider>
+        </AnalyticsConsentProvider>
       </ThemeProvider>
     </MotionConfig>
   );

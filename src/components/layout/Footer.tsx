@@ -5,9 +5,12 @@ import { servicePath } from '@/data/publicRoutes';
 import { SITE_CONFIG } from '@/data/site';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { LinkButton } from '@/components/ui/Button';
+import { useAnalyticsConsent } from '@/contexts/AnalyticsConsentContext';
+import { trackBusinessEvent } from '@/lib/analytics';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const { openPreferences } = useAnalyticsConsent();
 
   return (
     <footer className="border-t border-line bg-canvas">
@@ -117,6 +120,7 @@ export function Footer() {
               {SITE_CONFIG.publicEmail ? (
                 <a
                   href={`mailto:${SITE_CONFIG.publicEmail}`}
+                  onClick={() => trackBusinessEvent('email_contact_click', { contact_location: 'footer' })}
                   className="flex items-center gap-2 text-ink transition-colors hover:text-emerald-bright"
                 >
                   <Mail className="h-4 w-4 text-emerald" aria-hidden="true" />
@@ -185,6 +189,13 @@ export function Footer() {
                 {item.label}
               </Link>
             ))}
+            <button
+              type="button"
+              onClick={openPreferences}
+              className="inline-flex min-h-[44px] cursor-pointer items-center text-slate-muted transition-colors hover:text-emerald-bright"
+            >
+              Privacy &amp; Analytics
+            </button>
           </div>
         </div>
       </div>

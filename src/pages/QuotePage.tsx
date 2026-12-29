@@ -11,6 +11,7 @@ import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ProgressBar } from '@/components/ui/WorkspacePrimitives';
 import { submitQuoteEnquiry, type SubmissionResult } from '@/lib/submissions';
 import { validateQuoteForm, type QuoteFormErrors, type QuoteFormValues } from '@/lib/validation';
+import { trackBusinessEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 
 const SERVICE_OPTIONS = [
@@ -107,8 +108,19 @@ export default function QuotePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const loadedAtRef = useRef<number | null>(null);
+  const hasStartedQuoteRef = useRef(false);
+
+  const trackQuoteStartOnce = (serviceOverride?: string) => {
+    if (hasStartedQuoteRef.current) return;
+    hasStartedQuoteRef.current = true;
+    trackBusinessEvent('quote_start', {
+      form_type: 'quote',
+      service_category: serviceOverride || values.serviceRequired || matchedService || 'unspecified',
+    }, '/quote');
+  };
 
   const togglePlatform = (platform: string) => {
+    trackQuoteStartOnce();
     setPreferredPlatforms((prev) =>
       prev.includes(platform) ? prev.filter((item) => item !== platform) : [...prev, platform],
     );
@@ -130,6 +142,9 @@ export default function QuotePage() {
   const budgetOptions = useMemo(() => BUDGET_RANGES[values.currency], [values.currency]);
 
   const handleChange = <K extends keyof QuoteFormValues>(field: K, nextValue: QuoteFormValues[K]) => {
+    if (field !== 'websiteHp') {
+      trackQuoteStartOnce(field === 'serviceRequired' ? String(nextValue) : undefined);
+    }
     setValues((prev) => {
       const updated = { ...prev, [field]: nextValue };
       if (field === 'currency') {
@@ -193,6 +208,12 @@ export default function QuotePage() {
     setResult(submissionResult);
 
     if (submissionResult.ok) {
+      trackBusinessEvent('generate_lead', {
+        form_type: 'quote',
+        service_category: values.serviceRequired || 'unspecified',
+        currency: values.currency,
+      }, '/quote');
+      hasStartedQuoteRef.current = false;
       setValues({
         fullName: '',
         email: '',
@@ -328,7 +349,10 @@ export default function QuotePage() {
                           autoComplete="tel"
                           placeholder="e.g., Email, phone, or WhatsApp"
                           value={phoneOrMethod}
-                          onChange={(e) => setPhoneOrMethod(e.target.value)}
+                          onChange={(e) => {
+                            trackQuoteStartOnce();
+                            setPhoneOrMethod(e.target.value);
+                          }}
                           className={cn(inputBaseClasses, getInputBorderClass(false))}
                         />
                       </FormField>
@@ -420,7 +444,10 @@ export default function QuotePage() {
                           type="text"
                           placeholder="What manual process, bottleneck, or product goal should this solve?"
                           value={businessProblem}
-                          onChange={(e) => setBusinessProblem(e.target.value)}
+                          onChange={(e) => {
+                            trackQuoteStartOnce();
+                            setBusinessProblem(e.target.value);
+                          }}
                           className={cn(inputBaseClasses, getInputBorderClass(false))}
                         />
                       </FormField>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { SeoHead } from '@/components/SeoHead';
 import { SITE_CONFIG } from '@/data/site';
 import { PublicIntro } from '@/components/layout/PublicIntro';
+import { trackBusinessEvent } from '@/lib/analytics';
 
 export function LegalPolicyPage({ title, description, path, sections }: {
   title: string;
@@ -32,7 +33,11 @@ export function LegalPolicyPage({ title, description, path, sections }: {
             <p>Legal proprietor (verified PAN/KYC): Chetan Namdeo Agale (publicly styled as Chetan Aagle)</p>
             <p>Pune, Maharashtra, India</p>
             {SITE_CONFIG.publicEmail && (
-              <a href={`mailto:${SITE_CONFIG.publicEmail}`} className="inline-flex min-h-11 items-center break-all text-emerald-bright underline">
+              <a
+                href={`mailto:${SITE_CONFIG.publicEmail}`}
+                onClick={() => trackBusinessEvent('email_contact_click', { contact_location: 'legal_page' }, path)}
+                className="inline-flex min-h-11 items-center break-all text-emerald-bright underline"
+              >
                 {SITE_CONFIG.publicEmail}
               </a>
             )}

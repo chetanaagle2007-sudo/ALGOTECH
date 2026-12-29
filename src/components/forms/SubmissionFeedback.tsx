@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, Check, CheckCircle2, Copy, Mail } from 'lucide-react';
 import { SITE_CONFIG } from '@/data/site';
+import { trackBusinessEvent } from '@/lib/analytics';
 import type { SubmissionResult } from '@/lib/submissions';
 
 interface SubmissionFeedbackProps {
@@ -89,6 +90,7 @@ export function SubmissionFeedback({ result, formattedSummary }: SubmissionFeedb
             {SITE_CONFIG.publicEmail && !result.confirmationUnknown && !result.duplicateBlocked && (
               <a
                 href={`mailto:${SITE_CONFIG.publicEmail}?body=${encodeURIComponent(formattedSummary)}`}
+                onClick={() => trackBusinessEvent('email_contact_click', { contact_location: 'submission_fallback' })}
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#10B981]/40 bg-[#10B981]/15 px-3 py-1.5 text-xs font-medium text-[#34D399] transition-colors hover:bg-[#10B981]/25"
               >
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
