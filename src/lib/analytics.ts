@@ -107,6 +107,7 @@ const LONG_DIGITS_PATTERN = /\d{8,}/;
 
 let activeRuntimeOverride: AnalyticsRuntimeLike | null = null;
 let defaultConsentInitialized = false;
+let lastConsentSent: 'granted' | 'denied' | null = null;
 let gaConfigured = false;
 let scriptInjected = false;
 let lastTrackedPagePath: string | null = null;
@@ -128,6 +129,7 @@ export function setAnalyticsRuntimeForTesting(runtime: AnalyticsRuntimeLike | nu
 
 export function resetAnalyticsStateForTesting(): void {
   defaultConsentInitialized = false;
+  lastConsentSent = null;
   gaConfigured = false;
   scriptInjected = false;
   lastTrackedPagePath = null;
@@ -329,8 +331,10 @@ function ensureGtag(runtime: AnalyticsRuntimeLike): (...args: unknown[]) => void
   }
   if (typeof runtime.gtag !== 'function') {
     const layer = runtime.dataLayer;
-    runtime.gtag = function gtag(...args: unknown[]) {
-      layer.push(args);
+    runtime.gtag = function gtag() {
+      // gtag.js requires genuine [object Arguments] entries in dataLayer (plain Arrays are ignored).
+      // eslint-disable-next-line prefer-rest-params
+      layer.push(arguments);
     };
   }
   return runtime.gtag;
@@ -363,12 +367,15 @@ export function activateAnalyticsIfEligible(
       defaultConsentInitialized = true;
     }
 
-    gtag('consent', 'update', {
-      analytics_storage: 'granted',
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-    });
+    if (lastConsentSent !== 'granted') {
+      gtag('consent', 'update', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+      lastConsentSent = 'granted';
+    }
 
     if (!gaConfigured) {
       gtag('js', new Date());
@@ -415,6 +422,7 @@ export function enforceDisabledWhenNotGranted(runtimeOverride?: AnalyticsRuntime
 export function withdrawAnalyticsConsent(runtimeOverride?: AnalyticsRuntimeLike): void {
   writeStoredConsent('denied', runtimeOverride);
   lastTrackedPagePath = null;
+  lastConsentSent = 'denied';
   gaConfigured = false;
   scriptInjected = false;
 
