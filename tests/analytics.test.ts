@@ -183,8 +183,23 @@ test('configures Basic Consent Mode with ads/signals disabled and manual page vi
   assert.equal(scripts.size, 1);
   assert.equal(scripts.get(GA4_SCRIPT_ID)?.src, GA4_SCRIPT_SRC);
   assert.equal(scripts.get(GA4_SCRIPT_ID)?.async, true);
+  assert.equal(
+    Object.prototype.toString.call(runtime.dataLayer?.[0]),
+    '[object Arguments]',
+    'dataLayer entries must be genuine Arguments objects for gtag.js compatibility',
+  );
+
+  // Calling trackPageView after activation must not duplicate consent update granted.
+  assert.equal(trackPageView('/', 'Home', '', runtime), true);
 
   const commands = getCommands(runtime);
+  const consentGrantedUpdates = commands.filter(
+    (cmd) =>
+      cmd[0] === 'consent' &&
+      cmd[1] === 'update' &&
+      (cmd[2] as Record<string, unknown>)?.analytics_storage === 'granted',
+  );
+  assert.equal(consentGrantedUpdates.length, 1);
   assert.deepEqual(commands[0], [
     'consent',
     'default',
