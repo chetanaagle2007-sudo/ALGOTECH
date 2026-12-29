@@ -1,0 +1,49 @@
+# ALGOTECH Technologies
+
+> Turning Ideas Into Intelligent Software. ALGOTECH Technologies is an independent software development agency based in Pune, Maharashtra, India. Business status: Individual / Unregistered. Founder and Owner: Chetan Aagle.
+
+ALGOTECH Technologies builds custom websites, web applications, mobile apps, software systems, AI-assisted automation workflows, e-commerce platforms, UI/UX design systems, cloud/database backends, and ongoing software maintenance. All portfolio projects listed below are independent engineering projects.
+
+## Company & Contact
+
+- Website: https://algotech-website.pages.dev/
+- Support Email: chetanaagle2007@gmail.com
+- Location: Pune, Maharashtra, India
+- [Home](https://algotech-website.pages.dev/): Overview of capabilities, delivery workflow, and featured independent engineering projects.
+- [About](https://algotech-website.pages.dev/about): Agency mission, vision, and founder-led engineering approach.
+- [Solutions](https://algotech-website.pages.dev/solutions): Solution blueprints for businesses across web, software, SaaS, and automation.
+- [Technology](https://algotech-website.pages.dev/technology): Engineering stack and architecture practices.
+- [Support](https://algotech-website.pages.dev/support): Maintenance, handover, and client support information.
+- [Contact](https://algotech-website.pages.dev/contact): Direct contact form and public support email.
+- [Request a Quote](https://algotech-website.pages.dev/quote): Project scoping and quotation request form.
+
+## Services
+
+- [All Services](https://algotech-website.pages.dev/services): Complete catalog of software engineering services.
+- [Website Development](https://algotech-website.pages.dev/services/website-development): High-speed, responsive, SEO-ready business and corporate websites engineered for clarity and conversion.
+- [Web Application Development](https://algotech-website.pages.dev/services/web-application-development): Interactive SaaS platforms, operational dashboards, and role-based management systems built to scale.
+- [Mobile Application Development](https://algotech-website.pages.dev/services/mobile-application-development): Responsive Android, iOS, and cross-platform mobile applications engineered with React Native and Flutter.
+- [Custom Software Development](https://algotech-website.pages.dev/services/custom-software-development): Tailored business software, internal tools, and workflow systems designed around exact operational processes.
+- [AI & Automation](https://algotech-website.pages.dev/services/ai-automation): Practical AI-assisted features, workflow automation, and API integrations with human review controls.
+- [E-commerce Development](https://algotech-website.pages.dev/services/ecommerce-development): Online storefronts, catalog management, checkout flows, and secure payment gateway integrations.
+- [UI/UX Design](https://algotech-website.pages.dev/services/ui-ux-design): Research-informed user flows, wireframes, interactive prototypes, and accessible interface systems.
+- [Cloud & Database Solutions](https://algotech-website.pages.dev/services/cloud-database-solutions): Resilient database schemas, backend APIs, cloud deployment setups, and structured data management.
+- [Software Maintenance & Support](https://algotech-website.pages.dev/services/software-maintenance-support): Ongoing bug resolution, performance tuning, dependency updates, and dependable technical support.
+
+## Verified Independent Engineering Projects
+
+- [Projects Portfolio](https://algotech-website.pages.dev/projects): Verified showcase of independent engineering projects.
+- [Notsopedia](https://notsopedia.vercel.app/): Independent engineering project — multi-subject learning workspace with searchable notes, study hub, and AI study tools (React, TypeScript, Vite, Tailwind CSS, Express, Supabase, PptxGenJS). Source: https://github.com/chetanaagle2007-sudo/notsopedia-vercel
+- [PDF Malware Analysis Toolkit](https://pdfmalwareanalysisnew-fbrkbgddzhyv9wkas2kee7.streamlit.app/): Independent engineering project — Python and Streamlit static-analysis security toolkit for inspecting suspicious PDF structures without executing embedded content (Python 3, pikepdf, Streamlit). Source: https://github.com/chetanaagle2007-sudo/PDF_Malware_Analysis_New
+
+## Legal & Policies
+
+- [Privacy Policy](https://algotech-website.pages.dev/privacy-policy): How ALGOTECH handles enquiry, account, project, and payment information.
+- [Terms & Conditions](https://algotech-website.pages.dev/terms): Terms governing website use and software services.
+- [Cancellation & Refunds](https://algotech-website.pages.dev/refund-policy): Cancellation and refund policy for engagements.
+- [Digital Delivery](https://algotech-website.pages.dev/delivery-policy): Software and digital deliverable handover policy.
+
+## Machine-Readable Discovery
+
+- [Sitemap](https://algotech-website.pages.dev/sitemap.xml): Canonical list of indexable public URLs.
+- [Robots](https://algotech-website.pages.dev/robots.txt): Crawler directives and sitemap reference.
