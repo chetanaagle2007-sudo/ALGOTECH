@@ -8,6 +8,7 @@ import { getInputBorderClass, inputBaseClasses } from '@/components/forms/formSt
 import { SubmissionFeedback } from '@/components/forms/SubmissionFeedback';
 import { Button, LinkButton } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { PUBLIC_ORIGIN } from '@/data/publicRoutes';
 import { SITE_CONFIG } from '@/data/site';
 import { submitContactEnquiry, type SubmissionResult } from '@/lib/submissions';
 import { validateContactForm, type ContactFormErrors, type ContactFormValues } from '@/lib/validation';
@@ -92,12 +93,32 @@ export default function ContactPage() {
     }
   };
 
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: 'Contact ALGOTECH | Software & AI Project Enquiries',
+    description: 'Contact ALGOTECH Technologies in Pune, India for custom software, web, mobile, and AI automation enquiries.',
+    url: `${PUBLIC_ORIGIN}/contact`,
+    mainEntity: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.businessName,
+      email: SITE_CONFIG.publicEmail || undefined,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Pune',
+        addressRegion: 'Maharashtra',
+        addressCountry: 'IN',
+      },
+    },
+  };
+
   return (
     <>
       <SeoHead
-        title="Contact Us"
-        description="Reach out to ALGOTECH for software development enquiries, technical consultations, or project discussions."
+        title="Contact ALGOTECH | Software & AI Project Enquiries"
+        description="Reach ALGOTECH Technologies in Pune, India for custom software, web & mobile apps, AI automation, or international project enquiries."
         path="/contact"
+        structuredData={structuredData}
       />
 
       <PublicIntro eyebrow="Contact"

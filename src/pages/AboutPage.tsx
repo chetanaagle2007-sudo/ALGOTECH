@@ -4,6 +4,7 @@ import { PublicIntro } from '@/components/layout/PublicIntro';
 import { LinkButton } from '@/components/ui/Button';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { PUBLIC_ORIGIN } from '@/data/publicRoutes';
 import { SITE_CONFIG } from '@/data/site';
 
 const VALUES = [
@@ -53,12 +54,39 @@ const HOW_WE_WORK = [
 ];
 
 export default function AboutPage() {
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'AboutPage',
+        name: 'About ALGOTECH Technologies',
+        description: 'Mission, founder accountability, engineering values, and delivery workflow of ALGOTECH Technologies in Pune, India.',
+        url: `${PUBLIC_ORIGIN}/about`,
+        mainEntity: { '@id': `${PUBLIC_ORIGIN}/#organization` },
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${PUBLIC_ORIGIN}/#organization`,
+        name: SITE_CONFIG.businessName,
+        url: PUBLIC_ORIGIN,
+        founder: { '@type': 'Person', name: 'Chetan Aagle' },
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Pune',
+          addressRegion: 'Maharashtra',
+          addressCountry: 'IN',
+        },
+      },
+    ],
+  };
+
   return (
     <>
       <SeoHead
-        title="About Us"
-        description="Learn about ALGOTECH's mission, vision, engineering approach, values, and collaborative software development process."
+        title="About ALGOTECH Technologies | Founder & Approach"
+        description="Meet Chetan Aagle and learn how ALGOTECH Technologies builds custom software, web, mobile, and AI automation systems in Pune, India for global clients."
         path="/about"
+        structuredData={structuredData}
       />
 
       <PublicIntro eyebrow="Engineering services"
@@ -84,8 +112,25 @@ export default function AboutPage() {
                 ALGOTECH was formed around a straightforward belief: businesses deserve software partners who listen carefully, architect cleanly, and ship real working systems rather than generic templates.
               </p>
               <p>
-                As a focused, agile engineering team, we work directly with founders, product leaders, and growing organizations—combining modern frontend craft, resilient backend APIs, cloud database design, and practical AI automation.
+                As a focused, agile engineering practice, we work directly with founders, product leaders, and growing organizations—combining modern frontend craft, resilient backend APIs, cloud database design, and practical AI automation.
               </p>
+              <div className="rounded-xl border border-line bg-panel p-4 text-sm text-ink">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-bright">
+                  Founder &amp; Direct Accountability
+                </p>
+                <p className="mt-1.5 text-slate-muted">
+                  <strong className="text-ink">Chetan Aagle</strong> leads scoping, architecture, implementation, and handover directly from <strong className="text-ink">Pune, Maharashtra, India</strong> (Individual / Unregistered), supporting clients across India and worldwide in INR, USD, EUR, and GBP.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <LinkButton to="/quote" size="sm" variant="primary">
+                    Request a Quote
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </LinkButton>
+                  <LinkButton to="/projects" size="sm" variant="outline">
+                    Inspect Verified Projects
+                  </LinkButton>
+                </div>
+              </div>
             </div>
           </div>
         </div>

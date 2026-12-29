@@ -1,4 +1,125 @@
+# ALGOTECH Technologies — Search & AI Crawler Policy
+# Public pages are crawlable by search and AI retrieval engines.
+# Authenticated dashboards and API endpoints are disallowed.
+# Auth entry pages remain crawlable solely so search engines can read noindex, nofollow.
+
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /workspace
+Disallow: /client/dashboard
+Disallow: /client/profile
+Disallow: /client/messages
+Disallow: /client/proposals
+Disallow: /client/projects
+Disallow: /client/invoices
+Disallow: /client/notifications
+Disallow: /client/trust
+Disallow: /admin/dashboard
+Disallow: /admin/clients
+Disallow: /admin/enquiries
+Disallow: /admin/messages
+Disallow: /admin/proposals
+Disallow: /admin/projects
+Disallow: /admin/invoices
+Disallow: /admin/payments
+Disallow: /admin/settings
+Disallow: /admin/notifications
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /workspace
+Disallow: /client/dashboard
+Disallow: /client/profile
+Disallow: /client/messages
+Disallow: /client/proposals
+Disallow: /client/projects
+Disallow: /client/invoices
+Disallow: /client/notifications
+Disallow: /client/trust
+Disallow: /admin/dashboard
+Disallow: /admin/clients
+Disallow: /admin/enquiries
+Disallow: /admin/messages
+Disallow: /admin/proposals
+Disallow: /admin/projects
+Disallow: /admin/invoices
+Disallow: /admin/payments
+Disallow: /admin/settings
+Disallow: /admin/notifications
+
+# --- AI Search & User-Triggered Retrieval (Allowed on Public Pages) ---
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /workspace
+Disallow: /client/dashboard
+Disallow: /admin/dashboard
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /workspace
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /workspace
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+Disallow: /workspace
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /workspace
+
+User-agent: Applebot
+Allow: /
+Disallow: /api/
+Disallow: /workspace
+
+# --- Bulk AI Model Training Crawlers (Opt-Out) ---
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+# --- Default Rule ---
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /workspace
+Disallow: /client/dashboard
+Disallow: /client/profile
+Disallow: /client/messages
+Disallow: /client/proposals
+Disallow: /client/projects
+Disallow: /client/invoices
+Disallow: /client/notifications
+Disallow: /client/trust
+Disallow: /admin/dashboard
+Disallow: /admin/clients
+Disallow: /admin/enquiries
+Disallow: /admin/messages
+Disallow: /admin/proposals
+Disallow: /admin/projects
+Disallow: /admin/invoices
+Disallow: /admin/payments
+Disallow: /admin/settings
+Disallow: /admin/notifications
 
 Sitemap: https://algotech-website.pages.dev/sitemap.xml

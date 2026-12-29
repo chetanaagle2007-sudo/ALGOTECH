@@ -14,6 +14,7 @@ import {
   type ProjectCategory,
   type ProjectItem,
 } from '@/data/projects';
+import { PUBLIC_ORIGIN } from '@/data/publicRoutes';
 import { trackBusinessEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 
@@ -39,12 +40,34 @@ export default function ProjectsPage() {
     return PROJECTS.filter((project) => project.categories.includes(activeCategory));
   }, [activeCategory]);
 
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: 'Engineering Portfolio & Verified Projects | ALGOTECH',
+        description: 'Verified independent engineering builds with live demos and public repositories by ALGOTECH Technologies.',
+        url: `${PUBLIC_ORIGIN}/projects`,
+      },
+      ...PROJECTS.map((project) => ({
+        '@type': 'SoftwareSourceCode',
+        name: project.name,
+        description: project.tagline,
+        url: project.liveUrl,
+        codeRepository: project.repoUrl,
+        programmingLanguage: project.technologies,
+        author: { '@type': 'Organization', name: 'ALGOTECH Technologies', url: PUBLIC_ORIGIN },
+      })),
+    ],
+  };
+
   return (
     <>
       <SeoHead
-        title="Projects & Technical Portfolio"
-        description="Explore two independent engineering projects by ALGOTECH: Notsopedia and the PDF Malware Analysis Toolkit."
+        title="Engineering Portfolio & Verified Projects | ALGOTECH"
+        description="Inspect two verified independent builds with live demos & source: Notsopedia (AI study hub) and the PDF Malware Analysis Toolkit."
         path="/projects"
+        structuredData={structuredData}
       />
 
       <PublicIntro eyebrow="Technical portfolio"

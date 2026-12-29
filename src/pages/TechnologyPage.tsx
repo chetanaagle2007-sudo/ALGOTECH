@@ -3,15 +3,26 @@ import { SeoHead } from '@/components/SeoHead';
 import { PublicIntro } from '@/components/layout/PublicIntro';
 import { LinkButton } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { PUBLIC_ORIGIN } from '@/data/publicRoutes';
 import { TECHNOLOGY_CATEGORIES } from '@/data/technology';
 
 export default function TechnologyPage() {
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Technology Stack — React, TypeScript, Python & Cloud | ALGOTECH',
+    description: 'Frontend, backend, database, mobile, AI, and cloud technologies used by ALGOTECH Technologies.',
+    url: `${PUBLIC_ORIGIN}/technology`,
+    about: TECHNOLOGY_CATEGORIES.map((category) => category.title),
+  };
+
   return (
     <>
       <SeoHead
-        title="Our Technology Stack"
-        description="Explore the frontend, backend, database, mobile, AI, and cloud development technologies ALGOTECH uses to build reliable software."
+        title="Technology Stack — React, TypeScript, Python & Cloud | ALGOTECH"
+        description="Frontend, backend, PostgreSQL/Supabase, React Native, Python, AI automation & cloud stacks engineered by ALGOTECH Technologies."
         path="/technology"
+        structuredData={structuredData}
       />
 
       <PublicIntro eyebrow="Technology"

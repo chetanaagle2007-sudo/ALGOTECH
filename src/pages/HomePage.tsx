@@ -84,22 +84,96 @@ const PROCESS_STEPS = [
   { step: '07', title: 'Maintain', desc: 'Monitoring & support' },
 ];
 
+const HOME_FAQS = [
+  [
+    'Can we start with a small scope?',
+    'Yes. Start with the workflow or release you most need to improve. The enquiry defines scope, dependencies, and delivery milestones clearly.',
+  ],
+  [
+    'Can you integrate with existing software, CRMs, or APIs?',
+    'Share the tools and APIs you already use. That helps identify what to keep, connect, automate, or modernize without unnecessary rewrites.',
+  ],
+  [
+    'Do you work with clients outside Pune or India?',
+    'Yes. ALGOTECH Technologies is based in Pune, Maharashtra, India and supports remote engagements across India and internationally, quoting in INR, USD, EUR, or GBP.',
+  ],
+  [
+    'How are security and confidentiality handled?',
+    'Enquiries are validated server-side, privileged credentials stay isolated on the backend, and client engagements use role-isolated access and documented handover notes. Never include passwords or live secrets in an initial brief.',
+  ],
+  [
+    'How are pricing and timelines estimated?',
+    'Scope, effort, and delivery milestones are quoted per project after reviewing your requirements—no fabricated fixed packages or unverified SLA guarantees.',
+  ],
+  [
+    'What should I include in my brief?',
+    'Describe the users, the operational problem today, preferred platforms, and your target outcome or timeline. Never include passwords, secrets, or confidential customer datasets.',
+  ],
+] as const;
+
 export default function HomePage() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
 
   const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: SITE_CONFIG.businessName,
-    description: SITE_CONFIG.positioning,
-    url: PUBLIC_ORIGIN,
+    '@graph': [
+      {
+        '@type': ['Organization', 'ProfessionalService'],
+        '@id': `${PUBLIC_ORIGIN}/#organization`,
+        name: SITE_CONFIG.businessName,
+        alternateName: SITE_CONFIG.brandName,
+        url: PUBLIC_ORIGIN,
+        logo: `${PUBLIC_ORIGIN}/favicon.svg`,
+        description: SITE_CONFIG.positioning,
+        email: SITE_CONFIG.publicEmail || undefined,
+        founder: {
+          '@type': 'Person',
+          name: 'Chetan Aagle',
+        },
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Pune',
+          addressRegion: 'Maharashtra',
+          addressCountry: 'IN',
+        },
+        areaServed: ['Pune', 'India', 'Worldwide'],
+        knowsAbout: [
+          'Custom Software Development',
+          'Web Application Development',
+          'Mobile Application Development',
+          'Desktop Software Development',
+          'CRM and ERP Systems',
+          'AI & Business Automation',
+          'Cloud & Database Engineering',
+          'Security-Conscious Software Development',
+        ],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${PUBLIC_ORIGIN}/#website`,
+        url: PUBLIC_ORIGIN,
+        name: SITE_CONFIG.businessName,
+        publisher: { '@id': `${PUBLIC_ORIGIN}/#organization` },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: HOME_FAQS.map(([question, answer]) => ({
+          '@type': 'Question',
+          name: question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: answer,
+          },
+        })),
+      },
+    ],
   };
 
   return (
     <>
       <SeoHead
-        title="ALGOTECH | Turning Ideas Into Intelligent Software"
-        description="ALGOTECH Technologies is an independent software development business building web, mobile, desktop, cloud, data, custom business software, and AI automation systems."
+        title="ALGOTECH | Custom Software & AI Automation Studio"
+        description="Custom software, web, mobile, desktop, CRM/ERP, cloud & AI automation engineered in Pune, India for Indian and global businesses."
         path="/"
         structuredData={structuredData}
       />
@@ -436,11 +510,7 @@ export default function HomePage() {
                 Before you start a project
               </h2>
               <div className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
-                {[
-                  ['Can we start with a small scope?', 'Yes. Start with the workflow or release you most need to improve. The enquiry defines scope, dependencies, and delivery milestones clearly.'],
-                  ['Can you integrate with existing software?', 'Share the tools and APIs you already use. That helps identify what to keep, connect, automate, or modernize.'],
-                  ['What should I include in my brief?', 'Describe the users, the operational problem today, and your target outcome. Never include passwords, secrets, or confidential customer datasets.'],
-                ].map(([q, a]) => (
+                {HOME_FAQS.map(([q, a]) => (
                   <details key={q} className="px-5 py-2">
                     <summary className="min-h-11 cursor-pointer content-center py-2 text-sm font-semibold text-ink sm:text-base">
                       {q}
@@ -448,6 +518,15 @@ export default function HomePage() {
                     <p className="pb-4 text-sm leading-relaxed text-slate-muted">{a}</p>
                   </details>
                 ))}
+              </div>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <LinkButton to="/quote" variant="primary" size="md">
+                  Request a Project Quote
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </LinkButton>
+                <LinkButton to="/contact" variant="outline" size="md">
+                  Ask a Question
+                </LinkButton>
               </div>
             </div>
           </div>

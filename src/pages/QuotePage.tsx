@@ -9,6 +9,7 @@ import { SubmissionFeedback } from '@/components/forms/SubmissionFeedback';
 import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ProgressBar } from '@/components/ui/WorkspacePrimitives';
+import { PUBLIC_ORIGIN } from '@/data/publicRoutes';
 import { submitQuoteEnquiry, type SubmissionResult } from '@/lib/submissions';
 import { validateQuoteForm, type QuoteFormErrors, type QuoteFormValues } from '@/lib/validation';
 import { trackBusinessEvent } from '@/lib/analytics';
@@ -238,12 +239,21 @@ export default function QuotePage() {
     }
   };
 
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Request a Software Development Quote | ALGOTECH',
+    description: 'Submit software requirements, budget currency (INR, USD, EUR, GBP), and timeline for a structured ALGOTECH estimate.',
+    url: `${PUBLIC_ORIGIN}/quote`,
+  };
+
   return (
     <>
       <SeoHead
-        title="Request a Quote"
-        description="Submit your software development requirements, budget range, and timeline to receive a structured project estimate from ALGOTECH."
+        title="Request a Software Development Quote | ALGOTECH"
+        description="Request a structured estimate in INR, USD, EUR, or GBP for custom software, web/mobile apps, CRM/ERP, cloud, or AI automation projects."
         path="/quote"
+        structuredData={structuredData}
       />
 
       <PublicIntro eyebrow="Project enquiries"
