@@ -11,6 +11,7 @@ import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { SITE_CONFIG } from '@/data/site';
 import { submitContactEnquiry, type SubmissionResult } from '@/lib/submissions';
 import { validateContactForm, type ContactFormErrors, type ContactFormValues } from '@/lib/validation';
+import { trackBusinessEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 
 const initialValues: ContactFormValues = {
@@ -28,12 +29,17 @@ export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const loadedAtRef = useRef<number | null>(null);
+  const hasStartedContactRef = useRef(false);
 
   useEffect(() => {
     loadedAtRef.current = Date.now();
   }, []);
 
   const handleChange = (field: keyof ContactFormValues, nextValue: string) => {
+    if (field !== 'websiteHp' && !hasStartedContactRef.current) {
+      hasStartedContactRef.current = true;
+      trackBusinessEvent('contact_start', { form_type: 'contact' }, '/contact');
+    }
     setValues((prev) => ({ ...prev, [field]: nextValue }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -75,6 +81,11 @@ export default function ContactPage() {
     setResult(submissionResult);
 
     if (submissionResult.ok) {
+      trackBusinessEvent('generate_lead', {
+        form_type: 'contact',
+        service_category: 'general_enquiry',
+      }, '/contact');
+      hasStartedContactRef.current = false;
       setValues(initialValues);
       setErrors({});
       loadedAtRef.current = Date.now();
@@ -229,6 +240,7 @@ export default function ContactPage() {
                 {SITE_CONFIG.publicEmail && (
                   <a
                     href={`mailto:${SITE_CONFIG.publicEmail}`}
+                    onClick={() => trackBusinessEvent('email_contact_click', { contact_location: 'contact_page' }, '/contact')}
                     className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-emerald-bright hover:text-ink"
                   >
                     <Mail className="h-4 w-4" aria-hidden="true" />

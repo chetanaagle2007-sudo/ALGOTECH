@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { SeoHead } from '@/components/SeoHead';
 import { PublicIntro } from '@/components/layout/PublicIntro';
@@ -7,17 +7,32 @@ import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ProjectModal } from '@/components/projects/ProjectModal';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
 import { ProjectLinks } from '@/components/projects/ProjectLinks';
+import { useAnalyticsConsent } from '@/contexts/AnalyticsConsentContext';
 import {
   PROJECT_CATEGORIES,
   PROJECTS,
   type ProjectCategory,
   type ProjectItem,
 } from '@/data/projects';
+import { trackBusinessEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 
 export default function ProjectsPage() {
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const { consent } = useAnalyticsConsent();
+  const trackedPortfolioRef = useRef(false);
+
+  useEffect(() => {
+    if (consent !== 'granted') {
+      trackedPortfolioRef.current = false;
+      return;
+    }
+    if (trackedPortfolioRef.current) return;
+    if (trackBusinessEvent('portfolio_view', { page_path: '/projects' }, '/projects')) {
+      trackedPortfolioRef.current = true;
+    }
+  }, [consent]);
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'All') return PROJECTS;

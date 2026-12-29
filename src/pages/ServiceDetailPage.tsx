@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { SeoHead } from '@/components/SeoHead';
@@ -5,14 +6,26 @@ import { ProjectLinks } from '@/components/projects/ProjectLinks';
 import { LinkButton } from '@/components/ui/Button';
 import { ServiceIcon } from '@/components/ui/ServiceIcon';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { useAnalyticsConsent } from '@/contexts/AnalyticsConsentContext';
 import { PROJECTS } from '@/data/projects';
 import { PUBLIC_ORIGIN, servicePath } from '@/data/publicRoutes';
 import { SERVICES } from '@/data/services';
+import { trackBusinessEvent } from '@/lib/analytics';
 import NotFoundPage from './NotFoundPage';
 
 export default function ServiceDetailPage() {
   const { pathname } = useLocation();
+  const { consent } = useAnalyticsConsent();
+  const trackedServiceRef = useRef<string | null>(null);
   const service = SERVICES.find(({ slug }) => servicePath(slug) === pathname.toLowerCase().replace(/\/$/, ''));
+  useEffect(() => {
+    if (!service || consent !== 'granted') return;
+    const key = `${service.slug}:${consent}`;
+    if (trackedServiceRef.current === key) return;
+    if (trackBusinessEvent('service_view', { service_slug: service.slug, service_group: service.group }, servicePath(service.slug))) {
+      trackedServiceRef.current = key;
+    }
+  }, [service, consent]);
   if (!service) return <NotFoundPage />;
   const path = servicePath(service.slug);
   const quote = `/quote?service=${encodeURIComponent(service.quoteOptionValue)}`;

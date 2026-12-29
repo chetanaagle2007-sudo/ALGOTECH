@@ -5,6 +5,7 @@ import { MotionConfig } from 'framer-motion';
 import { Layout } from '@/components/layout/Layout';
 import { getSeoTags, SeoCollector, type SeoMetadata } from '@/components/seoMetadata';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { AnalyticsConsentProvider } from '@/contexts/AnalyticsConsentContext';
 import { publicPages, portalPaths, PUBLIC_ORIGIN } from '@/data/publicRoutes';
 import NotFoundPage from '@/pages/NotFoundPage';
 
@@ -17,11 +18,13 @@ export async function renderPublicPage(path: string) {
   const markup = renderToStaticMarkup(
     <StaticRouter location={path}>
       <MotionConfig reducedMotion="always">
+        <AnalyticsConsentProvider>
         <AuthProvider>
           <SeoCollector.Provider value={(value) => { metadata = value; }}>
             <Layout><Page /></Layout>
           </SeoCollector.Provider>
         </AuthProvider>
+        </AnalyticsConsentProvider>
       </MotionConfig>
     </StaticRouter>,
   );

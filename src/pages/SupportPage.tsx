@@ -15,6 +15,7 @@ import { PublicIntro } from '@/components/layout/PublicIntro';
 import { LinkButton } from '@/components/ui/Button';
 import { PUBLIC_ORIGIN } from '@/data/publicRoutes';
 import { SITE_CONFIG } from '@/data/site';
+import { trackBusinessEvent } from '@/lib/analytics';
 
 const SUPPORT_CHANNELS = [
   {
@@ -98,6 +99,7 @@ export default function SupportPage() {
           {SITE_CONFIG.publicEmail ? (
             <a
               href={`mailto:${SITE_CONFIG.publicEmail}`}
+              onClick={() => trackBusinessEvent('email_contact_click', { contact_location: 'support_page' }, '/support')}
               className="inline-flex min-h-[36px] items-center gap-2 font-medium text-ink transition-colors hover:text-emerald-bright"
             >
               <Mail className="h-4 w-4 text-emerald-bright" aria-hidden="true" />

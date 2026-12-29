@@ -2,6 +2,8 @@ import { useEffect, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
+import { AnalyticsConsentBanner } from '@/components/privacy/AnalyticsConsentBanner';
+import { AnalyticsRouteTracker } from '@/components/privacy/AnalyticsRouteTracker';
 
 interface LayoutProps {
   children: ReactNode;
@@ -38,6 +40,8 @@ export function Layout({ children }: LayoutProps) {
         {children}
       </main>
       <Footer />
+      <AnalyticsRouteTracker />
+      <AnalyticsConsentBanner />
     </div>
   );
 }
