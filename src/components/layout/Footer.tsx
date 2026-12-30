@@ -68,6 +68,22 @@ export function Footer() {
               ))}
               <li>
                 <Link
+                  to="/industries"
+                  className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
+                >
+                  Industries
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/insights"
+                  className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
+                >
+                  Insights
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/support"
                   className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
                 >

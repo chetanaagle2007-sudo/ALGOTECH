@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowRight, CheckCircle2, X } from 'lucide-react';
 import type { ProjectItem } from '@/data/projects';
-import { servicePath } from '@/data/publicRoutes';
+import { industryPath, servicePath } from '@/data/publicRoutes';
 import { LinkButton } from '@/components/ui/Button';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
 import { ProjectLinks } from '@/components/projects/ProjectLinks';
@@ -66,6 +66,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         </div>
 
         <p className="mt-5 text-sm leading-relaxed text-[#94A3B8] sm:text-base">{project.description}</p>
+        <p className="mt-2 font-mono text-xs text-emerald-bright">{project.status}</p>
 
         <div className="mt-6 grid gap-px border border-slate-800 bg-slate-800 sm:grid-cols-2">
           <section className="bg-[#0d1522] p-4">
@@ -75,6 +76,36 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           <section className="bg-[#0d1522] p-4">
             <h3 className="font-display font-semibold text-ink">Design approach</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-muted">{project.approach}</p>
+          </section>
+        </div>
+
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <section className="rounded-xl border border-[#1E293B] bg-[#0d1522] p-4">
+            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-ink">
+              Objectives
+            </h3>
+            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#94A3B8]">
+              {project.objectives.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-bright" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-xl border border-[#1E293B] bg-[#0d1522] p-4">
+            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-ink">
+              Development Challenges
+            </h3>
+            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#94A3B8]">
+              {project.developmentChallenges.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-bright" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
 
@@ -88,6 +119,47 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
                 <span>{highlight}</span>
               </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <section className="rounded-xl border border-[#1E293B] bg-[#0d1522] p-4">
+            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-ink">
+              Verified Testing
+            </h3>
+            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#94A3B8]">
+              {project.verifiedTesting.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#10B981]" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-xl border border-[#1E293B] bg-[#0d1522] p-4">
+            <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-ink">
+              Security Considerations
+            </h3>
+            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#94A3B8]">
+              {project.securityConsiderations.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-bright" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <div className="mt-6 rounded-xl border border-[#1E293B] bg-[#090B10] p-4">
+          <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-ink">
+            Actual Outcomes &amp; Transparency
+          </h3>
+          <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#94A3B8]">
+            {project.actualOutcomes.map((item) => (
+              <li key={item}>{item}</li>
             ))}
           </ul>
         </div>
@@ -111,6 +183,9 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#1E293B] pt-5">
           <ProjectLinks project={project} />
           <LinkButton to={servicePath(project.relatedService)} variant="outline" size="md" onClick={onClose}>Related service</LinkButton>
+          {project.relatedIndustry && (
+            <LinkButton to={industryPath(project.relatedIndustry)} variant="secondary" size="md" onClick={onClose}>Related industry</LinkButton>
+          )}
           <LinkButton to="/quote" variant="primary" size="md" onClick={onClose}>
             Build Something Similar
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -199,12 +199,12 @@ export default function SolutionsPage() {
             </p>
           </div>
           <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+            <LinkButton to="/industries" size="md" variant="outline">
+              Industry Solutions
+            </LinkButton>
             <LinkButton to="/quote" size="md" variant="primary">
               Request a Consultation
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </LinkButton>
-            <LinkButton to="/support" size="md" variant="secondary">
-              Support Hub
             </LinkButton>
           </div>
         </div>

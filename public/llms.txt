@@ -37,6 +37,22 @@ ALGOTECH Technologies designs and builds custom software, websites, web applicat
 - [Cloud & Database Solutions](https://algotech-website.pages.dev/services/cloud-database-solutions): PostgreSQL/Supabase schemas, row-level security, REST APIs, CI/CD, and environment-isolated cloud deployments.
 - [Software Maintenance & Support](https://algotech-website.pages.dev/services/software-maintenance-support): Bug resolution, performance tuning, security updates, dependency maintenance, and codebase stabilization.
 
+## Industry Solutions
+
+- [All Industry Solutions](https://algotech-website.pages.dev/industries): Five published industry software guides plus transparent roadmap sectors.
+- [Education & Training Software](https://algotech-website.pages.dev/industries/education-and-training): Student portals, notes hubs, admission CRM, and human-reviewed academic workflows (reference build: Notsopedia).
+- [Engineering & Manufacturing Software](https://algotech-website.pages.dev/industries/engineering-and-manufacturing): RFQ/revision tracking, shop-floor status dashboards, vendor portals, and static attachment triage (reference build: PDF Malware Analysis Toolkit).
+- [Retail & E-Commerce Solutions](https://algotech-website.pages.dev/industries/retail-and-ecommerce): Custom storefronts, B2B ordering portals, inventory workflows, and signed payment reconciliation patterns.
+- [Professional Services & Consultancies](https://algotech-website.pages.dev/industries/professional-services): Tenant-isolated client portals, private document vaults, versioned proposals, and milestone billing records.
+- [Corporate & Business Operations Software](https://algotech-website.pages.dev/industries/business-operations): Custom CRM, ERP, internal dashboards, approval queues, and human-in-the-loop AI automation.
+
+## Engineering Insights
+
+- [All Insights](https://algotech-website.pages.dev/insights): Practical guides on custom software, AI workflow automation, and system architecture by Chetan Aagle.
+- [How AI Can Automate Business Operations](https://algotech-website.pages.dev/insights/ai-automate-business-operations): Human-in-the-loop AI triage, document extraction, validation, and approval gates.
+- [Custom CRM vs Ready-Made CRM Software](https://algotech-website.pages.dev/insights/custom-crm-vs-ready-made-crm): Decision framework comparing SaaS CRMs and bespoke CRM systems.
+- [When Does a Business Need Custom Software?](https://algotech-website.pages.dev/insights/when-a-business-needs-custom-software): Five operational signals that justify custom business software.
+
 ## Verified Independent Engineering Projects
 
 - [Projects Portfolio](https://algotech-website.pages.dev/projects): Showcase of verified independent engineering projects (live demos and public repositories).
@@ -61,5 +77,5 @@ ALGOTECH Technologies designs and builds custom software, websites, web applicat
 
 ## Machine-Readable Discovery
 
-- [Sitemap](https://algotech-website.pages.dev/sitemap.xml): Canonical list of 22 indexable public URLs.
+- [Sitemap](https://algotech-website.pages.dev/sitemap.xml): Canonical list of 32 indexable public URLs.
 - [Robots](https://algotech-website.pages.dev/robots.txt): Crawler directives separating search/AI retrieval bots from bulk AI training crawlers.

@@ -147,6 +147,7 @@ try {
     '/admin/notifications'] : ['/', '/about', '/services', '/solutions', '/projects', '/technology', '/support', '/contact', '/quote',
     '/privacy-policy', '/terms', '/refund-policy', '/delivery-policy', '/page-not-found', '/client/login', '/client/register',
     '/client/forgot-password', '/client/reset-password', '/admin/login',
+    '/industries', '/industries/education-and-training', '/insights', '/insights/ai-automate-business-operations',
     ...SERVICES.map(({ slug }) => `/services/${slug}`)];
   const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
   const findings = [];

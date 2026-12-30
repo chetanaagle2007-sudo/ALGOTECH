@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
-import { PUBLIC_ORIGIN, portalPaths, servicePath } from '../src/data/publicRoutes.ts';
+import { PUBLIC_ORIGIN, industryPath, insightPath, portalPaths, servicePath } from '../src/data/publicRoutes.ts';
 import { SERVICES } from '../src/data/services.ts';
+import { PUBLISHED_INDUSTRIES } from '../src/data/industries.ts';
+import { PUBLISHED_ARTICLES } from '../src/data/articles.ts';
 import { PROJECTS } from '../src/data/projects.ts';
 
-const publicPaths = ['/', '/about', '/services', '/solutions', '/projects', '/technology', '/support', '/contact', '/quote',
-  '/privacy-policy', '/terms', '/refund-policy', '/delivery-policy', ...SERVICES.map(({ slug }) => servicePath(slug))];
+const publicPaths = ['/', '/about', '/services', '/solutions', '/industries', '/insights', '/projects', '/technology', '/support', '/contact', '/quote',
+  '/privacy-policy', '/terms', '/refund-policy', '/delivery-policy',
+  ...SERVICES.map(({ slug }) => servicePath(slug)),
+  ...PUBLISHED_INDUSTRIES.map(({ slug }) => industryPath(slug)),
+  ...PUBLISHED_ARTICLES.map(({ slug }) => insightPath(slug))];
 assert.deepEqual(PROJECTS.map(({ slug }) => slug), ['notsopedia', 'pdf-malware-analysis']);
 assert.ok(PROJECTS.every(({ engagementType }) => engagementType === 'Independent engineering project'));
 const app = await readFile('src/App.tsx', 'utf8');
@@ -26,12 +31,16 @@ const routesWithJsonLd = new Set([
   '/about',
   '/services',
   '/solutions',
+  '/industries',
+  '/insights',
   '/projects',
   '/technology',
   '/support',
   '/contact',
   '/quote',
   ...SERVICES.map(({ slug }) => servicePath(slug)),
+  ...PUBLISHED_INDUSTRIES.map(({ slug }) => industryPath(slug)),
+  ...PUBLISHED_ARTICLES.map(({ slug }) => insightPath(slug)),
 ]);
 const knownInternalPaths = new Set([...publicPaths, ...portalPaths]);
 const titles = new Set();
@@ -63,6 +72,18 @@ for (const service of SERVICES) {
   const detail = await load(servicePath(service.slug));
   assert.ok(detail.includes(`/quote?service=${encodeURIComponent(service.quoteOptionValue)}`));
   assert.match(detail, /"@type":"Service"/);
+  assert.match(detail, /"@type":"BreadcrumbList"/);
+}
+for (const industry of PUBLISHED_INDUSTRIES) {
+  const detail = await load(industryPath(industry.slug));
+  assert.ok(detail.includes(`industry=${encodeURIComponent(industry.slug)}`));
+  assert.match(detail, /"@type":"Service"/);
+  assert.match(detail, /"@type":"FAQPage"/);
+  assert.match(detail, /"@type":"BreadcrumbList"/);
+}
+for (const article of PUBLISHED_ARTICLES) {
+  const detail = await load(insightPath(article.slug));
+  assert.match(detail, /"@type":"Article"/);
   assert.match(detail, /"@type":"BreadcrumbList"/);
 }
 for (const route of portalPaths) {

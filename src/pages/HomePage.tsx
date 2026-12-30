@@ -422,14 +422,17 @@ export default function HomePage() {
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <LinkButton to="/solutions" variant="primary" size="md">
-                  Solutions &amp; Industries
+                  Architecture Blueprints
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </LinkButton>
-                <LinkButton to="/about" variant="secondary" size="md">
-                  About ALGOTECH
+                <LinkButton to="/industries" variant="secondary" size="md">
+                  Industry Solutions
                 </LinkButton>
-                <LinkButton to="/technology" variant="outline" size="md">
-                  Technology Stack
+                <LinkButton to="/insights" variant="outline" size="md">
+                  Insights &amp; Guides
+                </LinkButton>
+                <LinkButton to="/about" variant="outline" size="md">
+                  About ALGOTECH
                 </LinkButton>
               </div>
               <div className="mt-8 grid grid-cols-2 gap-2">
