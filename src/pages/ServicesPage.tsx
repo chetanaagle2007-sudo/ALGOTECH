@@ -96,6 +96,15 @@ export default function ServicesPage() {
               </a>
             ))}
           </nav>
+          <div className="flex flex-wrap gap-3">
+            <LinkButton to="/industries" variant="outline" size="sm">
+              Browse Industry Solutions
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </LinkButton>
+            <LinkButton to="/insights" variant="secondary" size="sm">
+              Read Engineering Insights
+            </LinkButton>
+          </div>
         </div>
       </PublicIntro>
 

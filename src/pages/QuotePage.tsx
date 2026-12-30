@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ProgressBar } from '@/components/ui/WorkspacePrimitives';
 import { PUBLIC_ORIGIN } from '@/data/publicRoutes';
+import { PUBLISHED_INDUSTRIES } from '@/data/industries';
 import { submitQuoteEnquiry, type SubmissionResult } from '@/lib/submissions';
 import { validateQuoteForm, type QuoteFormErrors, type QuoteFormValues } from '@/lib/validation';
 import { trackBusinessEvent } from '@/lib/analytics';
@@ -82,9 +83,16 @@ const PLATFORM_OPTIONS = [
 export default function QuotePage() {
   const [searchParams] = useSearchParams();
   const initialServiceParam = searchParams.get('service') || '';
-  const matchedService = SERVICE_OPTIONS.find(
-    (option) => option.toLowerCase() === initialServiceParam.toLowerCase(),
+  const initialIndustryParam = searchParams.get('industry') || '';
+  const matchedIndustry = PUBLISHED_INDUSTRIES.find(
+    (industry) => industry.slug.toLowerCase() === initialIndustryParam.toLowerCase(),
   );
+  const matchedIndustryName = matchedIndustry?.name ?? '';
+  const matchedService =
+    SERVICE_OPTIONS.find((option) => option.toLowerCase() === initialServiceParam.toLowerCase()) ??
+    (matchedIndustry
+      ? SERVICE_OPTIONS.find((option) => option.toLowerCase() === matchedIndustry.quoteServiceParam.toLowerCase())
+      : undefined);
 
   const [values, setValues] = useState<QuoteFormValues>({
     fullName: '',
@@ -127,14 +135,13 @@ export default function QuotePage() {
     );
   };
 
-  const composedAdditionalRequirements = useMemo(() => {
-    const parts: string[] = [];
-    if (phoneOrMethod.trim()) parts.push(`Preferred Contact / Phone: ${phoneOrMethod.trim()}`);
-    if (preferredPlatforms.length > 0) parts.push(`Preferred Platforms: ${preferredPlatforms.join(', ')}`);
-    if (businessProblem.trim()) parts.push(`Business Problem: ${businessProblem.trim()}`);
-    if (values.additionalRequirements.trim()) parts.push(`Additional Notes: ${values.additionalRequirements.trim()}`);
-    return parts.join('\n');
-  }, [phoneOrMethod, preferredPlatforms, businessProblem, values.additionalRequirements]);
+  const composedAdditionalRequirements = [
+    matchedIndustryName ? `Industry Focus: ${matchedIndustryName}` : '',
+    phoneOrMethod.trim() ? `Preferred Contact / Phone: ${phoneOrMethod.trim()}` : '',
+    preferredPlatforms.length > 0 ? `Preferred Platforms: ${preferredPlatforms.join(', ')}` : '',
+    businessProblem.trim() ? `Business Problem: ${businessProblem.trim()}` : '',
+    values.additionalRequirements.trim() ? `Additional Notes: ${values.additionalRequirements.trim()}` : '',
+  ].filter(Boolean).join('\n');
 
   useEffect(() => {
     loadedAtRef.current = Date.now();
@@ -280,6 +287,15 @@ export default function QuotePage() {
                       onChange={(e) => handleChange('websiteHp', e.target.value)}
                     />
                   </div>
+
+                  {matchedIndustry && (
+                    <div className="rounded-xl border border-emerald/35 bg-emerald/10 px-4 py-3 text-xs leading-relaxed text-ink">
+                      <span className="font-mono font-semibold uppercase tracking-wider text-emerald-bright">
+                        Industry context prefilled:
+                      </span>{' '}
+                      {matchedIndustry.name}
+                    </div>
+                  )}
 
                   {/* Section 1: Personal Information */}
                   <section aria-labelledby="quote-contact-heading">

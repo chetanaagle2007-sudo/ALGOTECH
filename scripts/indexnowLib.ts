@@ -93,6 +93,8 @@ const PAGE_FILE_TO_PATHS: Readonly<Record<string, readonly string[]>> = {
   'src/pages/ServicesPage.tsx': ['/services'],
   'src/pages/SolutionsPage.tsx': ['/solutions'],
   'src/data/solutions.ts': ['/solutions'],
+  'src/pages/IndustriesPage.tsx': ['/industries'],
+  'src/pages/InsightsPage.tsx': ['/insights'],
   'src/pages/ProjectsPage.tsx': ['/', '/projects'],
   'src/data/projects.ts': ['/', '/projects'],
   'src/pages/TechnologyPage.tsx': ['/technology'],
@@ -270,6 +272,22 @@ export function mapChangedFilesToPublicUrls(
       addPath('/quote');
       for (const url of canonicalUrls) {
         if (new URL(url).pathname.startsWith('/services/')) selected.add(url);
+      }
+      continue;
+    }
+
+    if (file === 'src/pages/IndustryDetailPage.tsx' || file === 'src/data/industries.ts') {
+      addPath('/industries');
+      for (const url of canonicalUrls) {
+        if (new URL(url).pathname.startsWith('/industries/')) selected.add(url);
+      }
+      continue;
+    }
+
+    if (file === 'src/pages/ArticleDetailPage.tsx' || file === 'src/data/articles.ts') {
+      addPath('/insights');
+      for (const url of canonicalUrls) {
+        if (new URL(url).pathname.startsWith('/insights/')) selected.add(url);
       }
       continue;
     }

@@ -1,15 +1,24 @@
 import { SERVICES } from './services.ts';
+import { PUBLISHED_INDUSTRIES } from './industries.ts';
+import { PUBLISHED_ARTICLES } from './articles.ts';
 
 export const PUBLIC_ORIGIN = 'https://algotech-website.pages.dev';
 
 export const servicePath = (slug: string) => `/services/${slug}`;
+export const industryPath = (slug: string) => `/industries/${slug}`;
+export const insightPath = (slug: string) => `/insights/${slug}`;
+
 const loadService = () => import('@/pages/ServiceDetailPage');
+const loadIndustry = () => import('@/pages/IndustryDetailPage');
+const loadArticle = () => import('@/pages/ArticleDetailPage');
 
 export const publicPages: Record<string, () => Promise<{ default: React.ComponentType }>> = {
   '/': () => import('@/pages/HomePage'),
   '/about': () => import('@/pages/AboutPage'),
   '/services': () => import('@/pages/ServicesPage'),
   '/solutions': () => import('@/pages/SolutionsPage'),
+  '/industries': () => import('@/pages/IndustriesPage'),
+  '/insights': () => import('@/pages/InsightsPage'),
   '/projects': () => import('@/pages/ProjectsPage'),
   '/technology': () => import('@/pages/TechnologyPage'),
   '/support': () => import('@/pages/SupportPage'),
@@ -20,6 +29,8 @@ export const publicPages: Record<string, () => Promise<{ default: React.Componen
   '/refund-policy': () => import('@/pages/RefundPolicyPage'),
   '/delivery-policy': () => import('@/pages/DeliveryPolicyPage'),
   ...Object.fromEntries(SERVICES.map(({ slug }) => [servicePath(slug), loadService])),
+  ...Object.fromEntries(PUBLISHED_INDUSTRIES.map(({ slug }) => [industryPath(slug), loadIndustry])),
+  ...Object.fromEntries(PUBLISHED_ARTICLES.map(({ slug }) => [insightPath(slug), loadArticle])),
 };
 
 export const portalPaths = [

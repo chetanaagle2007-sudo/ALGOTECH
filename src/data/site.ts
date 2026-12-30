@@ -6,9 +6,9 @@ export interface NavItem {
 export const SITE_CONFIG = {
   brandName: 'ALGOTECH',
   businessName: 'ALGOTECH Technologies',
-  tagline: 'Turning Ideas Into Intelligent Software.',
+  tagline: 'Engineering Intelligent Software for Real-World Business Challenges.',
   positioning:
-    'ALGOTECH is an independent software development agency based in Pune, Maharashtra, India.',
+    'ALGOTECH Technologies is an independent, founder-led software engineering business in Pune, Maharashtra, India, building custom software, AI automation, web, mobile, desktop, cloud, and business management systems around real operational requirements.',
   mission:
     'To transform ideas into reliable digital products through thoughtful engineering and innovative technology.',
   vision:

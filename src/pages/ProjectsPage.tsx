@@ -103,6 +103,18 @@ export default function ProjectsPage() {
 
       <section className="bg-obsidian">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <div className="mb-8 rounded-2xl border border-line bg-panel/70 p-4 text-xs leading-relaxed text-slate-muted sm:p-5">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-bright">
+              Portfolio Classification Standard
+            </p>
+            <p className="mt-1.5">
+              Every project is labeled honestly as <span className="text-ink">Independent engineering project</span>,{' '}
+              <span className="text-ink">Demonstration project</span>, <span className="text-ink">Client project</span>,{' '}
+              <span className="text-ink">Commercially released product</span>, or{' '}
+              <span className="text-ink">Under development</span>. Private or unauthorized client work is never disclosed publicly without written permission.
+            </p>
+          </div>
+
           <div className="grid grid-cols-1 gap-8">
             {filteredProjects.map((project) => (
               <SurfaceCard key={project.id} interactive className={cn('grid gap-5 lg:gap-8',
@@ -178,10 +190,15 @@ export default function ProjectsPage() {
                 </p>
               </div>
             </div>
-            <LinkButton to="/quote" variant="primary" size="md" className="shrink-0">
-              Start Your Project
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </LinkButton>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <LinkButton to="/industries" variant="outline" size="md">
+                Industry Solutions
+              </LinkButton>
+              <LinkButton to="/quote" variant="primary" size="md">
+                Start Your Project
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </LinkButton>
+            </div>
           </SurfaceCard>
         </div>
       </section>
