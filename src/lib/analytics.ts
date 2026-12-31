@@ -393,6 +393,8 @@ export function activateAnalyticsIfEligible(
     }
 
     if (!gaConfigured) {
+      // Must be set before gtag('js', ...) so gtag.js does not emit an automatic za208 initial page_view.
+      gtag('set', { send_page_view: false });
       gtag('js', new Date());
       gtag('config', GA4_MEASUREMENT_ID, {
         send_page_view: false,
