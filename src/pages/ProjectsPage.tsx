@@ -190,7 +190,7 @@ export default function ProjectsPage() {
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
+            <div className="flex min-w-0 flex-wrap gap-3">
               <LinkButton to="/products" variant="secondary" size="md">
                 Products &amp; Licensing
               </LinkButton>

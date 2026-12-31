@@ -270,6 +270,7 @@ export const PUBLISHED_PRODUCTS: readonly ProductItem[] = [
     screenshots: [
       {
         src: '/images/projects/notsopedia/notsopedia-desktop.webp',
+        src720: '/images/projects/notsopedia/notsopedia-desktop-720.webp',
         width: 1440,
         height: 1000,
         alt: 'Notsopedia study hub with subject filters and study tools',
@@ -284,6 +285,7 @@ export const PUBLISHED_PRODUCTS: readonly ProductItem[] = [
       },
       {
         src: '/images/projects/notsopedia/notsopedia-workspace.webp',
+        src720: '/images/projects/notsopedia/notsopedia-workspace-720.webp',
         width: 1440,
         height: 1000,
         alt: 'Notsopedia AI Workspace guest view with an empty conversation',
@@ -373,6 +375,7 @@ export const PUBLISHED_PRODUCTS: readonly ProductItem[] = [
     screenshots: [
       {
         src: '/images/projects/pdf-malware-analysis/pdf-malware-analysis-synthetic-result.webp',
+        src720: '/images/projects/pdf-malware-analysis/pdf-malware-analysis-synthetic-result-720.webp',
         width: 1440,
         height: 800,
         alt: 'Live PDF analysis results for a blank synthetic file, with findings tabs',
@@ -380,6 +383,7 @@ export const PUBLISHED_PRODUCTS: readonly ProductItem[] = [
       },
       {
         src: '/images/projects/pdf-malware-analysis/pdf-malware-analysis-desktop.webp',
+        src720: '/images/projects/pdf-malware-analysis/pdf-malware-analysis-desktop-720.webp',
         width: 1440,
         height: 670,
         alt: 'Streamlit toolkit upload screen on a desktop',

@@ -1,14 +1,23 @@
-import { lazy, Suspense } from 'react';
-import { MotionConfig } from 'framer-motion';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { AuthGuard, WorkspaceLanding } from '@/components/portal/AuthGuard';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { AnalyticsConsentProvider } from '@/contexts/AnalyticsConsentContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
-import { publicPages } from '@/data/publicRoutes';
+import { preloadedPublicPages, publicPages } from '@/data/publicRoutes';
 
-const publicRoutes = Object.entries(publicPages).map(([path, load]) => ({ path, Page: lazy(load) }));
+const lazyPublicPages = new Map<string, ComponentType>();
+function getPublicPage(path: string, load: () => Promise<{ default: ComponentType }>): ComponentType {
+  const preloaded = preloadedPublicPages.get(path);
+  if (preloaded) return preloaded;
+  let component = lazyPublicPages.get(path);
+  if (!component) {
+    component = lazy(load);
+    lazyPublicPages.set(path, component);
+  }
+  return component;
+}
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
 const ClientLoginPage = lazy(() =>
@@ -55,16 +64,22 @@ function RouteFallback() {
 }
 
 export default function App() {
+  useEffect(() => {
+    document.getElementById('root')?.removeAttribute('data-static-page');
+  }, []);
+
   return (
-    <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <AnalyticsConsentProvider>
+    <ThemeProvider>
+      <AnalyticsConsentProvider>
         <AuthProvider>
-        <BrowserRouter>
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
-              {/* Public Website Routes */}
-              {publicRoutes.map(({ path, Page }) => <Route key={path} path={path} element={<Layout><Page /></Layout>} />)}
+          <BrowserRouter>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                {/* Public Website Routes */}
+                {Object.entries(publicPages).map(([path, load]) => {
+                  const Page = getPublicPage(path, load);
+                  return <Route key={path} path={path} element={<Layout><Page /></Layout>} />;
+                })}
 
               {/* Auth Routes */}
               <Route path="/client/login" element={<ClientLoginPage />} />
@@ -102,8 +117,7 @@ export default function App() {
           </Suspense>
         </BrowserRouter>
         </AuthProvider>
-        </AnalyticsConsentProvider>
-      </ThemeProvider>
-    </MotionConfig>
+      </AnalyticsConsentProvider>
+    </ThemeProvider>
   );
 }
