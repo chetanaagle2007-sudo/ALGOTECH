@@ -53,7 +53,7 @@ export function Navbar() {
                 end={item.to === '/'}
                 className={({ isActive }) =>
                   cn(
-                    'inline-flex min-h-[38px] items-center rounded-xl px-3.5 py-1.5 text-[13.5px] font-medium transition-all duration-150',
+                    'inline-flex min-h-[38px] items-center whitespace-nowrap rounded-xl px-3 py-1.5 text-[13px] font-medium transition-all duration-150',
                     isActive
                       ? 'bg-emerald/14 text-emerald-bright ring-1 ring-emerald/25'
                       : 'text-slate-muted hover:bg-navy/85 hover:text-ink',

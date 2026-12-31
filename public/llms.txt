@@ -37,6 +37,17 @@ ALGOTECH Technologies designs and builds custom software, websites, web applicat
 - [Cloud & Database Solutions](https://algotech-website.pages.dev/services/cloud-database-solutions): PostgreSQL/Supabase schemas, row-level security, REST APIs, CI/CD, and environment-isolated cloud deployments.
 - [Software Maintenance & Support](https://algotech-website.pages.dev/services/software-maintenance-support): Bug resolution, performance tuning, security updates, dependency maintenance, and codebase stabilization.
 
+## Products & Licensing
+
+- [Product Hub](https://algotech-website.pages.dev/products): Buyer requirements, prerequisites, exclusions, and licensing status across ALGOTECH packages and demos. Direct self-serve checkout is currently disabled pending final owner-approved license terms and gateway verification.
+- [ALGOTECH AI Business Management Software](https://algotech-website.pages.dev/products/ai-business-management-software): Early-stage, pre-revenue separated commercial source-code edition (React, TypeScript, FastAPI, Python, PostgreSQL 17 + pgvector, Tauri v2 source). Native desktop binaries, AI credentials, hosting, maintenance, private client data, and LoRA weights excluded. Enquiry only.
+- [Notsopedia](https://algotech-website.pages.dev/products/notsopedia): Live public education study workspace demonstration (https://notsopedia.vercel.app/). Custom institute adaptation or licensing enquiry only.
+- [PDF Malware Analysis Toolkit](https://algotech-website.pages.dev/products/pdf-malware-analysis-toolkit): Live open-source static-analysis PDF triage demonstration (Python 3, pikepdf, Streamlit). Heuristic triage only; custom workflow adaptation enquiry.
+
+## International Partnerships
+
+- [Agency Partnerships & Delivery Offers](https://algotech-website.pages.dev/partners): Workflow automation discovery, custom internal software/MVPs, source-code licensing reviews, and founder-led subcontractor technical delivery for international agencies and studios. Quotes use INR, USD, EUR, or GBP as estimate preferences only.
+
 ## Industry Solutions
 
 - [All Industry Solutions](https://algotech-website.pages.dev/industries): Five published industry software guides plus transparent roadmap sectors.
@@ -77,5 +88,5 @@ ALGOTECH Technologies designs and builds custom software, websites, web applicat
 
 ## Machine-Readable Discovery
 
-- [Sitemap](https://algotech-website.pages.dev/sitemap.xml): Canonical list of 32 indexable public URLs.
+- [Sitemap](https://algotech-website.pages.dev/sitemap.xml): Canonical list of 37 indexable public URLs.
 - [Robots](https://algotech-website.pages.dev/robots.txt): Crawler directives separating search/AI retrieval bots from bulk AI training crawlers.

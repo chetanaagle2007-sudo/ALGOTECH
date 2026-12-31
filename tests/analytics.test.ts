@@ -130,7 +130,7 @@ test('allows only the canonical production hostname', () => {
   assert.equal(preview.scripts.size, 0);
 });
 
-test('allows only the 22 canonical public routes and blocks private/auth/payment/404 routes', () => {
+test('allows only the 37 canonical public routes and blocks private/auth/payment/404 routes', () => {
   const allowed = [
     '/',
     '/about',
@@ -138,6 +138,15 @@ test('allows only the 22 canonical public routes and blocks private/auth/payment
     '/services/website-development',
     '/services/ai-automation',
     '/solutions',
+    '/products',
+    '/products/ai-business-management-software',
+    '/products/notsopedia',
+    '/products/pdf-malware-analysis-toolkit',
+    '/partners',
+    '/industries',
+    '/industries/education-and-training',
+    '/insights',
+    '/insights/ai-automate-business-operations',
     '/projects',
     '/technology',
     '/support',
@@ -348,4 +357,59 @@ test('tracks generate_lead safely and stays non-blocking when gtag throws', () =
     throw new Error('simulated ad-blocker failure');
   };
   assert.equal(trackBusinessEvent('contact_start', { form_type: 'contact' }, '/contact', runtime), false);
+});
+
+test('tracks product_view and product_inquiry with bounded non-PII parameters', () => {
+  const { runtime } = createMockRuntime({ pathname: '/products/ai-business-management-software' });
+  writeStoredConsent('granted', runtime);
+
+  assert.equal(
+    trackBusinessEvent(
+      'product_view',
+      {
+        product_slug: 'ai-business-management-software',
+        product_stage: 'pre_revenue',
+        email: 'blocked@example.com',
+        raw_query: '?product=secret',
+      },
+      '/products/ai-business-management-software',
+      runtime,
+    ),
+    true,
+  );
+  assert.equal(
+    trackBusinessEvent(
+      'product_inquiry',
+      {
+        product_slug: 'ai-business-management-software',
+        product_stage: 'pre_revenue',
+        cta_source: 'hero_primary',
+        buyerName: 'Must Drop',
+      },
+      '/products/ai-business-management-software',
+      runtime,
+    ),
+    true,
+  );
+
+  const events = getCommands(runtime).filter((cmd) => cmd[0] === 'event');
+  assert.deepEqual(events[0], [
+    'event',
+    'product_view',
+    {
+      page_path: '/products/ai-business-management-software',
+      product_slug: 'ai-business-management-software',
+      product_stage: 'pre_revenue',
+    },
+  ]);
+  assert.deepEqual(events[1], [
+    'event',
+    'product_inquiry',
+    {
+      page_path: '/products/ai-business-management-software',
+      product_slug: 'ai-business-management-software',
+      product_stage: 'pre_revenue',
+      cta_source: 'hero_primary',
+    },
+  ]);
 });

@@ -40,6 +40,7 @@ export const SITE_CONFIG = {
     { label: 'About', to: '/about' },
     { label: 'Services', to: '/services' },
     { label: 'Solutions', to: '/solutions' },
+    { label: 'Products', to: '/products' },
     { label: 'Projects', to: '/projects' },
     { label: 'Technology', to: '/technology' },
     { label: 'Contact', to: '/contact' },
