@@ -15,7 +15,7 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[c]);
 
-function createHtml(shell, markup, seo) {
+function createHtml(shell, markup, seo, hydratable = false) {
   const dynamicKeys = new Set(seo.tags.map(({ key }) => key));
   const cleanShell = shell.replace(/<title>[^<]*<\/title>/i, '').replace(/<meta\b[^>]*>/gi, (tag) => {
     const name = /(?:name|property)="([^"]+)"/i.exec(tag)?.[1];
@@ -26,13 +26,14 @@ function createHtml(shell, markup, seo) {
   if (seo.structuredData) {
     tags.push(`<script id="algotech-route-jsonld" type="application/ld+json">${JSON.stringify(seo.structuredData).replace(/</g, '\\u003c')}</script>`);
   }
-  // Forms are inert in static HTML. Live React forms replace them when JS starts.
+  // Forms are inert in static HTML. Live React removes inert before hydrating or replaces them.
   // A pre-hydration submission must never put an enquiry into the URL.
   const safeMarkup = markup.replace(/<form(?=\s|>)/g, '<form inert');
   return cleanShell.replace('</head>', `<title>${escape(seo.title)}</title>\n${tags.join('\n')}\n</head>`)
     .replace('<div id="root"></div>', () => {
-      const content = safeMarkup ? `<div data-static-page style="display:contents">${safeMarkup}</div>` : '';
-      return `<div id="root">${content}</div>`;
+      if (!safeMarkup) return '<div id="root"></div>';
+      if (hydratable) return `<div id="root" data-static-page>${safeMarkup}</div>`;
+      return `<div id="root"><div data-static-page style="display:contents">${safeMarkup}</div></div>`;
     });
 }
 
@@ -58,7 +59,7 @@ try {
   for (const route of [...renderer.paths, '/404']) {
     const { markup, seo } = await renderer.renderPublicPage(route);
     assert.match(markup, /<h1\b/);
-    await emit(route, createHtml(shell, markup, seo));
+    await emit(route, createHtml(shell, markup, seo, route !== '/404'));
   }
   const AUTH_ENTRY_SHELLS = {
     '/client/login': {

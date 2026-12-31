@@ -10,7 +10,7 @@ import type { Session } from '@supabase/supabase-js';
 import { SITE_CONFIG } from '@/data/site';
 import { fetchGoogleOAuthEnabled, setAuthIntent } from '@/lib/authHelpers';
 import { apiFetch } from '@/lib/platformApi';
-import { getSupabaseClient, isSupabaseBrowserConfigured } from '@/lib/supabaseClient';
+import { isSupabaseBrowserConfigured, loadSupabaseClient } from '@/lib/supabaseClient';
 
 import { AuthContext, type AuthContextValue, type PortalRole, type UserProfile } from './useAuth';
 
@@ -66,49 +66,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [configured]);
 
   useEffect(() => {
-    const client = getSupabaseClient();
-    if (!client) {
+    if (!configured) {
       return;
     }
 
+    let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const { data: listener } = client.auth.onAuthStateChange((event, nextSession) => {
-      clearTimeout(timer);
-      if (event === 'PASSWORD_RECOVERY') {
-        setRecoverySessionActive(true);
-      } else if (event === 'SIGNED_OUT') {
-        setRecoverySessionActive(false);
-      }
-      const changedAccount = sessionRef.current?.user.id !== nextSession?.user.id;
-      sessionRef.current = nextSession;
-      setSession(nextSession);
-      if (changedAccount || !nextSession) {
-        setProfile(null);
-        setRole(null);
-        setUnreadNotifications(0);
-      }
-      if (!nextSession) {
-        setLoading(false);
+    let unsubscribe: (() => void) | undefined;
+
+    void loadSupabaseClient().then((client) => {
+      if (cancelled || !client) {
+        if (!cancelled) setLoading(false);
         return;
       }
-      if (changedAccount) setLoading(true);
-      // Supabase invokes auth listeners under a lock. Fetch after the callback returns.
-      timer = setTimeout(() => {
-        void Promise.all([refreshProfile(), refreshNotificationsCount()]).finally(() => {
-          if (sessionRef.current === nextSession) setLoading(false);
-        });
-      }, 0);
+
+      const { data: listener } = client.auth.onAuthStateChange((event, nextSession) => {
+        clearTimeout(timer);
+        if (event === 'PASSWORD_RECOVERY') {
+          setRecoverySessionActive(true);
+        } else if (event === 'SIGNED_OUT') {
+          setRecoverySessionActive(false);
+        }
+        const changedAccount = sessionRef.current?.user.id !== nextSession?.user.id;
+        sessionRef.current = nextSession;
+        setSession(nextSession);
+        if (changedAccount || !nextSession) {
+          setProfile(null);
+          setRole(null);
+          setUnreadNotifications(0);
+        }
+        if (!nextSession) {
+          setLoading(false);
+          return;
+        }
+        if (changedAccount) setLoading(true);
+        // Supabase invokes auth listeners under a lock. Fetch after the callback returns.
+        timer = setTimeout(() => {
+          void Promise.all([refreshProfile(), refreshNotificationsCount()]).finally(() => {
+            if (sessionRef.current === nextSession) setLoading(false);
+          });
+        }, 0);
+      });
+
+      unsubscribe = () => listener.subscription.unsubscribe();
     });
 
     return () => {
+      cancelled = true;
       clearTimeout(timer);
       sessionRef.current = null;
-      listener.subscription.unsubscribe();
+      unsubscribe?.();
     };
-  }, [refreshNotificationsCount, refreshProfile]);
+  }, [configured, refreshNotificationsCount, refreshProfile]);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    const client = getSupabaseClient();
+    const client = await loadSupabaseClient();
     if (!client) {
       return { error: 'Supabase authentication is not configured yet in this environment.' };
     }
@@ -124,7 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithGoogle = useCallback(async (intent: 'client' | 'admin' = 'client') => {
-    const client = getSupabaseClient();
+    const client = await loadSupabaseClient();
     if (!client) {
       return { error: 'Authentication is not configured in this environment.' };
     }
@@ -155,7 +167,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = useCallback(
     async (params: { email: string; password: string; fullName: string; companyName?: string }) => {
-      const client = getSupabaseClient();
+      const client = await loadSupabaseClient();
       if (!client) {
         return {
           error: 'Supabase authentication is not configured yet in this environment.',
@@ -187,7 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    const client = getSupabaseClient();
+    const client = await loadSupabaseClient();
     if (client) {
       await client.auth.signOut();
     }
@@ -200,7 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const requestPasswordReset = useCallback(async (email: string) => {
-    const client = getSupabaseClient();
+    const client = await loadSupabaseClient();
     if (!client) {
       return { error: 'Supabase authentication is not configured yet in this environment.' };
     }
@@ -227,7 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updatePassword = useCallback(async (newPassword: string, currentPassword?: string) => {
-    const client = getSupabaseClient();
+    const client = await loadSupabaseClient();
     if (!client) {
       return { error: 'Supabase authentication is not configured yet.' };
     }

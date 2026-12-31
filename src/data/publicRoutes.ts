@@ -1,7 +1,5 @@
-import { SERVICES } from './services.ts';
-import { PUBLISHED_INDUSTRIES } from './industries.ts';
-import { PUBLISHED_ARTICLES } from './articles.ts';
-import { PUBLISHED_PRODUCTS } from './products.ts';
+import type { ComponentType } from 'react';
+import { ARTICLE_SLUGS, INDUSTRY_SLUGS, PRODUCT_SLUGS, SERVICE_SLUGS } from './routeSlugs.ts';
 
 export const PUBLIC_ORIGIN = 'https://algotech-website.pages.dev';
 
@@ -15,7 +13,7 @@ const loadIndustry = () => import('@/pages/IndustryDetailPage');
 const loadArticle = () => import('@/pages/ArticleDetailPage');
 const loadProduct = () => import('@/pages/ProductDetailPage');
 
-export const publicPages: Record<string, () => Promise<{ default: React.ComponentType }>> = {
+export const publicPages: Record<string, () => Promise<{ default: ComponentType }>> = {
   '/': () => import('@/pages/HomePage'),
   '/about': () => import('@/pages/AboutPage'),
   '/services': () => import('@/pages/ServicesPage'),
@@ -33,11 +31,21 @@ export const publicPages: Record<string, () => Promise<{ default: React.Componen
   '/terms': () => import('@/pages/TermsPage'),
   '/refund-policy': () => import('@/pages/RefundPolicyPage'),
   '/delivery-policy': () => import('@/pages/DeliveryPolicyPage'),
-  ...Object.fromEntries(SERVICES.map(({ slug }) => [servicePath(slug), loadService])),
-  ...Object.fromEntries(PUBLISHED_PRODUCTS.map(({ slug }) => [productPath(slug), loadProduct])),
-  ...Object.fromEntries(PUBLISHED_INDUSTRIES.map(({ slug }) => [industryPath(slug), loadIndustry])),
-  ...Object.fromEntries(PUBLISHED_ARTICLES.map(({ slug }) => [insightPath(slug), loadArticle])),
+  ...Object.fromEntries(SERVICE_SLUGS.map((slug) => [servicePath(slug), loadService])),
+  ...Object.fromEntries(PRODUCT_SLUGS.map((slug) => [productPath(slug), loadProduct])),
+  ...Object.fromEntries(INDUSTRY_SLUGS.map((slug) => [industryPath(slug), loadIndustry])),
+  ...Object.fromEntries(ARTICLE_SLUGS.map((slug) => [insightPath(slug), loadArticle])),
 };
+
+export const preloadedPublicPages = new Map<string, ComponentType>();
+
+export async function preloadPublicRoute(pathname: string): Promise<void> {
+  const normalized = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  const loader = publicPages[normalized];
+  if (!loader || preloadedPublicPages.has(normalized)) return;
+  const mod = await loader();
+  preloadedPublicPages.set(normalized, mod.default);
+}
 
 export const portalPaths = [
   '/workspace', '/client/login', '/client/register', '/client/forgot-password', '/client/reset-password',

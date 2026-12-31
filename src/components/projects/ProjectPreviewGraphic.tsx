@@ -3,8 +3,17 @@ import type { ProjectItem, ProjectScreenshot } from '@/data/projects';
 function Screenshot({ image }: { image: ProjectScreenshot }) {
   return (
     <figure className="overflow-hidden rounded-lg border border-line bg-obsidian">
-      <img src={image.src} alt={image.alt} width={image.width} height={image.height}
-        loading="lazy" decoding="async" className="mx-auto block h-auto max-h-[35rem] w-full object-contain" />
+      <img
+        src={image.src}
+        srcSet={image.src720 ? `${image.src720} 720w, ${image.src} ${image.width}w` : undefined}
+        sizes={image.src720 ? '(max-width: 1024px) calc(100vw - 3.5rem), 680px' : undefined}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        loading="lazy"
+        decoding="async"
+        className="mx-auto block h-auto max-h-[35rem] w-full object-contain"
+      />
       <figcaption className="border-t border-line px-3 py-2 text-xs text-slate-muted">{image.caption}</figcaption>
     </figure>
   );

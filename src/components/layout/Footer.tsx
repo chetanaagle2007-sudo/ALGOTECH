@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, Mail, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { SERVICES } from '@/data/services';
+import { FOOTER_CAPABILITY_LINKS } from '@/data/routeSlugs';
 import { servicePath } from '@/data/publicRoutes';
 import { SITE_CONFIG } from '@/data/site';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -122,7 +122,7 @@ export function Footer() {
               Capabilities
             </h2>
             <ul className="mt-3 space-y-1 text-sm">
-              {SERVICES.slice(0, 6).map((service) => (
+              {FOOTER_CAPABILITY_LINKS.map((service) => (
                 <li key={service.id}>
                   <Link
                     to={servicePath(service.slug)}

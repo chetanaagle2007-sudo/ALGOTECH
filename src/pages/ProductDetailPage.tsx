@@ -173,10 +173,13 @@ export default function ProductDetailPage() {
                 <figure key={shot.src} className="overflow-hidden rounded-2xl border border-line bg-panel">
                   <img
                     src={shot.src}
+                    srcSet={shot.src720 ? `${shot.src720} 720w, ${shot.src} ${shot.width}w` : undefined}
+                    sizes={shot.src720 ? '(max-width: 768px) calc(100vw - 2.5rem), 400px' : undefined}
                     alt={shot.alt}
                     width={shot.width}
                     height={shot.height}
                     loading="lazy"
+                    decoding="async"
                     className="h-52 w-full bg-canvas object-cover object-top"
                   />
                   <figcaption className="border-t border-line px-3.5 py-2.5 text-xs text-slate-muted">

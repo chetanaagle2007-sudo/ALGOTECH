@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { triggerCsvDownload } from '@/lib/csvExport';
 import { apiFetch } from '@/lib/platformApi';
-import { getSupabaseClient } from '@/lib/supabaseClient';
+import { loadSupabaseClient } from '@/lib/supabaseClient';
 import { cn } from '@/lib/utils';
 
 export default function AdminSettingsPage() {
@@ -138,7 +138,7 @@ export default function AdminSettingsPage() {
   };
 
   const handleEnrollMfa = async () => {
-    const client = getSupabaseClient();
+    const client = await loadSupabaseClient();
     if (!client) return;
     const { data, error } = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'ALGOTECH Admin TOTP' });
     if (error || !data) {
@@ -151,7 +151,7 @@ export default function AdminSettingsPage() {
 
   const handleVerifyMfa = async (e: FormEvent) => {
     e.preventDefault();
-    const client = getSupabaseClient();
+    const client = await loadSupabaseClient();
     if (!client || !mfaFactorId) return;
     const challenge = await client.auth.mfa.challenge({ factorId: mfaFactorId });
     if (challenge.error || !challenge.data) {
