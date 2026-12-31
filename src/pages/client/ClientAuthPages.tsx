@@ -27,7 +27,7 @@ import {
   resolveSafeAuthRedirect,
   validatePasswordPolicy,
 } from '@/lib/authHelpers';
-import { getSupabaseClient } from '@/lib/supabaseClient';
+import { loadSupabaseClient } from '@/lib/supabaseClient';
 import { cn } from '@/lib/utils';
 
 function GoogleMark() {
@@ -626,10 +626,10 @@ export function ResetPasswordPage() {
     const tokenHash = params.get('token_hash');
     const type = params.get('type');
     if (!tokenHash || type !== 'recovery') return;
-    const client = getSupabaseClient();
-    if (!client) return;
     let active = true;
-    void client.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' }).then(({ error: verifyErr }) => {
+    void loadSupabaseClient().then(async (client) => {
+      if (!active || !client) return;
+      const { error: verifyErr } = await client.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' });
       if (!active) return;
       if (verifyErr) {
         setOtpError('That verification or recovery link has expired or was already used. Request a new link to continue.');

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   ArrowRight,
   Compass,
@@ -16,8 +16,10 @@ import { Reveal } from '@/components/ui/Reveal';
 import { ServiceIcon } from '@/components/ui/ServiceIcon';
 import { ArchitectureShowcase } from '@/components/visuals/ArchitectureShowcase';
 import { ProjectLinks } from '@/components/projects/ProjectLinks';
-import { ProjectModal } from '@/components/projects/ProjectModal';
 import { ProjectPreviewGraphic } from '@/components/projects/ProjectPreviewGraphic';
+const ProjectModal = lazy(() =>
+  import('@/components/projects/ProjectModal').then((m) => ({ default: m.ProjectModal })),
+);
 import { PROJECTS, type ProjectItem } from '@/data/projects';
 import { PUBLIC_ORIGIN, servicePath } from '@/data/publicRoutes';
 import { SERVICES } from '@/data/services';
@@ -539,7 +541,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      {selectedProject && (
+        <Suspense fallback={null}>
+          <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+        </Suspense>
+      )}
     </>
   );
 }

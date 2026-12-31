@@ -125,6 +125,11 @@ for (const project of PROJECTS) {
     const asset = await readFile(`dist${screenshot.src}`);
     assert.equal(asset.subarray(8, 12).toString(), 'WEBP');
     assert.ok(asset.length > 0 && asset.length < 150_000, `Image budget exceeded for ${screenshot.src}`);
+    if (screenshot.src720) {
+      const small = await readFile(`dist${screenshot.src720}`);
+      assert.equal(small.subarray(8, 12).toString(), 'WEBP');
+      assert.ok(small.length > 0 && small.length < asset.length, `720w variant must be smaller than original for ${screenshot.src720}`);
+    }
   }
 }
 assert.doesNotMatch(home + projectsPage, /\bRDBMS\b|revision workspace/i);

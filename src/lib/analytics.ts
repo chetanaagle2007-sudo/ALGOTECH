@@ -1,7 +1,4 @@
-import { SERVICES } from '../data/services.ts';
-import { PUBLISHED_INDUSTRIES } from '../data/industries.ts';
-import { PUBLISHED_ARTICLES } from '../data/articles.ts';
-import { PUBLISHED_PRODUCTS } from '../data/products.ts';
+import { ARTICLE_SLUGS, INDUSTRY_SLUGS, PRODUCT_SLUGS, SERVICE_SLUGS } from '../data/routeSlugs.ts';
 
 export const GA4_MEASUREMENT_ID = 'G-Y5QQELNQ26';
 export const CANONICAL_ANALYTICS_HOST = 'algotech-website.pages.dev';
@@ -89,10 +86,10 @@ const ELIGIBLE_STATIC_PATHS = [
 
 export const ELIGIBLE_PUBLIC_ANALYTICS_PATHS: ReadonlySet<string> = new Set<string>([
   ...ELIGIBLE_STATIC_PATHS,
-  ...SERVICES.map(({ slug }) => `/services/${slug}`),
-  ...PUBLISHED_PRODUCTS.map(({ slug }) => `/products/${slug}`),
-  ...PUBLISHED_INDUSTRIES.map(({ slug }) => `/industries/${slug}`),
-  ...PUBLISHED_ARTICLES.map(({ slug }) => `/insights/${slug}`),
+  ...SERVICE_SLUGS.map((slug) => `/services/${slug}`),
+  ...PRODUCT_SLUGS.map((slug) => `/products/${slug}`),
+  ...INDUSTRY_SLUGS.map((slug) => `/industries/${slug}`),
+  ...ARTICLE_SLUGS.map((slug) => `/insights/${slug}`),
 ]);
 
 const ALLOWED_EVENT_PARAM_KEYS: ReadonlySet<string> = new Set<string>([
