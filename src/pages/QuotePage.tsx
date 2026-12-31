@@ -11,6 +11,7 @@ import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ProgressBar } from '@/components/ui/WorkspacePrimitives';
 import { PUBLIC_ORIGIN } from '@/data/publicRoutes';
 import { PUBLISHED_INDUSTRIES } from '@/data/industries';
+import { PUBLISHED_PRODUCTS } from '@/data/products';
 import { submitQuoteEnquiry, type SubmissionResult } from '@/lib/submissions';
 import { validateQuoteForm, type QuoteFormErrors, type QuoteFormValues } from '@/lib/validation';
 import { trackBusinessEvent } from '@/lib/analytics';
@@ -80,16 +81,35 @@ const PLATFORM_OPTIONS = [
   'Data / Analytics',
 ] as const;
 
+const ALLOWED_QUOTE_PRODUCTS: Readonly<Record<string, { label: string; defaultService: string }>> = {
+  ...Object.fromEntries(
+    PUBLISHED_PRODUCTS.map((product) => [
+      product.slug,
+      { label: product.name, defaultService: product.quoteServiceParam },
+    ]),
+  ),
+  'agency-partnership': {
+    label: 'Agency / Subcontractor Technical Delivery',
+    defaultService: 'Custom Software',
+  },
+};
+
 export default function QuotePage() {
   const [searchParams] = useSearchParams();
   const initialServiceParam = searchParams.get('service') || '';
   const initialIndustryParam = searchParams.get('industry') || '';
+  const initialProductParam = (searchParams.get('product') || '').toLowerCase();
   const matchedIndustry = PUBLISHED_INDUSTRIES.find(
     (industry) => industry.slug.toLowerCase() === initialIndustryParam.toLowerCase(),
   );
+  const matchedProduct = ALLOWED_QUOTE_PRODUCTS[initialProductParam];
   const matchedIndustryName = matchedIndustry?.name ?? '';
+  const matchedProductLabel = matchedProduct?.label ?? '';
   const matchedService =
     SERVICE_OPTIONS.find((option) => option.toLowerCase() === initialServiceParam.toLowerCase()) ??
+    (matchedProduct
+      ? SERVICE_OPTIONS.find((option) => option.toLowerCase() === matchedProduct.defaultService.toLowerCase())
+      : undefined) ??
     (matchedIndustry
       ? SERVICE_OPTIONS.find((option) => option.toLowerCase() === matchedIndustry.quoteServiceParam.toLowerCase())
       : undefined);
@@ -136,6 +156,7 @@ export default function QuotePage() {
   };
 
   const composedAdditionalRequirements = [
+    matchedProductLabel ? `Product / Offer Focus: ${matchedProductLabel}` : '',
     matchedIndustryName ? `Industry Focus: ${matchedIndustryName}` : '',
     phoneOrMethod.trim() ? `Preferred Contact / Phone: ${phoneOrMethod.trim()}` : '',
     preferredPlatforms.length > 0 ? `Preferred Platforms: ${preferredPlatforms.join(', ')}` : '',
@@ -287,6 +308,15 @@ export default function QuotePage() {
                       onChange={(e) => handleChange('websiteHp', e.target.value)}
                     />
                   </div>
+
+                  {matchedProduct && (
+                    <div className="rounded-xl border border-emerald/35 bg-emerald/10 px-4 py-3 text-xs leading-relaxed text-ink">
+                      <span className="font-mono font-semibold uppercase tracking-wider text-emerald-bright">
+                        Product / Offer context prefilled:
+                      </span>{' '}
+                      {matchedProduct.label}
+                    </div>
+                  )}
 
                   {matchedIndustry && (
                     <div className="rounded-xl border border-emerald/35 bg-emerald/10 px-4 py-3 text-xs leading-relaxed text-ink">
@@ -575,6 +605,9 @@ export default function QuotePage() {
                         </select>
                       </FormField>
                     </div>
+                    <p className="mt-2 text-xs text-slate-muted">
+                      Estimate preference only; billing terms and approved payment channels are confirmed in your written proposal.
+                    </p>
 
                     <div className="mt-5">
                       <FormField id="quote-additionalRequirements" label="Additional Requirements" optional>

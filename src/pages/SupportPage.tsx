@@ -209,6 +209,40 @@ export default function SupportPage() {
           </div>
         </div>
 
+        {/* Buyer Trust, Privacy & Delivery Boundaries */}
+        <section id="trust-boundaries" aria-labelledby="trust-boundaries-heading" className="studio-surface mt-10 scroll-mt-24 rounded-3xl p-6 sm:p-8">
+          <p className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-bright">
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            Buyer Trust &amp; Boundaries
+          </p>
+          <h2 id="trust-boundaries-heading" className="mt-2 font-display text-2xl font-semibold text-ink">
+            Privacy, buyer safety, and delivery boundaries
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-muted">
+            Clear operational boundaries protect both clients and prospective buyers. ALGOTECH Technologies does not display ISO, SOC 2, or unverified security certification badges.
+          </p>
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="rounded-2xl border border-line bg-canvas/80 p-5">
+              <h3 className="font-display text-base font-semibold text-ink">Privacy &amp; Data Handling</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-muted">
+                Zero private client data appears in public demos or source repositories. Public analytics (GA4 G-Y5QQELNQ26) runs strictly after explicit consent on canonical production pages only. Never send passwords, OTPs, payment cards, or confidential datasets in enquiry forms.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-line bg-canvas/80 p-5">
+              <h3 className="font-display text-base font-semibold text-ink">Licensing &amp; Checkout Honesty</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-muted">
+                Direct self-serve software checkout remains disabled on this website until final owner-approved license terms and gateway compatibility are verified. Written scope, prerequisites, and exclusions are shared before any payment is requested.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-line bg-canvas/80 p-5">
+              <h3 className="font-display text-base font-semibold text-ink">Deployment &amp; Support Scope</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-muted">
+                Source-code packages require buyer-managed PostgreSQL, hosting, and AI provider credentials unless deployment is separately contracted. Post-handover support windows are agreed per written proposal—no inflated 24/7 SLA promises.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Responsible Security Disclosure */}
         <div className="studio-surface-elevated mt-10 rounded-3xl p-6 sm:p-8">
           <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">

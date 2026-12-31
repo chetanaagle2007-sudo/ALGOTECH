@@ -68,6 +68,14 @@ export function Footer() {
               ))}
               <li>
                 <Link
+                  to="/partners"
+                  className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
+                >
+                  Partners
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/industries"
                   className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
                 >
@@ -88,6 +96,14 @@ export function Footer() {
                   className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
                 >
                   Support Hub
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/support#trust-boundaries"
+                  className="inline-flex min-h-8 items-center text-slate-muted transition-colors hover:text-emerald-bright"
+                >
+                  Buyer Trust
                 </Link>
               </li>
               <li>

@@ -97,12 +97,18 @@ export default function ServicesPage() {
             ))}
           </nav>
           <div className="flex flex-wrap gap-3">
-            <LinkButton to="/industries" variant="outline" size="sm">
-              Browse Industry Solutions
+            <LinkButton to="/products" variant="primary" size="sm">
+              Explore Products &amp; Licensing
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </LinkButton>
+            <LinkButton to="/partners" variant="outline" size="sm">
+              Agency Partnerships
+            </LinkButton>
+            <LinkButton to="/industries" variant="outline" size="sm">
+              Industry Solutions
+            </LinkButton>
             <LinkButton to="/insights" variant="secondary" size="sm">
-              Read Engineering Insights
+              Engineering Insights
             </LinkButton>
           </div>
         </div>

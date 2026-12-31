@@ -147,6 +147,7 @@ try {
     '/admin/notifications'] : ['/', '/about', '/services', '/solutions', '/projects', '/technology', '/support', '/contact', '/quote',
     '/privacy-policy', '/terms', '/refund-policy', '/delivery-policy', '/page-not-found', '/client/login', '/client/register',
     '/client/forgot-password', '/client/reset-password', '/admin/login',
+    '/products', '/products/ai-business-management-software', '/products/notsopedia', '/partners',
     '/industries', '/industries/education-and-training', '/insights', '/insights/ai-automate-business-operations',
     ...SERVICES.map(({ slug }) => `/services/${slug}`)];
   const widths = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
@@ -418,6 +419,12 @@ try {
       await evaluate("document.querySelector('main a[href^=\"/quote?service=\"]').click(); true");
       await until("document.getElementById('quote-serviceRequired')?.value === 'Website Development'", 'Quote service preselection missing');
       interactions.push('Service detail link carries a validated service into the quote form');
+
+      await send('Page.navigate', { url: base + '/products/ai-business-management-software' });
+      await until("!document.querySelector('[data-static-page]') && Boolean(document.querySelector('main a[href*=\"product=ai-business-management-software\"]'))", 'Product quote link missing');
+      await evaluate("document.querySelector('main a[href*=\"product=ai-business-management-software\"]').click(); true");
+      await until("document.getElementById('quote-serviceRequired')?.value === 'Custom Software' && document.body.innerText.includes('ALGOTECH AI Business Management Software')", 'Product quote prefill missing');
+      interactions.push('Product detail link carries a validated product and service into the quote form');
     }
   }
   const repeated = [];

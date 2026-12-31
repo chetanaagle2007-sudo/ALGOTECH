@@ -132,6 +132,23 @@ test('mapChangedFilesToPublicUrls maps public diffs, ignores internals, and incl
     ),
     ['https://algotech-website.pages.dev/services/legacy-service'],
   );
+
+  const productCanonicalUrls = [
+    ...SAMPLE_CANONICAL_URLS,
+    'https://algotech-website.pages.dev/products',
+    'https://algotech-website.pages.dev/products/ai-business-management-software',
+    'https://algotech-website.pages.dev/products/notsopedia',
+    'https://algotech-website.pages.dev/partners',
+  ];
+  assert.deepEqual(
+    mapChangedFilesToPublicUrls(['src/data/products.ts', 'src/pages/PartnersPage.tsx'], productCanonicalUrls),
+    [
+      'https://algotech-website.pages.dev/products',
+      'https://algotech-website.pages.dev/products/ai-business-management-software',
+      'https://algotech-website.pages.dev/products/notsopedia',
+      'https://algotech-website.pages.dev/partners',
+    ],
+  );
 });
 
 test('isProductionSubmissionAllowed blocks local tests, preview builds, PRs, and non-main refs', () => {

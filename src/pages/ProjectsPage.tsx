@@ -191,6 +191,9 @@ export default function ProjectsPage() {
               </div>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
+              <LinkButton to="/products" variant="secondary" size="md">
+                Products &amp; Licensing
+              </LinkButton>
               <LinkButton to="/industries" variant="outline" size="md">
                 Industry Solutions
               </LinkButton>
