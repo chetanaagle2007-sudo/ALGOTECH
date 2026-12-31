@@ -421,18 +421,21 @@ export default function HomePage() {
                 {SITE_CONFIG.brandNotice} Approved clients are onboarded to one dedicated portal for versioned proposals, project milestones, private files, messages, and auditable billing.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <LinkButton to="/solutions" variant="primary" size="md">
-                  Architecture Blueprints
+                <LinkButton to="/products" variant="primary" size="md">
+                  Product Hub
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </LinkButton>
-                <LinkButton to="/industries" variant="secondary" size="md">
-                  Industry Solutions
+                <LinkButton to="/solutions" variant="secondary" size="md">
+                  Solutions
+                </LinkButton>
+                <LinkButton to="/partners" variant="outline" size="md">
+                  Partnerships
+                </LinkButton>
+                <LinkButton to="/industries" variant="outline" size="md">
+                  Industries
                 </LinkButton>
                 <LinkButton to="/insights" variant="outline" size="md">
-                  Insights &amp; Guides
-                </LinkButton>
-                <LinkButton to="/about" variant="outline" size="md">
-                  About ALGOTECH
+                  Insights
                 </LinkButton>
               </div>
               <div className="mt-8 grid grid-cols-2 gap-2">

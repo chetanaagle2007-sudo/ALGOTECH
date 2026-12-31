@@ -1,6 +1,7 @@
 import { SERVICES } from '../data/services.ts';
 import { PUBLISHED_INDUSTRIES } from '../data/industries.ts';
 import { PUBLISHED_ARTICLES } from '../data/articles.ts';
+import { PUBLISHED_PRODUCTS } from '../data/products.ts';
 
 export const GA4_MEASUREMENT_ID = 'G-Y5QQELNQ26';
 export const CANONICAL_ANALYTICS_HOST = 'algotech-website.pages.dev';
@@ -13,6 +14,8 @@ export type ConsentStatus = 'unset' | 'granted' | 'denied';
 export type BusinessEventName =
   | 'service_view'
   | 'portfolio_view'
+  | 'product_view'
+  | 'product_inquiry'
   | 'quote_start'
   | 'contact_start'
   | 'generate_lead'
@@ -69,6 +72,8 @@ const ELIGIBLE_STATIC_PATHS = [
   '/about',
   '/services',
   '/solutions',
+  '/products',
+  '/partners',
   '/industries',
   '/insights',
   '/projects',
@@ -85,6 +90,7 @@ const ELIGIBLE_STATIC_PATHS = [
 export const ELIGIBLE_PUBLIC_ANALYTICS_PATHS: ReadonlySet<string> = new Set<string>([
   ...ELIGIBLE_STATIC_PATHS,
   ...SERVICES.map(({ slug }) => `/services/${slug}`),
+  ...PUBLISHED_PRODUCTS.map(({ slug }) => `/products/${slug}`),
   ...PUBLISHED_INDUSTRIES.map(({ slug }) => `/industries/${slug}`),
   ...PUBLISHED_ARTICLES.map(({ slug }) => `/insights/${slug}`),
 ]);
@@ -99,6 +105,9 @@ const ALLOWED_EVENT_PARAM_KEYS: ReadonlySet<string> = new Set<string>([
   'service_category',
   'project_slug',
   'project_category',
+  'product_slug',
+  'product_stage',
+  'cta_source',
   'link_type',
   'form_type',
   'lead_source',

@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
-import { PUBLIC_ORIGIN, industryPath, insightPath, portalPaths, servicePath } from '../src/data/publicRoutes.ts';
+import { PUBLIC_ORIGIN, industryPath, insightPath, portalPaths, productPath, servicePath } from '../src/data/publicRoutes.ts';
 import { SERVICES } from '../src/data/services.ts';
+import { PUBLISHED_PRODUCTS } from '../src/data/products.ts';
 import { PUBLISHED_INDUSTRIES } from '../src/data/industries.ts';
 import { PUBLISHED_ARTICLES } from '../src/data/articles.ts';
 import { PROJECTS } from '../src/data/projects.ts';
 
-const publicPaths = ['/', '/about', '/services', '/solutions', '/industries', '/insights', '/projects', '/technology', '/support', '/contact', '/quote',
+const publicPaths = ['/', '/about', '/services', '/solutions', '/products', '/partners', '/industries', '/insights', '/projects', '/technology', '/support', '/contact', '/quote',
   '/privacy-policy', '/terms', '/refund-policy', '/delivery-policy',
   ...SERVICES.map(({ slug }) => servicePath(slug)),
+  ...PUBLISHED_PRODUCTS.map(({ slug }) => productPath(slug)),
   ...PUBLISHED_INDUSTRIES.map(({ slug }) => industryPath(slug)),
   ...PUBLISHED_ARTICLES.map(({ slug }) => insightPath(slug))];
 assert.deepEqual(PROJECTS.map(({ slug }) => slug), ['notsopedia', 'pdf-malware-analysis']);
@@ -31,6 +33,8 @@ const routesWithJsonLd = new Set([
   '/about',
   '/services',
   '/solutions',
+  '/products',
+  '/partners',
   '/industries',
   '/insights',
   '/projects',
@@ -39,6 +43,7 @@ const routesWithJsonLd = new Set([
   '/contact',
   '/quote',
   ...SERVICES.map(({ slug }) => servicePath(slug)),
+  ...PUBLISHED_PRODUCTS.map(({ slug }) => productPath(slug)),
   ...PUBLISHED_INDUSTRIES.map(({ slug }) => industryPath(slug)),
   ...PUBLISHED_ARTICLES.map(({ slug }) => insightPath(slug)),
 ]);
@@ -74,6 +79,18 @@ for (const service of SERVICES) {
   assert.match(detail, /"@type":"Service"/);
   assert.match(detail, /"@type":"BreadcrumbList"/);
 }
+for (const product of PUBLISHED_PRODUCTS) {
+  const detail = await load(productPath(product.slug));
+  assert.ok(detail.includes(`product=${encodeURIComponent(product.slug)}`));
+  assert.match(detail, /"@type":"SoftwareApplication"/);
+  assert.match(detail, /"@type":"FAQPage"/);
+  assert.match(detail, /"@type":"BreadcrumbList"/);
+  assert.doesNotMatch(detail, /"@type":"Offer"/, `Offer JSON-LD must stay absent while checkout is disabled: ${product.slug}`);
+  assert.doesNotMatch(detail, /"AggregateRating"/, `No fake AggregateRating allowed: ${product.slug}`);
+}
+const partnersHtml = await load('/partners');
+assert.match(partnersHtml, /"@type":"Service"/);
+assert.match(partnersHtml, /"@type":"BreadcrumbList"/);
 for (const industry of PUBLISHED_INDUSTRIES) {
   const detail = await load(industryPath(industry.slug));
   assert.ok(detail.includes(`industry=${encodeURIComponent(industry.slug)}`));
