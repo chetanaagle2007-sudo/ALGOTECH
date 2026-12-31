@@ -229,8 +229,9 @@ test('configures Basic Consent Mode with ads/signals disabled and manual page vi
       ad_personalization: 'denied',
     },
   ]);
-  assert.equal(commands[2]?.[0], 'js');
-  assert.deepEqual(commands[3], [
+  assert.deepEqual(commands[2], ['set', { send_page_view: false }]);
+  assert.equal(commands[3]?.[0], 'js');
+  assert.deepEqual(commands[4], [
     'config',
     GA4_MEASUREMENT_ID,
     {
